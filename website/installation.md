@@ -12,13 +12,27 @@ description: Install Trigger Lib in a Salesforce org - deploy via button, or cop
 
 ## Install via Unlocked Package {#install-via-unlocked-package}
 
-Install the Trigger Lib unlocked package with `btcdev` namespace to your Salesforce environment:
+Trigger Lib is built on [SOQL Lib](https://soql.beyondthecloud.dev) and [DML Lib](https://dml.beyondthecloud.dev). Salesforce does not install dependencies for you, so install the packages in this order. All of them are unlocked packages with the `btcdev` namespace.
 
-`/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU`
+<!-- install-steps:start -->
 
-[Install on Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU)
+| Step | Package           | Sandbox                                                                                     | Production                                                                                   |
+| ---- | ----------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 1    | SOQL Lib 6.12.0   | [Install](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003dX2PIAU) | [Install](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003dX2PIAU) |
+| 2    | DML Lib 4.0.0     | [Install](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003jdptIAA) | [Install](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003jdptIAA) |
+| 3    | Trigger Lib 1.1.0 | [Install](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU) | [Install](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU) |
 
-[Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU)
+Or with the Salesforce CLI:
+
+```bash
+sf package install --package 04tP6000003dX2PIAU --target-org your-org-alias --wait 10
+sf package install --package 04tP6000003jdptIAA --target-org your-org-alias --wait 10
+sf package install --package 04tP6000003oZaLIAU --target-org your-org-alias --wait 10
+```
+
+<!-- install-steps:end -->
+
+Skip step 1 or 2 if the org already has that package in the same or a newer version.
 
 ## Deploy via Button {#deploy-via-button}
 

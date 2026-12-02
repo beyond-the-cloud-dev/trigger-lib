@@ -112,7 +112,8 @@ public class AfterUpdate {
                                     ' on record ' +
                                     record.getId() +
                                     ' in after update.'
-                            )
+                            ),
+                            record
                         );
                     }
 
@@ -192,7 +193,8 @@ public class AfterUpdate {
                                     ' on record ' +
                                     record.getId() +
                                     ' in after update.'
-                            )
+                            ),
+                            record
                         );
                     }
 

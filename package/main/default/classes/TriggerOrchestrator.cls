@@ -610,16 +610,16 @@ global with sharing class TriggerOrchestrator {
         public TriggerError withContext(TriggerContext context) {
             this.sObjectType = context.sObjectType;
             this.triggerOperation = context.triggerOperation;
-            this.setRecordIds(context);
             return this;
         }
 
-        private void setRecordIds(TriggerContext context) {
-            for (TriggerTypes.TriggerRecord record : context.triggerRecords) {
+        public TriggerError withRecords(List<TriggerTypes.TriggerRecord> records) {
+            for (TriggerTypes.TriggerRecord record : records) {
                 if (record.getId() != null) {
                     this.recordIds.add(record.getId());
                 }
             }
+            return this;
         }
     }
 
@@ -690,7 +690,17 @@ global with sharing class TriggerOrchestrator {
         }
 
         protected void logError(Exception e) {
-            TriggerOrchestrator.triggerLogger.log(new TriggerError().withException(e).withHandlerName(this.handlerName).withContext(this.orchestrator.context));
+            this.logError(e, this.orchestrator.context.triggerRecords);
+        }
+
+        protected void logError(Exception e, TriggerTypes.TriggerRecord record) {
+            this.logError(e, new List<TriggerTypes.TriggerRecord>{ record });
+        }
+
+        private void logError(Exception e, List<TriggerTypes.TriggerRecord> records) {
+            TriggerOrchestrator.triggerLogger.log(
+                new TriggerError().withException(e).withHandlerName(this.handlerName).withContext(this.orchestrator.context).withRecords(records)
+            );
         }
 
         protected Integer getUndeclaredQueries() {

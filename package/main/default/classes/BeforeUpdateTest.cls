@@ -599,6 +599,33 @@ private class BeforeUpdateTest {
     }
 
     @IsTest
+    static void populatorWithLoggerWhenDefaultRecursionDepthIsReachedForOneOfTwoRecords() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TestLogger logger = new TestLogger();
+        TriggerOrchestrator.triggerLogger.logger = logger;
+
+        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+
+        TriggerOrchestrator.mock()
+            .beforeUpdateFor(TitlePopulator.class)
+            .with(new List<Contact>{ doe, roe }, new List<Contact>{ new Contact(Id = doe.Id, LastName = 'Doe'), new Contact(Id = roe.Id, LastName = 'Roe') });
+
+        for (Integer run = 0; run < 3; run++) {
+            TriggerOrchestrator.runTestFor(new TitlePopulator());
+        }
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual(new Set<Id>{ doe.Id }, logger.errors[0].getRecordIds(), 'The logged record Ids should hold only the record at the recursion depth.');
+    }
+
+    @IsTest
     static void populatorWithRecursionGuard() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());

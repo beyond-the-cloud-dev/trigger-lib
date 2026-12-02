@@ -107,7 +107,8 @@ global class BeforeUpdate {
                                     ' on record ' +
                                     record.getId() +
                                     ' in before update.'
-                            )
+                            ),
+                            record
                         );
                     }
 

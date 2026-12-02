@@ -41,7 +41,7 @@ trigger AccountTrigger on Account(before insert, after insert, before update, af
 }
 ```
 
-- **A record runs its class in the one context whose field, such as `BeforeInsert__c`, names the object,** unless its `Bypass__c` is checked.
+- **A record runs its class in the one context whose field, such as `BeforeInsert__c`, names the object,** unless its `Bypass__c` is checked or the user has its `BypassPermission__c`.
 - **`Order__c` is run order** within the context, lowest first. It is required. Ties run in class name order.
 - **The record decides the context.** Its class must implement it. A class that runs in several contexts has a record per context, each with its own `Order__c`.
 - **A new instance per run.** The class needs a public no-argument constructor. It is created on every run of the context its record names, so keep constructors cheap.

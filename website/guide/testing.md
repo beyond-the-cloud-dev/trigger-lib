@@ -13,6 +13,7 @@ Mock a trigger context with `TriggerOrchestrator.mock()`, then run a handler or 
 | `TriggerOrchestrator.mock().beforeInsertFor(X.class)`, and `afterInsertFor`, `beforeUpdateFor`, `afterUpdateFor`, `beforeDeleteFor`, `afterDeleteFor`, `afterUndeleteFor` | queues a trigger context for the handler or orchestrator class `X` |
 | `.with(row)`, `.with(rows)` | sets the trigger rows; the update contexts take `.with(newRow, oldRow)` and `.with(newRows, oldRows)` |
 | `.withParent(lookupField, parent)`, `.withParent(lookupField, parents)` | sets the parents the library's parent query returns |
+| `TriggerOrchestrator.mock().permission('Bypass_Account_Credit')` | makes records that name this custom permission in `BypassPermission__c` apply to the running user, for the rest of the test |
 | `TriggerOrchestrator.runTestFor(handlerOrOrchestrator)` | runs it in the next context queued for its class |
 | `new TriggerTypes.RandomIdGenerator().get(SObjectType)` | builds a fake Id |
 
@@ -226,6 +227,7 @@ SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 :::
 
 - **A metadata bypass.** Return `new TriggerObject__mdt(ObjectAPIName__c = 'Account', Bypass__c = true)` instead of the empty list.
+- **A permission bypass.** Fill `BypassPermission__c` on the mocked record and call `TriggerOrchestrator.mock().permission(…)` with the same name. It changes only the library's check: `FeatureManagement.checkPermission` in your own code still gives the real answer.
 - **Handler records.** Mock `'TriggerHandler__mdt'` too, with plain constructors. A record's single context field, such as `BeforeInsert__c`, holds the Id of the mocked `TriggerObject__mdt` record, so give that record an Id. A class in several contexts gets a record per context. The list order is the run order, since a mock ignores `Order__c`.
 - **`'TriggerObject__mdt'` alone isolates a test.** The org's handler records name its own object records, so none of them matches a mocked one. With the `btcdev` package, the mock keys stay unprefixed.
 - **An Apex bypass.** Call `TriggerOrchestrator.bypass().handler(…)` or `.sObject(…)` before `runTestFor`. `.orchestrator(…)` does not apply under `runTestFor`.

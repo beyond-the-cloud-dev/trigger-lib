@@ -1,10 +1,10 @@
 ---
-description: 'TriggerObject__mdt and TriggerHandler__mdt reference: switch off every handler on an object, or one handler class in one context, org-wide without deploying code, and register the handlers of a runFromMetadata() trigger per context in Order__c order; fields, the ApexClassName__c format, when the records are read, and how to deploy them.'
+description: 'TriggerObject__mdt and TriggerHandler__mdt reference: switch off every handler on an object, or one handler class in one context, org-wide or for the users who have a custom permission, without deploying code, and register the handlers of a runFromMetadata() trigger per context in Order__c order; fields, the ApexClassName__c format, when the records are read, and how to deploy them.'
 ---
 
 # Custom Metadata
 
-Two custom metadata types switch handlers off for the whole org, without code changes. For a trigger that calls [`runFromMetadata()`](/api/trigger-orchestrator#run-from-metadata), they also register its handlers. Create the records in Setup under **Custom Metadata Types → Manage Records**, or deploy them. In Setup, the Trigger Handler page layout groups the seven context fields in a **Contexts** section.
+Two custom metadata types switch handlers off for the whole org, or for the users who have a custom permission, without code changes. For a trigger that calls [`runFromMetadata()`](/api/trigger-orchestrator#run-from-metadata), they also register its handlers. Create the records in Setup under **Custom Metadata Types → Manage Records**, or deploy them. In Setup, the Trigger Handler page layout groups the seven context fields in a **Contexts** section.
 
 ## TriggerObject__mdt {#trigger-object}
 
@@ -14,6 +14,7 @@ One record per object.
 |---|---|
 | `ObjectAPIName__c` | the object's API name, such as `Account` or `Invoice__c`; case does not matter |
 | `Bypass__c` | checked: every handler on the object is off, in every context |
+| `BypassPermission__c` | the API name of a [custom permission](#bypass-permission): for a user who has it, every handler on the object is off, in every context |
 
 - **The whole run is skipped.** No handler, parent query or provider runs, and no Logger method is called.
 - **Also the parent of handler records.** Their context field names it, so create it even with `Bypass__c` unchecked.
@@ -28,10 +29,11 @@ One record is one handler class in one context on one object. It names the class
 | `ApexClassName__c` | the handler's class name |
 | `BeforeInsert__c`, `AfterInsert__c`, `BeforeUpdate__c`, `AfterUpdate__c`, `BeforeDelete__c`, `AfterDelete__c`, `AfterUndelete__c` | exactly one of them: the `TriggerObject__mdt` record of the object, in the record's context; the other six stay blank |
 | `Bypass__c` | checked: this class is off on that object, in that context |
+| `BypassPermission__c` | the API name of a [custom permission](#bypass-permission): for a user who has it, this class is off on that object, in that context |
 | `Order__c` | required; the run order within the context under `runFromMetadata()`, lowest first, ties by class name |
 | `Description__c` | free text for admins; the library never reads it |
 
-- **Two roles.** Under `runFromMetadata()`, a record runs its class in its context, unless `Bypass__c` is checked. Under `run(orchestrator)`, it only switches its class off in that context, and `Order__c` is ignored, though it is still required. Deleting a record switches nothing off.
+- **Two roles.** Under `runFromMetadata()`, a record runs its class in its context, unless `Bypass__c` is checked or the user has the record's bypass permission. Under `run(orchestrator)`, it only switches its class off in that context, and `Order__c` is ignored, though it is still required. Deleting a record switches nothing off.
 - **Exactly one context.** The validation rule `OneContextRequired` rejects a record with no context field filled, or with more than one, in Setup and in a deployment. A record with `BeforeInsert__c` filled neither runs nor switches off its class in after insert.
 - **One record per context.** A class that runs in several contexts has a record for each, with its own `Order__c`. Name them `<ClassName>_<Context>`, such as `AccountRatingPopulator_BeforeInsert` and `AccountRatingPopulator_BeforeUpdate`, and shorten the class name when the result is longer than 40 characters, the limit of a record name. To switch the class off everywhere, check `Bypass__c` on each.
 - **One object per record.** The context field names one object, so a class used on Account and on Contact needs a record for each.
@@ -48,6 +50,16 @@ For a bypass, the value is matched against the class name without its outer clas
 - **`runFromMetadata()` needs the full name,** such as `AccountRules.RatingPopulator`, or `ns.AccountRatingPopulator` for a class in another namespace. It throws on a name it cannot find.
 - **A misspelled name** in a bypass matches nothing, and nothing warns you.
 - **Inner classes with the same name can clash.** `SalesRules.RatingPopulator` and `ServiceRules.RatingPopulator` share the bypass key `RatingPopulator`, so one record can switch off both.
+
+## Bypass Permission {#bypass-permission}
+
+`BypassPermission__c` is on both types. For a user who has the custom permission it names, the record acts as if `Bypass__c` were checked. No other user is affected. Left empty, it does nothing.
+
+- **The API name, not the label.** Case does not matter. The validation rule `BypassPermissionApiNameRequired` rejects a value that is not an API name, such as `Bypass Account Credit`, in Setup and in a deployment.
+- **A permission of a managed package needs its namespace,** such as `ns__Bypass_Account_Credit`.
+- **A name that matches no custom permission bypasses nothing,** and nothing warns you.
+- **Checked with `FeatureManagement.checkPermission`,** once per user and permission in a transaction. It runs no SOQL query.
+- **In tests too.** A test that runs as a user with the permission skips the handlers. To test the bypass without such a user, call [`TriggerOrchestrator.mock().permission(…)`](/guide/testing#test-api).
 
 ## When They Are Read {#reading}
 

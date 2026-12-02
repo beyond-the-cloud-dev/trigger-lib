@@ -151,7 +151,7 @@ The same class in before update is a second record, `TriggerHandler.AccountRatin
 | Let admins switch an object or one handler off for the whole org without a deployment | `Bypass__c` on the object's `TriggerObject__mdt` record, which switches off every handler on the object, or on a `TriggerHandler__mdt` record, which switches off one class in the one context the record names |
 | Skip one handler in one context on a condition that doesn't depend on the records, such as a feature flag, `System.isBatch()` or a custom permission | The context's Bypassable add-on, `bypassOn<Ctx>When()` (see `trigger-lib-handler`) |
 | Skip some records | Return false from the handler's predicate |
-| Skip handlers for some users | There is no built-in per-user bypass. Check a custom permission in `bypassOn<Ctx>When()`, or return an empty list from `<ctx>Handlers()` under the same check |
+| Skip handlers for some users without a deployment, such as an integration user or the user who runs a data load | `BypassPermission__c` on the object's `TriggerObject__mdt` record or on a `TriggerHandler__mdt` record, with the API name of a custom permission. For a user who has the permission, the record acts as if `Bypass__c` were checked |
 
 ```apex
 TriggerOrchestrator.bypass().sObject(Contact.SObjectType).handler(AccountOwnerTransferWriter.class);
@@ -168,6 +168,7 @@ try {
 - An admin flips the switch in Setup: Custom Metadata Types, then Manage Records next to Trigger Handler (or Trigger Object), then Edit on the record, then the Bypass checkbox. Metadata is read once per transaction, so the change applies from the next transaction.
 - A `TriggerHandler__mdt` record needs its object's `TriggerObject__mdt` record, even with `Bypass__c` unchecked. Its `Bypass__c` switches the class off only in the record's context on that object, so one checked record switches off one context, and the class's other records keep running. A class used on two objects needs records for each object.
 - Under `run(orchestrator)`, a `TriggerHandler__mdt` record only switches its class off, in its context, and `Order__c` is ignored, though it is still required. Deleting the record doesn't switch the class off.
+- `BypassPermission__c` holds the API name of a custom permission, not its label, with the namespace for a permission of a managed package, such as `ns__Bypass_Account_Credit`. The validation rule `BypassPermissionApiNameRequired` rejects any other value, in Setup and in deployments. Users who have the permission skip the handlers, in tests too, and every other user runs them. Grant it with a permission set, and give the assignment an expiration date when the bypass should end on its own. A name that matches no custom permission bypasses nothing, and nothing warns about it.
 - A deployment that includes the records sets `Bypass__c` back to the deployed value. Once admins flip switches in production, leave the records out of later deployments or keep the files in step with production. To ship a handler switched off, deploy its record checked and uncheck it when it should go live.
 - A bypass skips only Trigger Lib handlers. Flows, validation rules and other triggers still run.
 
@@ -178,7 +179,7 @@ For a data load through Data Loader, the Bulk API or an import wizard:
 3. Uncheck `Bypass__c`.
 4. Backfill what the handlers would have done. Nothing runs them later.
 
-The bypass affects every user while it's on.
+The bypass affects every user while it's on. To skip the handlers only for the user who runs the load, fill `BypassPermission__c` on the record instead and give that user the permission.
 
 ## Logger
 

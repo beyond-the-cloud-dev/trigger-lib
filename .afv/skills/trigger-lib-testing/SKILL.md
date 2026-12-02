@@ -25,6 +25,7 @@ Queue a mocked trigger context for a handler class with `TriggerOrchestrator.moc
 | `TriggerOrchestrator.mock().beforeInsertFor(X.class)`, and `afterInsertFor`, `beforeUpdateFor`, `afterUpdateFor`, `beforeDeleteFor`, `afterDeleteFor`, `afterUndeleteFor` | Queues a trigger context for the handler or orchestrator class `X` |
 | `.with(row)`, `.with(rows)` | Sets the trigger rows. The update contexts take `.with(newRow, oldRow)` and `.with(newRows, oldRows)`. The delete contexts take the old rows |
 | `.withParent(lookupField, parent)`, `.withParent(lookupField, parents)` | Sets the parents that the library's parent query returns |
+| `TriggerOrchestrator.mock().permission('Bypass_Account_Credit')` | Makes records that name this custom permission in `BypassPermission__c` apply to the running user, for the rest of the test |
 | `TriggerOrchestrator.runTestFor(handlerOrOrchestrator)` | Runs it in the next context queued for its class |
 | `new TriggerTypes.RandomIdGenerator().get(SObjectType)` | Builds a fake Id |
 
@@ -278,6 +279,7 @@ With the `btcdev` package, the mock keys stay the same and the types and fields 
 
 - To test an object bypass, return `new TriggerObject__mdt(ObjectAPIName__c = 'Account', Bypass__c = true)` instead of the empty list.
 - To test a handler bypass, return a `TriggerHandler__mdt` row with `Bypass__c = true`, as above. It switches its class off only in the context whose field holds the object record's Id, and a row that holds no mocked Id is ignored.
+- To test a permission bypass, fill `BypassPermission__c` on the mocked row and call `TriggerOrchestrator.mock().permission('<the same name>')` before `runTestFor`. It changes only the library's check, so `FeatureManagement.checkPermission` in a handler still gives the real answer.
 - A mock ignores `WHERE` and `ORDER BY`, so a save in an integration test of a `runFromMetadata()` trigger runs the mocked rows in list order, whatever their `Order__c`.
 - To test an Apex bypass, call `TriggerOrchestrator.bypass().handler(X.class)` or `.sObject(...)` before `runTestFor`. `.orchestrator(...)` has no effect under `runTestFor`.
 - To test a Bypassable that reads a static flag, set the flag in `// Setup` and assert that nothing happened.
@@ -313,6 +315,7 @@ Name each unit test class `<Handler>Test` and keep it next to the handler, unles
 | `retrieveResultFor('triggerUow')` misses an OwnUnitOfWork Writer's records | It commits under its own identifier | Mock and read that identifier |
 | Provider rows never arrive | The provider uses inline SOQL, or the mock key differs from its `mockId` | SOQL Lib with `mockId`, and `SOQL.mock('<mock id>')` |
 | A handler is skipped in one org and runs in another | The org's `TriggerObject__mdt` and `TriggerHandler__mdt` records apply to tests | Mock `'TriggerObject__mdt'` before the first reference to `TriggerOrchestrator`. The org's handler records can't point at a mocked object record |
+| A handler is skipped for one user and runs for another | An org record names a custom permission in `BypassPermission__c`, and the test runs as a user who has it | Mock `'TriggerObject__mdt'` as above, or run the test as a user without the permission |
 | A mocked `TriggerHandler__mdt` row has no effect | Its context field doesn't hold the mocked object record's Id | Set a fake Id on the object record and put it in the row's context field, one row per context |
 | `bypass().orchestrator(...)` has no effect | It doesn't apply under `runTestFor` | `bypass().handler(...)` or `sObject(...)` |
 | The test fails after the last line with a callout error | A job the Dispatcher enqueued runs when the test ends | `Test.setMock(...)` for the callout |

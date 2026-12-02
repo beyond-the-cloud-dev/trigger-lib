@@ -15,11 +15,12 @@ TriggerOrchestrator.bypass().sObject(Contact.SObjectType).handler(AccountOwnerTr
 try {
     update accounts;
 } finally {
-    TriggerOrchestrator.bypass().clear();
+    TriggerOrchestrator.bypass().clearFor(Contact.SObjectType).clearFor(AccountOwnerTransferWriter.class);
 }
 ```
 
-- **Set it before the DML.** It lasts until `clear()` or the end of the transaction, nested saves included.
+- **Set it before the DML.** It lasts until `clearFor(…)`, `clear()` or the end of the transaction, nested saves included.
+- **End only what you set.** `clearFor(…)` ends one bypass and leaves the others on. `clear()` ends every bypass, also those a caller set.
 - **One transaction only.** A Queueable, a future method or the next batch `execute` starts without bypasses.
 
 ## From Custom Metadata {#metadata}

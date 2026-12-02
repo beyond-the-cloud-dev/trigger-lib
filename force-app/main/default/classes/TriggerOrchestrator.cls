@@ -76,6 +76,8 @@ public with sharing class TriggerOrchestrator {
         Bypassable orchestrator(System.Type orchestrator);
         Bypassable handler(System.Type handler);
         void all();
+        Bypassable clearFor(SObjectType sObjectType);
+        Bypassable clearFor(System.Type handlerOrOrchestrator);
         void clear();
     }
 
@@ -275,6 +277,16 @@ public with sharing class TriggerOrchestrator {
 
         public void all() {
             this.bypassed.add('ALL');
+        }
+
+        public Bypassable clearFor(SObjectType sObjectType) {
+            this.bypassed.remove(sObjectType.toString().toLowerCase());
+            return this;
+        }
+
+        public Bypassable clearFor(System.Type handlerOrOrchestratorType) {
+            this.bypassed.remove(handlerOrOrchestratorType.getName().toLowerCase());
+            return this;
         }
 
         public void clear() {

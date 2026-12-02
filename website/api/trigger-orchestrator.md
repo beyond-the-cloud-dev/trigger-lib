@@ -105,6 +105,8 @@ public interface Bypassable {
     Bypassable orchestrator(System.Type orchestrator);
     Bypassable handler(System.Type handler);
     void all();
+    Bypassable clearFor(SObjectType sObjectType);
+    Bypassable clearFor(System.Type handlerOrOrchestrator);
     void clear();
 }
 ```
@@ -116,6 +118,12 @@ public interface Bypassable {
 | `handler(X.class)` | that handler in every context |
 | `all()` | every run |
 
+| Method | Ends |
+|---|---|
+| `clearFor(Account.SObjectType)` | the bypass of that object |
+| `clearFor(X.class)` | the bypass of that handler or orchestrator |
+| `clear()` | every bypass |
+
 **Example**
 
 ```apex
@@ -123,11 +131,12 @@ TriggerOrchestrator.bypass().sObject(Account.SObjectType).handler(ContactFollowU
 try {
     insert contacts;
 } finally {
-    TriggerOrchestrator.bypass().clear();
+    TriggerOrchestrator.bypass().clearFor(Account.SObjectType).clearFor(ContactFollowUpTaskWriter.class);
 }
 ```
 
-- **Lasts for the transaction.** A bypass stays on until `clear()` removes every bypass. Call it in a `finally` block.
+- **Lasts for the transaction.** A bypass stays on until `clearFor(…)` or `clear()` ends it. Call one of them in a `finally` block.
+- **`clearFor(…)` ends only that bypass.** The others stay on, also `all()` and those a caller set. A bypass set twice ends with one `clearFor(…)`. `clear()` ends them all.
 - **Top-level classes only.** `handler(X.class)` and `orchestrator(X.class)` never match an inner class. For an inner handler, use a [`TriggerHandler__mdt`](/api/custom-metadata#trigger-handler) record or the Bypassable add-on. For an inner orchestrator, use `sObject(…)`.
 - **Only Trigger Lib handlers.** Flows, validation rules and other triggers still run.
 

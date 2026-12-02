@@ -147,7 +147,7 @@ The same class in before update is a second record, `TriggerHandler.AccountRatin
 
 | You need to | Use |
 |---|---|
-| Skip handlers in one transaction from Apex, such as a data fix, a batch or test setup | `TriggerOrchestrator.bypass()` with `sObject(...)`, `handler(...)`, `orchestrator(...)` or `all()`, and `clear()` in `finally` |
+| Skip handlers in one transaction from Apex, such as a data fix, a batch or test setup | `TriggerOrchestrator.bypass()` with `sObject(...)`, `handler(...)`, `orchestrator(...)` or `all()`, and `clearFor(...)` or `clear()` in `finally` |
 | Let admins switch an object or one handler off for the whole org without a deployment | `Bypass__c` on the object's `TriggerObject__mdt` record, which switches off every handler on the object, or on a `TriggerHandler__mdt` record, which switches off one class in the one context the record names |
 | Skip one handler in one context on a condition that doesn't depend on the records, such as a feature flag, `System.isBatch()` or a custom permission | The context's Bypassable add-on, `bypassOn<Ctx>When()` (see `trigger-lib-handler`) |
 | Skip some records | Return false from the handler's predicate |
@@ -158,11 +158,11 @@ TriggerOrchestrator.bypass().sObject(Contact.SObjectType).handler(AccountOwnerTr
 try {
     update accounts;
 } finally {
-    TriggerOrchestrator.bypass().clear();
+    TriggerOrchestrator.bypass().clearFor(Contact.SObjectType).clearFor(AccountOwnerTransferWriter.class);
 }
 ```
 
-- An Apex bypass lasts until `clear()` or the end of the transaction, nested saves included. `clear()` removes every bypass, also those a caller set, so call it only in the code that set the bypass. A Queueable, a future method or the next batch `execute` starts without it.
+- An Apex bypass lasts until `clearFor(...)`, `clear()` or the end of the transaction, nested saves included. `clearFor(...)` ends one bypass and leaves the others on. `clear()` ends every bypass, also those a caller set, so use `clearFor(...)` in code that other code calls. A Queueable, a future method or the next batch `execute` starts without it.
 - `handler(X.class)` and `orchestrator(X.class)` never match an inner class. For an inner handler, use a `TriggerHandler__mdt` record or the Bypassable add-on. `orchestrator(...)` has no effect under `runFromMetadata()`.
 - To give admins a switch for one handler, deploy its `TriggerHandler__mdt` records with `Bypass__c` unchecked, one record per context the class runs in, together with the object's `TriggerObject__mdt` record. The object's record alone switches off every handler on the object, which suits a data load.
 - An admin flips the switch in Setup: Custom Metadata Types, then Manage Records next to Trigger Handler (or Trigger Object), then Edit on the record, then the Bypass checkbox. Metadata is read once per transaction, so the change applies from the next transaction.
@@ -246,7 +246,7 @@ Then replace the trigger's body with the `run(...)` line, remove or deactivate t
 | A second trigger on the object | Merge it into the Trigger Lib trigger |
 | `<ctx>Handlers()` returns `null` | `return new List<BeforeInsert.Handler>();` |
 | A Validator listed before the Populator whose value it checks | Populators first |
-| `bypass()` without `clear()` in a `finally` block | Wrap the DML in `try` / `finally` |
+| `bypass()` without `clearFor(...)` or `clear()` in a `finally` block | Wrap the DML in `try` / `finally` |
 | `bypass().handler(...)` with an inner class | A top-level class, or a `TriggerHandler__mdt` record |
 | Custom metadata XML without `xmlns:xsd` | Copy the header above |
 | A context field such as `BeforeInsert__c` set to `TriggerObject.Account` | The DeveloperName alone: `Account` |

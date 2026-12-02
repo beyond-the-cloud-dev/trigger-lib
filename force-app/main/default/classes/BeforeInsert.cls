@@ -184,11 +184,9 @@ public class BeforeInsert {
             if (this.validator.addErrorOnBeforeInsertWhen(record)) {
                 this.qualifiedRecords.add(record);
 
-                Integer errorsBefore = record.getNewSObject().getErrors().size();
-
                 this.validator.addErrorOnBeforeInsert(record);
 
-                if (record.getNewSObject().getErrors().size() == errorsBefore) {
+                if (!record.getNewSObject().hasErrors()) {
                     throw new TriggerTypes.TriggerLibException(
                         this.handlerName + ' qualified a record in addErrorOnBeforeInsertWhen but attached no error in addErrorOnBeforeInsert.'
                     );

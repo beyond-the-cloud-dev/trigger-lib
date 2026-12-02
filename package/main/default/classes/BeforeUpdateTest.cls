@@ -230,6 +230,48 @@ private class BeforeUpdateTest {
     }
 
     @IsTest
+    static void validatorWhenRecordIsAlreadyRejected() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeUpdate.add(new DoeValidator());
+        handlers.beforeUpdate.add(new DuplicateDoeValidator());
+
+        TriggerOrchestrator.mock().beforeUpdateFor(TestOrchestrator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual('Doe already exists.', doe.getErrors()[0].getMessage(), 'The second validator should reject the record.');
+    }
+
+    @IsTest
+    static void validatorWhenFieldIsAlreadyRejected() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeUpdate.add(new DoeFieldValidator());
+        handlers.beforeUpdate.add(new DoeFieldValidator());
+
+        TriggerOrchestrator.mock().beforeUpdateFor(TestOrchestrator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual(new List<String>{ 'Email' }, doe.getErrors()[0].getFields(), 'The error should be attached to the field.');
+    }
+
+    @IsTest
     static void populatorWithFinalizer() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
@@ -1274,6 +1316,16 @@ private class BeforeUpdateTest {
         public void addErrorOnBeforeUpdate(TriggerTypes.RejectableUpdateRecord record) {
             record.addError('Doe is not allowed.');
             record.addError(Contact.Email, 'Doe is not allowed.');
+        }
+    }
+
+    private class DuplicateDoeValidator implements BeforeUpdate.Validator {
+        public Boolean addErrorOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Contact.LastName, 'Doe');
+        }
+
+        public void addErrorOnBeforeUpdate(TriggerTypes.RejectableUpdateRecord record) {
+            record.addError('Doe already exists.');
         }
     }
 

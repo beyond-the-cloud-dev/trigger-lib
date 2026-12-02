@@ -284,6 +284,48 @@ private class BeforeInsertTest {
     }
 
     @IsTest
+    static void validatorWhenRecordIsAlreadyRejected() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeInsert.add(new DoeValidator());
+        handlers.beforeInsert.add(new DuplicateDoeValidator());
+
+        TriggerOrchestrator.mock().beforeInsertFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual('Doe already exists.', doe.getErrors()[0].getMessage(), 'The second validator should reject the record.');
+    }
+
+    @IsTest
+    static void validatorWhenFieldIsAlreadyRejected() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeInsert.add(new DoeFieldValidator());
+        handlers.beforeInsert.add(new DoeFieldValidator());
+
+        TriggerOrchestrator.mock().beforeInsertFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual(new List<String>{ 'Email' }, doe.getErrors()[0].getFields(), 'The error should be attached to the field.');
+    }
+
+    @IsTest
     static void populatorWithFinalizer() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
@@ -1585,6 +1627,16 @@ private class BeforeInsertTest {
         public void addErrorOnBeforeInsert(TriggerTypes.RejectableInsertRecord record) {
             record.addError('Doe is not allowed.');
             record.addError(Contact.Email, 'Doe is not allowed.');
+        }
+    }
+
+    private class DuplicateDoeValidator implements BeforeInsert.Validator {
+        public Boolean addErrorOnBeforeInsertWhen(TriggerTypes.InsertRecord record) {
+            return record.equals(Contact.LastName, 'Doe');
+        }
+
+        public void addErrorOnBeforeInsert(TriggerTypes.RejectableInsertRecord record) {
+            record.addError('Doe already exists.');
         }
     }
 

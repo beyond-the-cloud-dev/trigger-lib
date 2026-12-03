@@ -9,11 +9,11 @@
       "versionDescription": "",
       "dependencies": [
         {
-          "package": "SOQL Lib@6.12.0-1"
+          "package": "SOQL Lib@6.14.0-1"
         },
         {
           "package": "DML Lib",
-          "versionNumber": "4.0.0.LATEST"
+          "versionNumber": "4.2.0.LATEST"
         }
       ]
     },
@@ -29,9 +29,9 @@
   "name": "trigger-lib",
   "namespace": "btcdev",
   "sfdcLoginUrl": "https://login.salesforce.com",
-  "sourceApiVersion": "67.0",
+  "sourceApiVersion": "68.0",
   "packageAliases": {
-    "SOQL Lib@6.12.0-1": "04tP6000003dX2PIAU",
+    "SOQL Lib@6.14.0-1": "04tP6000003ro3NIAQ",
     "DML Lib": "0HoP600000001IfKAI",
     "Trigger Lib": "0HoP600000002wHKAQ",
     "Trigger Lib@0.1.0-1": "04tP6000003jdrVIAQ",

@@ -22,8 +22,8 @@ hero:
       link: /guide/testing
 
 features:
-  - title: One Orchestrator per Object
-    details: List each context's handlers in plain Apex, in run order.
+  - title: One-Line Triggers
+    details: Register each context's handlers in custom metadata, in run order.
     link: /guide/orchestrator
   - title: One Role per Context
     details: Populator, Validator, Writer or Dispatcher, each acting only on the records its predicate picks.

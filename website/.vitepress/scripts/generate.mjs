@@ -526,23 +526,36 @@ function recordsProvider(context) {
   return signature(context, getInterface(context.name, 'RecordsProvider'));
 }
 
+function contextField(context) {
+  return `${context.name}__c`;
+}
+
 function register(context) {
-  const method = context.registration.method;
-  const handlers = context.roles
-    .map(role => `new ${skeletonClassNames[role]}()`)
-    .join(', ');
+  const className = skeletonClassNames[context.roles[0]];
   const snippet = [
-    '```apex',
-    `public with sharing class ContactTriggerOrchestrator implements ${context.registration.interfaceName} {`,
-    `    public ${method.returnType} ${method.name}() {`,
-    `        return new ${method.returnType}{ ${handlers} };`,
-    '    }',
-    '}',
+    `\`\`\`xml [TriggerHandler.${className}_${context.name}.md-meta.xml]`,
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">',
+    `    <label>${className} ${context.phase} ${context.operation}</label>`,
+    '    <protected>false</protected>',
+    '    <values>',
+    '        <field>ApexClassName__c</field>',
+    `        <value xsi:type="xsd:string">${className}</value>`,
+    '    </values>',
+    '    <values>',
+    `        <field>${contextField(context)}</field>`,
+    '        <value xsi:type="xsd:string">Contact</value>',
+    '    </values>',
+    '    <values>',
+    '        <field>Order__c</field>',
+    '        <value xsi:type="xsd:double">10</value>',
+    '    </values>',
+    '</CustomMetadata>',
     '```'
   ].join('\n');
 
   return [
-    `Implement ${code(context.registration.interfaceName)} on the orchestrator and return the handlers from ${code(`${method.name}()`)}. List order is run order. The trigger must list ${code(context.triggerEvent)} and call ${code('TriggerOrchestrator.run(new ContactTriggerOrchestrator())')}.`,
+    `Create one ${link(code('TriggerHandler__mdt'), '/api/custom-metadata#trigger-handler')} record per handler: ${code('ApexClassName__c')} names the class, ${code(contextField(context))} the object's ${code('TriggerObject__mdt')} record, and ${code('Order__c')} the run order, lowest first. The trigger must list ${code(context.triggerEvent)} and call ${code('TriggerOrchestrator.runFromMetadata()')}.`,
     snippet
   ].join('\n\n');
 }
@@ -872,10 +885,7 @@ function matrixMethods() {
   rows.push([
     'Registration',
     ...model.contexts.map(context =>
-      link(
-        `${code(context.registration.interfaceName)}, ${code(`${context.registration.method.name}()`)}`,
-        `${context.link}#register`
-      )
+      link(code(contextField(context)), `${context.link}#register`)
     )
   ]);
 

@@ -8,7 +8,7 @@ Switch handlers off from Apex for one transaction, org-wide or per user with cus
 
 ## From Apex {#apex}
 
-[`TriggerOrchestrator.bypass()`](/api/trigger-orchestrator#bypass) switches off an object, an orchestrator, a handler class in every context, or every run:
+[`TriggerOrchestrator.bypass()`](/api/trigger-orchestrator#bypass) switches off an object, a handler class in every context, or every run:
 
 ```apex
 TriggerOrchestrator.bypass().sObject(Contact.SObjectType).handler(AccountOwnerTransferWriter.class);
@@ -25,7 +25,7 @@ try {
 
 ## From Custom Metadata {#metadata}
 
-Check `Bypass__c` on a `TriggerObject__mdt` record to switch off every handler on an object for every user, or on a `TriggerHandler__mdt` record to switch off one class in the one context its field, such as `BeforeInsert__c`, names. Under `runFromMetadata()`, a bypassed record's class is not even created. Changes apply from the next transaction. To ship a handler switched off, deploy it with `Bypass__c` checked on its `TriggerHandler__mdt` records, then uncheck them when it should go live. To switch handlers off only for some users, see [Per User](#per-user). Fields, deployment and test mocks: [Custom Metadata](/api/custom-metadata).
+Check `Bypass__c` on a `TriggerObject__mdt` record to switch off every handler on an object for every user, or on a `TriggerHandler__mdt` record to switch off one class in the one context its field, such as `BeforeInsert__c`, names. A bypassed record's class is not even created. Changes apply from the next transaction. To ship a handler switched off, deploy it with `Bypass__c` checked on its `TriggerHandler__mdt` records, then uncheck them when it should go live. To switch handlers off only for some users, see [Per User](#per-user). Fields, deployment and test mocks: [Custom Metadata](/api/custom-metadata).
 
 ## From the Handler {#bypassable}
 
@@ -35,7 +35,7 @@ Implement the context's Bypassable for feature flags and other conditions that d
 
 - **Checked last.** The Apex and metadata bypasses win.
 - **Checked before the first handler runs.** A flag set by an earlier handler in the same run applies from the next run.
-- **One context only.** Apex bypasses cover every context, a `TriggerHandler__mdt` record one. To skip a class in one context on a condition, use Bypassable. To skip it outright, check `Bypass__c` on that context's record, or leave the class out of that context's list when an orchestrator lists the handlers.
+- **One context only.** Apex bypasses cover every context, a `TriggerHandler__mdt` record one. To skip a class in one context on a condition, use Bypassable. To skip it outright, check `Bypass__c` on that context's record.
 - **To skip only some records,** return false from the predicate instead.
 
 ## Per User {#per-user}

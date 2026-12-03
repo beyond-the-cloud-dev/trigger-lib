@@ -1,0 +1,10 @@
+{
+  "packageDirectories": [
+    { "path": "lib", "default": false },
+    { "path": "harness", "default": true }
+  ],
+  "name": "trigger-lib-stress",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "67.0"
+}

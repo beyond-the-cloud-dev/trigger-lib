@@ -8,7 +8,7 @@ Trigger Lib is an Apex trigger framework for Salesforce. You write one small cla
 
 ## Why Trigger Lib? {#why}
 
-- **One-Line Triggers** - The trigger passes an orchestrator that lists each context's handlers in run order
+- **One-Line Triggers** - The trigger calls one method, and custom metadata records register each context's handlers in run order
 - **Record Filtering** - Each handler acts only on the records its predicate picks
 - **Declared Queries** - Declare parent fields and related records, with no SOQL in your handler
 - **Unit of Work** - Writers register DML, committed once after the last handler by default
@@ -22,12 +22,26 @@ Trigger Lib is an Apex trigger framework for Salesforce. You write one small cla
 
 <<< @/../examples/main/default/triggers/ContactTrigger.trigger [ContactTrigger.trigger]
 
-```apex [ContactTriggerOrchestrator.cls]
-public with sharing class ContactTriggerOrchestrator implements TriggerOrchestrator.BeforeInsert {
-    public List<BeforeInsert.Handler> beforeInsertHandlers() {
-        return new List<BeforeInsert.Handler>{ new ContactEmailNormalizationPopulator() };
-    }
-}
+<<< @/../examples/main/default/customMetadata/TriggerObject.Contact.md-meta.xml [TriggerObject.Contact.md-meta.xml]
+
+```xml [TriggerHandler.ContactEmailNormalization_BeforeInsert.md-meta.xml]
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>ContactEmailNormalization Before Insert</label>
+    <protected>false</protected>
+    <values>
+        <field>ApexClassName__c</field>
+        <value xsi:type="xsd:string">ContactEmailNormalizationPopulator</value>
+    </values>
+    <values>
+        <field>BeforeInsert__c</field>
+        <value xsi:type="xsd:string">Contact</value>
+    </values>
+    <values>
+        <field>Order__c</field>
+        <value xsi:type="xsd:double">10</value>
+    </values>
+</CustomMetadata>
 ```
 
 <<< @/../examples/main/default/classes/contact/before-insert/populator/ContactEmailNormalizationPopulator.cls [ContactEmailNormalizationPopulator.cls]
@@ -38,8 +52,8 @@ public with sharing class ContactTriggerOrchestrator implements TriggerOrchestra
 
 Trigger Lib has three levels:
 
-1. **Trigger** - one per object, with a one-line body: `TriggerOrchestrator.run(new ContactTriggerOrchestrator())`, or `TriggerOrchestrator.runFromMetadata()` for handlers registered in [custom metadata](/guide/orchestrator#from-metadata).
-2. **Orchestrator** - lists the handlers of each context in run order. Under `runFromMetadata()`, `TriggerHandler__mdt` records do it instead.
+1. **Trigger** - one per object, with a one-line body: `TriggerOrchestrator.runFromMetadata()`.
+2. **Registration** - one `TriggerHandler__mdt` record per handler and context, with its run order in `Order__c`. See [Trigger & Registration](/guide/orchestrator#from-metadata).
 3. **Handler** - a small class with one role in a context, plus the add-ons it needs.
 
 Every role has a predicate and an action, such as `populateOnBeforeInsertWhen(record)` and `populateOnBeforeInsert(record)`. The library loops over the records of the chunk, calls the predicate for each one and runs the action only when the predicate returns true: the `if` inside the `for` loop you would otherwise write yourself. A Dispatcher is the exception: its dispatch method runs once, with all the qualified records.

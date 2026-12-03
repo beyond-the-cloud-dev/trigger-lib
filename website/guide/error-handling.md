@@ -74,7 +74,7 @@ In the update contexts, when a record comes back to a Populator, Writer or Dispa
 
 This code runs outside every handler. An exception there is not logged, ContinueOnError does not apply, and the save fails:
 
-- `<ctx>Handlers()`, and under `runFromMetadata()`, creating the registered classes;
+- creating the registered classes;
 - `bypassOn<Ctx>When()`, `ownUnitOfWorkOn<Ctx>()` and `maxRunsPerRecordOn<Ctx>()`;
 - the ParentQuery and PriorParentQuery methods, and the parent query after a Populator changes a lookup;
 - the shared unit of work's commit.

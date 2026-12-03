@@ -21,7 +21,7 @@ The shared unit of work is `new DML().combineOnDuplicate().systemMode().withoutS
 - **The shared unit of work commits once per run,** after the last handler.
 - **Any other unit commits right after its Writer,** when at least one record qualified. Later handlers can query its writes.
 - **A failed shared commit fails the save.** ContinueOnError does not apply, and `TriggerOrchestrator.Logger` never sees it.
-- **Statement order is fixed.** Inserts and upserts first, parents before children, then updates, deletes and event publishes. The handler list does not change it, and neither does the order inside one Writer: an update registered before an insert still runs after it.
+- **Statement order is fixed.** Inserts and upserts first, parents before children, then updates, deletes and event publishes. Handler order does not change it, and neither does the order inside one Writer: an update registered before an insert still runs after it.
 - **Duplicates merge.** In the shared and automatic units, a second `toUpdate` or `toDelete` of the same Id merges into the first. Later fields win.
 - **Loaded parents show the shared unit's updates.** A `toUpdate` on the shared unit of work also changes a parent that the run has loaded, so every later read in the run, in the same Writer or a later handler, sees the registered values, and increments add up. Only the fields the parent was loaded with change.
 - **Writes that run at once can be overwritten.** A Dispatcher's DML and the commit of an own or automatic unit go to the database right away, and loaded parents don't show them. A value a Writer already registered on the shared unit is still committed last, over them. List those handlers before the Writers that read the same fields.

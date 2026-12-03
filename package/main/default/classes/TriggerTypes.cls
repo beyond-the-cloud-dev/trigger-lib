@@ -984,7 +984,12 @@ global with sharing class TriggerTypes {
         }
 
         public Id getId() {
-            return (this.newRecord ?? this.oldRecord).Id;
+            try {
+                return (this.newRecord ?? this.oldRecord).Id;
+            } catch (SObjectException e) {
+                // A delivered platform event has no Id field
+                return null;
+            }
         }
 
         public Object get(SObjectField field) {

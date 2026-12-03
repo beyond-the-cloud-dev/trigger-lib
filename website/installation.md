@@ -7,31 +7,18 @@ description: Install Trigger Lib in a Salesforce org - deploy via button, or cop
 <!--
  sf package version create --package "Trigger Lib" --target-dev-hub beyondthecloud-prod --installation-key-bypass --wait 30 --code-coverage
 
- sf package version promote --package "Trigger Lib@1.1.0-1"  --target-dev-hub beyondthecloud-prod
+ sf package version promote --package "Trigger Lib@1.2.0-1"  --target-dev-hub beyondthecloud-prod
 -->
 
 ## Install via Unlocked Package {#install-via-unlocked-package}
 
 Install the Trigger Lib unlocked package with `btcdev` namespace to your Salesforce environment:
 
-`/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU`
+`/packaging/installPackage.apexp?p0=04tP6000003u8VpIAI`
 
-[Install on Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU)
+[Install on Sandbox](https://test.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003u8VpIAI)
 
-[Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003oZaLIAU)
-
-## Deploy via Button {#deploy-via-button}
-
-Click the button below to deploy Trigger Lib to your environment.
-
-<a href="https://githubsfdeploy.herokuapp.com?owner=beyond-the-cloud-dev&repo=trigger-lib&ref=main">
-  <img alt="Deploy to Salesforce"
-       src="https://raw.githubusercontent.com/afawcett/githubsfdeploy/master/deploy.png">
-</a>
-
-::: warning
-The button deploys only the repo's `package` folder: Trigger Lib with `global` modifiers, without [SOQL Lib](https://soql.beyondthecloud.dev) and [DML Lib](https://dml.beyondthecloud.dev). The deploy fails unless the org already has a `SOQL` class and a `global` `DML` class. Otherwise, use [Copy and Deploy](#copy-and-deploy).
-:::
+[Install on Production](https://login.salesforce.com/packaging/installPackage.apexp?p0=04tP6000003u8VpIAI)
 
 ## Copy and Deploy {#copy-and-deploy}
 

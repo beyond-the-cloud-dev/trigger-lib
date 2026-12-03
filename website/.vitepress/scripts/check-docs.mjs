@@ -74,7 +74,8 @@ const SKIPPED_DIRECTORIES = new Set([
   '_parts',
   'node_modules',
   'public',
-  'dist'
+  'dist',
+  'versions'
 ]);
 
 const TESTING_PAGE = 'guide/testing.md';

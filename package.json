@@ -16,7 +16,8 @@
     "precommit": "lint-staged",
     "docs:dev": "vitepress dev website",
     "docs:build": "vitepress build website",
-    "docs:preview": "vitepress preview website"
+    "docs:preview": "vitepress preview website",
+    "docs:archive": "node website/.vitepress/scripts/archive-version.mjs"
   },
   "devDependencies": {
     "@lwc/eslint-plugin-lwc": "^3.3.0",

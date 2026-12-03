@@ -3,6 +3,12 @@ import llmstxt from 'vitepress-plugin-llms';
 import { addOverviewLeaves, nav, sidebar } from './apex-api.mjs';
 import { check, formatReport } from './scripts/check-docs.mjs';
 import { generate } from './scripts/generate.mjs';
+import {
+  ARCHIVED_VERSIONS,
+  LATEST_VERSION,
+  VERSION_PAGES,
+  VERSION_SIDEBARS
+} from './versions.mjs';
 
 // https://vitepress.dev/reference/site-config
 
@@ -10,6 +16,8 @@ const siteUrl = 'https://trigger.beyondthecloud.dev';
 const siteTitle = 'Trigger Lib';
 const siteDescription =
   'Open-source Apex trigger framework for Salesforce. One small class per concern in each trigger context, with record filtering, declared parent and related queries, a unit of work, bypasses and recursion control. Free, MIT licensed, part of Apex Fluently by Beyond The Cloud.';
+
+const isArchived = (filePath: string) => filePath.startsWith('versions/');
 
 generate();
 
@@ -19,13 +27,18 @@ export default defineConfig({
   description: siteDescription,
   cleanUrls: true,
   srcExclude: ['**/_parts/**'],
+  // Serve website/versions/<version>/** at /<version>/**
+  rewrites: { 'versions/:version/:rest*': ':version/:rest*' },
   markdown: {
     languageAlias: { cls: 'apex', trigger: 'apex' }
   },
   head: [
     ['link', { rel: 'icon', href: '/favicon.ico' }],
     // Bing Webmaster Tools site verification
-    ['meta', { name: 'msvalidate.01', content: 'E86DF40B08FDAC5301E67AD10EFB3E28' }],
+    [
+      'meta',
+      { name: 'msvalidate.01', content: 'E86DF40B08FDAC5301E67AD10EFB3E28' }
+    ],
     ['meta', { name: 'author', content: 'Beyond The Cloud' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: siteTitle }],
@@ -65,7 +78,10 @@ export default defineConfig({
     // Google Analytics (G-BEZCLFE9W9)
     [
       'script',
-      { async: '', src: 'https://www.googletagmanager.com/gtag/js?id=G-BEZCLFE9W9' }
+      {
+        async: '',
+        src: 'https://www.googletagmanager.com/gtag/js?id=G-BEZCLFE9W9'
+      }
     ],
     [
       'script',
@@ -77,21 +93,28 @@ export default defineConfig({
     ]
   ],
   sitemap: {
-    hostname: siteUrl
+    hostname: siteUrl,
+    // Archived versions carry noindex, so they stay out of the sitemap too
+    transformItems: items =>
+      items.filter(
+        item =>
+          !ARCHIVED_VERSIONS.some(version => item.url.startsWith(`${version}/`))
+      )
   },
   vite: {
     plugins: [
       llmstxt({
         domain: siteUrl,
-        sidebar: configSidebar => addOverviewLeaves(configSidebar)
+        ignoreFiles: ['versions/**/*'],
+        sidebar: () => addOverviewLeaves(sidebar)
       })
     ]
   },
   buildEnd(siteConfig) {
     const result = check({
       websiteDir: siteConfig.srcDir,
-      sidebar: siteConfig.site.themeConfig.sidebar,
-      nav: siteConfig.site.themeConfig.nav
+      sidebar: siteConfig.site.themeConfig.sidebar['/'],
+      nav
     });
     if (result.errors.length === 0) {
       console.log('check-docs: passed');
@@ -113,20 +136,22 @@ export default defineConfig({
       ['link', { rel: 'canonical', href: canonicalUrl || siteUrl }],
       ['meta', { property: 'og:url', content: canonicalUrl || siteUrl }]
     );
-    // Markdown twin built by vitepress-plugin-llms (llms.txt for the home page),
+    // Markdown twin built by vitepress-plugin-llms (llms.txt for the home page; none for archived versions),
     // served by middleware.js on Accept: text/markdown
     const markdownPath =
       pageData.relativePath === 'index.md'
         ? 'llms.txt'
         : pageData.relativePath.replace(/\/index\.md$/, '.md');
-    pageData.frontmatter.head.push([
-      'link',
-      {
-        rel: 'alternate',
-        type: 'text/markdown',
-        href: `${siteUrl}/${markdownPath}`
-      }
-    ]);
+    if (!isArchived(pageData.filePath)) {
+      pageData.frontmatter.head.push([
+        'link',
+        {
+          rel: 'alternate',
+          type: 'text/markdown',
+          href: `${siteUrl}/${markdownPath}`
+        }
+      ]);
+    }
     const pageTitle = pageData.frontmatter.title || pageData.title;
     pageData.frontmatter.head.push(
       [
@@ -150,6 +175,13 @@ export default defineConfig({
         }
       ]
     );
+    // Keep archived versions out of search engines; they stay reachable via the version switcher
+    if (isArchived(pageData.filePath)) {
+      pageData.frontmatter.head.push([
+        'meta',
+        { name: 'robots', content: 'noindex, follow' }
+      ]);
+    }
   },
   themeConfig: {
     logo: '/logo.png',
@@ -157,6 +189,12 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        // Archived versions stay out of the index, so results never mix versions
+        _render(src, env, md) {
+          if (isArchived(env.relativePath)) return '';
+          const html = md.render(src, env);
+          return env.frontmatter?.search === false ? '' : html;
+        },
         miniSearch: {
           options: {
             tokenize: (text: string) =>
@@ -172,8 +210,21 @@ export default defineConfig({
       }
     },
     // https://vitepress.dev/reference/default-theme-config
-    nav,
-    sidebar,
+    nav: [
+      ...nav.map(item => ({
+        component: 'VersionedNavLink',
+        props: { ...item, versions: ARCHIVED_VERSIONS }
+      })),
+      {
+        component: 'VersionSwitcher',
+        props: {
+          latest: LATEST_VERSION,
+          versions: ARCHIVED_VERSIONS,
+          pages: VERSION_PAGES
+        }
+      }
+    ],
+    sidebar: { ...VERSION_SIDEBARS, '/': sidebar },
     footer: false,
     socialLinks: [
       {

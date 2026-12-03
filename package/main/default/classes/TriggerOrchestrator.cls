@@ -171,7 +171,7 @@ global with sharing class TriggerOrchestrator {
         this.orchestrator = orchestrator;
         this.context = new TriggerContext();
         this.parentLoader = new ParentLoader(this.context);
-        this.sharedUnitOfWork = new UnitOfWork();
+        this.sharedUnitOfWork = new UnitOfWork(this.parentLoader);
     }
 
     @TestVisible
@@ -778,6 +778,27 @@ global with sharing class TriggerOrchestrator {
             }
         }
 
+        public void refreshRegisteredParent(SObject registeredRecord) {
+            for (Map<Id, SObject> cachedParentById : this.cachedParentsByLookup.values()) {
+                SObject cachedParent = cachedParentById.get(registeredRecord.Id);
+
+                if (cachedParent != null) {
+                    this.copyLoadedFields(registeredRecord, cachedParent);
+                }
+            }
+        }
+
+        private void copyLoadedFields(SObject registeredRecord, SObject cachedParent) {
+            Map<String, Object> loadedValueByField = cachedParent.getPopulatedFieldsAsMap();
+            Map<String, Object> registeredValueByField = registeredRecord.getPopulatedFieldsAsMap();
+
+            for (String field : registeredValueByField.keySet()) {
+                if (loadedValueByField.containsKey(field)) {
+                    cachedParent.put(field, registeredValueByField.get(field));
+                }
+            }
+        }
+
         private void declareNewParents(Map<SObjectField, TriggerTypes.ParentFields> parentFieldsByLookup) {
             this.lookupsForNewParents.addAll(parentFieldsByLookup.keySet());
             this.declare(parentFieldsByLookup);
@@ -993,6 +1014,7 @@ global with sharing class TriggerOrchestrator {
 
     public class UnitOfWork implements TriggerTypes.UnitOfWork {
         private DML.Committable dml;
+        private ParentLoader parentLoader;
 
         public UnitOfWork() {
             this(new DML().combineOnDuplicate().systemMode().withoutSharing().identifier('triggerUow'));
@@ -1000,6 +1022,11 @@ global with sharing class TriggerOrchestrator {
 
         public UnitOfWork(DML.Committable dml) {
             this.dml = dml;
+        }
+
+        public UnitOfWork(ParentLoader parentLoader) {
+            this();
+            this.parentLoader = parentLoader;
         }
 
         public TriggerTypes.UnitOfWork toInsert(SObject record) {
@@ -1014,6 +1041,7 @@ global with sharing class TriggerOrchestrator {
 
         public TriggerTypes.UnitOfWork toUpdate(SObject record) {
             this.dml.toUpdate(record);
+            this.parentLoader?.refreshRegisteredParent(record);
             return this;
         }
 

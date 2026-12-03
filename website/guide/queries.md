@@ -37,6 +37,7 @@ public with sharing class ContactDescriptionPopulator implements BeforeInsert.Po
 - **Declarations merge.** The library collects the lookups and fields of every handler in the run, and queries each lookup's parents once.
 - **Loaded on the first read.** Nothing is queried until a handler calls `getNewParent` or `getOldParent`. A read in a predicate queries even when no record qualifies, so put cheaper conditions first: Apex stops evaluating `&&` at the first false operand.
 - **Every record at once.** The first read loads the parents of every record in the chunk, qualified or not. Later handlers read them from memory.
+- **Registered updates show.** A Writer's `toUpdate` of a loaded parent on the shared unit of work changes it in memory, so later reads in the run see the new values. See [Unit of Work](/guide/unit-of-work#when-it-commits).
 - **One query in after insert, after update and after undelete.** The library queries the trigger records once and reads every ParentQuery parent through relationship fields, such as `SELECT Account.Name, Owner.Email FROM Contact WHERE Id IN :ids`.
 - **The parent before the save.** In the update and delete contexts, declare a PriorParentQuery and read `record.getOldParent(…)`.
 

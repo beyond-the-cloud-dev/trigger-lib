@@ -1292,6 +1292,90 @@ private class AfterUpdateTest {
     }
 
     @IsTest
+    static void writerWhenParentIsUpdatedByEarlierRegistration() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+        DML.mock('triggerUow').allDmls();
+
+        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), NumberOfEmployees = 5);
+
+        TriggerOrchestrator.mock()
+            .afterUpdateFor(EmployeeCountWriter.class)
+            .with(
+                new List<Contact>{ new Contact(LastName = 'Doe', AccountId = acme.Id), new Contact(LastName = 'Roe', AccountId = acme.Id) },
+                new List<Contact>{ new Contact(LastName = 'Doe', AccountId = acme.Id), new Contact(LastName = 'Roe', AccountId = acme.Id) }
+            )
+            .withParent(Contact.AccountId, acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new EmployeeCountWriter());
+
+        // Verify
+        Assert.areEqual(
+            7,
+            DML.retrieveResultFor('triggerUow').updatesOf(Account.SObjectType).records()[0].get(Account.NumberOfEmployees),
+            'Each registration should read the previous one.'
+        );
+    }
+
+    @IsTest
+    static void writerWhenParentIsUpdatedByEarlierWriter() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+        DML.mock('triggerUow').allDmls();
+
+        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), NumberOfEmployees = 5);
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.afterUpdate.add(new EmployeeCountWriter());
+        handlers.afterUpdate.add(new EmployeeCountWriter());
+
+        TriggerOrchestrator.mock()
+            .afterUpdateFor(TestOrchestrator.class)
+            .with(new Contact(LastName = 'Doe', AccountId = acme.Id), new Contact(LastName = 'Doe', AccountId = acme.Id))
+            .withParent(Contact.AccountId, acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual(
+            7,
+            DML.retrieveResultFor('triggerUow').updatesOf(Account.SObjectType).records()[0].get(Account.NumberOfEmployees),
+            'The second writer should read the first one.'
+        );
+    }
+
+    @IsTest
+    static void writerWhenRegisteredParentHasRelationship() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+        DML.mock('triggerUow').allDmls();
+
+        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Owner = new User(LastName = 'Doe'));
+
+        TriggerOrchestrator.mock()
+            .afterUpdateFor(QueriedParentWriter.class)
+            .with(new Contact(LastName = 'Doe', AccountId = acme.Id), new Contact(LastName = 'Doe', AccountId = acme.Id))
+            .withParent(Contact.AccountId, acme);
+
+        Exception expectedException = null;
+
+        // Test
+        try {
+            TriggerOrchestrator.runTestFor(new QueriedParentWriter());
+        } catch (Exception e) {
+            expectedException = e;
+        }
+
+        // Verify
+        Assert.areEqual('Invalid field Owner for Account', expectedException?.getMessage(), 'A registered relationship should throw.');
+    }
+
+    @IsTest
     static void mockWithParent() {
         // Setup
         DML.mock('triggerUow').allDmls();
@@ -1563,6 +1647,36 @@ private class AfterUpdateTest {
 
         public void writeOnAfterUpdate(TriggerTypes.UpdateRecord record, TriggerTypes.UnitOfWork unitOfWork) {
             unitOfWork.toInsert(new Task(Subject = (String) record.getNewParent(Contact.AccountId)?.get(Account.Name)));
+        }
+    }
+
+    private class EmployeeCountWriter implements AfterUpdate.Writer, AfterUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnAfterUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Contact.AccountId => TriggerTypes.ParentFields.with(Account.NumberOfEmployees) };
+        }
+
+        public Boolean writeOnAfterUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.isNotNull(Contact.AccountId);
+        }
+
+        public void writeOnAfterUpdate(TriggerTypes.UpdateRecord record, TriggerTypes.UnitOfWork unitOfWork) {
+            Account parentAccount = (Account) record.getNewParent(Contact.AccountId);
+
+            unitOfWork.toUpdate(new Account(Id = parentAccount.Id, NumberOfEmployees = parentAccount.NumberOfEmployees + 1));
+        }
+    }
+
+    private class QueriedParentWriter implements AfterUpdate.Writer, AfterUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnAfterUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Contact.AccountId => TriggerTypes.ParentFields.with('Owner', User.LastName) };
+        }
+
+        public Boolean writeOnAfterUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.isNotNull(Contact.AccountId);
+        }
+
+        public void writeOnAfterUpdate(TriggerTypes.UpdateRecord record, TriggerTypes.UnitOfWork unitOfWork) {
+            unitOfWork.toUpdate(record.getNewParent(Contact.AccountId));
         }
     }
 

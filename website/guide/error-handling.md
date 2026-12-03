@@ -59,6 +59,7 @@ Implement the context's ContinueOnError to let the save go on when the handler f
 
 - **The failed handler stops.** Its remaining records and its Finalizer are skipped. Later handlers still run.
 - **A Writer that throws before its commit saves nothing.** Its registrations go to its own unit of work, not the shared one, and that commit is skipped after a failure. If the commit itself fails, statements that already ran stay: there is no savepoint.
+- **Each Writer with it commits on its own.** Every commit is one more DML statement per chunk and runs the triggers of the records it saves, so ten ContinueOnError Writers that update one parent save it ten times. Those saves can also count toward the [recursion](#recursion) depth of the parent's update handlers.
 - **Use it for nice-to-have work,** such as a notification. Without a Logger, a swallowed failure leaves no trace.
 
 ## Recursion {#recursion}

@@ -26,7 +26,7 @@ Log and swallow the handler's exceptions, so later handlers still run and the in
 ## Rules {#rules}
 
 - **The rest of the handler is skipped.** After an exception, its remaining records and its Finalizer do not run.
-- **A Writer gets the automatic unit of work.** It commits right after the Writer, so a failure never touches other Writers' writes.
+- **A Writer gets the automatic unit of work.** It commits right after the Writer, so a failure never touches other Writers' writes. Each commit is one more DML statement per chunk and runs the triggers of the records it saves: ten such Writers that update one parent save it ten times.
 - **Add a [Logger](/guide/error-handling#logger).** Without one, a swallowed exception leaves no trace.
 
 ::: warning

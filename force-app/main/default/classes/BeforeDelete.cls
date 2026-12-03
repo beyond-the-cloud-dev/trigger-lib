@@ -120,11 +120,9 @@ public class BeforeDelete {
             if (this.validator.addErrorOnBeforeDeleteWhen(record)) {
                 this.qualifiedRecords.add(record);
 
-                Integer errorsBefore = record.getOldSObject().getErrors().size();
-
                 this.validator.addErrorOnBeforeDelete(record);
 
-                if (record.getOldSObject().getErrors().size() == errorsBefore) {
+                if (!record.getOldSObject().hasErrors()) {
                     throw new TriggerTypes.TriggerLibException(
                         this.handlerName + ' qualified a record in addErrorOnBeforeDeleteWhen but attached no error in addErrorOnBeforeDelete.'
                     );

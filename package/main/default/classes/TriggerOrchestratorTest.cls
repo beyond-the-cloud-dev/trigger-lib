@@ -10,7 +10,7 @@
  * - CyclomaticComplexity: It is a library and we tried to put everything into ONE test class
  * - CognitiveComplexity: It is a library and we tried to put everything into ONE test class
  * - NcssTypeCount: It is a library and we tried to put everything into ONE test class
- * - ApexUnitTestClassShouldHaveRunAs: The lib does not branch on the running user, so running as one proves nothing
+ * - ApexUnitTestClassShouldHaveRunAs: The lib branches on the running user only in the custom permission check, and the tests set its result, so running as one proves nothing
  **/
 @SuppressWarnings('PMD.ExcessiveClassLength,PMD.CyclomaticComplexity,PMD.CognitiveComplexity,PMD.NcssTypeCount,PMD.ApexUnitTestClassShouldHaveRunAs')
 @IsTest(IsParallel=true testFor='ApexClass:TriggerOrchestrator')
@@ -840,6 +840,168 @@ private class TriggerOrchestratorTest {
     }
 
     @IsTest
+    static void bypassClearForSObject() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().sObject(Contact.SObjectType);
+        TriggerOrchestrator.bypass().clearFor(Contact.SObjectType);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassClearForSObjectWhenObjectDoesNotMatch() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().sObject(Contact.SObjectType);
+        TriggerOrchestrator.bypass().clearFor(Account.SObjectType);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassClearForSObjectWhenAllIsBypassed() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().all();
+        TriggerOrchestrator.bypass().clearFor(Contact.SObjectType);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassClearForSObjectWhenBypassedTwice() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().sObject(Contact.SObjectType);
+        TriggerOrchestrator.bypass().sObject(Contact.SObjectType);
+        TriggerOrchestrator.bypass().clearFor(Contact.SObjectType);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassClearForHandler() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().handler(TitlePopulatorWithTypeName.class);
+        TriggerOrchestrator.bypass().clearFor(TitlePopulatorWithTypeName.class);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeInsert.add(new TitlePopulatorWithTypeName());
+
+        TriggerOrchestrator.mock().beforeInsertFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassClearForHandlerWhenTypeDoesNotMatch() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().handler(TitlePopulatorWithTypeName.class);
+        TriggerOrchestrator.bypass().clearFor(AccountWriter.class);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeInsert.add(new TitlePopulatorWithTypeName());
+
+        TriggerOrchestrator.mock().beforeInsertFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassClearForOrchestrator() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.bypass().orchestrator(TitleOrchestratorWithTypeName.class);
+        TriggerOrchestrator.bypass().clearFor(TitleOrchestratorWithTypeName.class);
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator orchestrator = new TriggerOrchestrator(new TitleOrchestratorWithTypeName());
+        orchestrator.context.triggerOperation = System.TriggerOperation.BEFORE_INSERT;
+        orchestrator.context.newRecords = new List<Contact>{ doe };
+
+        // Test
+        orchestrator.run();
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassClearForChaining() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        // Test
+        TriggerOrchestrator.Bypassable chained = TriggerOrchestrator.bypass().clearFor(Account.SObjectType).clearFor(TriggerTypes.class);
+
+        // Verify
+        Assert.isTrue(chained === TriggerOrchestrator.bypass(), 'The bypass methods should return the same instance.');
+    }
+
+    @IsTest
     static void bypassSObjectByMetadata() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = true);
@@ -947,6 +1109,116 @@ private class TriggerOrchestratorTest {
 
         // Verify
         Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassSObjectByMetadataPermission() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = false, BypassPermission__c = 'Bypass_Contact_Triggers'));
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Contact_Triggers');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassSObjectByMetadataPermissionWhenPermissionDoesNotMatch() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = false, BypassPermission__c = 'Missing_Trigger_Lib_Permission'));
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Contact_Triggers');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassSObjectByMetadataPermissionWhenPermissionDoesNotExist() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = false, BypassPermission__c = 'Missing_Trigger_Lib_Permission'));
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassSObjectByMetadataPermissionWithPaddedName() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = false, BypassPermission__c = ' Bypass_Contact_Triggers '));
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Contact_Triggers');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassSObjectByMetadataPermissionWithUpperCaseName() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = false, BypassPermission__c = 'BYPASS_CONTACT_TRIGGERS'));
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Contact_Triggers');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassSObjectByMetadataPermissionWithBlankName() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new TriggerObject__mdt(ObjectAPIName__c = 'Contact', Bypass__c = false, BypassPermission__c = ' '));
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
     }
 
     @IsTest
@@ -1151,6 +1423,97 @@ private class TriggerOrchestratorTest {
 
         // Verify
         Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassHandlerByMetadataPermission() {
+        // Setup
+        TriggerObject__mdt contactSetting = new TriggerObject__mdt(
+            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            ObjectAPIName__c = 'Contact',
+            Bypass__c = false
+        );
+        SOQL.mock('TriggerObject__mdt').thenReturn(contactSetting);
+        SOQL.mock('TriggerHandler__mdt')
+            .thenReturn(
+                new TriggerHandler__mdt(ApexClassName__c = 'TitlePopulator', Bypass__c = false, BypassPermission__c = 'Bypass_Titles', BeforeInsert__c = contactSetting.Id)
+            );
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Titles');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.isNull(doe.Title, 'The handler should not run.');
+    }
+
+    @IsTest
+    static void bypassHandlerByMetadataPermissionWhenPermissionDoesNotExist() {
+        // Setup
+        TriggerObject__mdt contactSetting = new TriggerObject__mdt(
+            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            ObjectAPIName__c = 'Contact',
+            Bypass__c = false
+        );
+        SOQL.mock('TriggerObject__mdt').thenReturn(contactSetting);
+        SOQL.mock('TriggerHandler__mdt')
+            .thenReturn(
+                new TriggerHandler__mdt(
+                    ApexClassName__c = 'TitlePopulator',
+                    Bypass__c = false,
+                    BypassPermission__c = 'Missing_Trigger_Lib_Permission',
+                    BeforeInsert__c = contactSetting.Id
+                )
+            );
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulator());
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
+    }
+
+    @IsTest
+    static void bypassHandlerByMetadataPermissionWithOtherHandlers() {
+        // Setup
+        TriggerObject__mdt contactSetting = new TriggerObject__mdt(
+            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            ObjectAPIName__c = 'Contact',
+            Bypass__c = false
+        );
+        SOQL.mock('TriggerObject__mdt').thenReturn(contactSetting);
+        SOQL.mock('TriggerHandler__mdt')
+            .thenReturn(
+                new TriggerHandler__mdt(ApexClassName__c = 'DoeValidator', Bypass__c = false, BypassPermission__c = 'Bypass_Doe_Validator', BeforeInsert__c = contactSetting.Id)
+            );
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Doe_Validator');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeInsert.add(new DoeValidator());
+        handlers.beforeInsert.add(new TitlePopulator());
+
+        TriggerOrchestrator.mock().beforeInsertFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual('CEO', doe.Title, 'The populator should set the title.');
     }
 
     @IsTest
@@ -1469,6 +1832,78 @@ private class TriggerOrchestratorTest {
                 }
             );
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TriggerOrchestrator.MetadataOrchestrator.class).with(doe);
+
+        Exception expectedException = null;
+
+        // Test
+        try {
+            TriggerOrchestrator.runTestFor(new TriggerOrchestrator.MetadataOrchestrator(Contact.SObjectType));
+        } catch (Exception e) {
+            expectedException = e;
+        }
+
+        // Verify
+        Assert.isNull(expectedException, 'The run should not throw an exception.');
+    }
+
+    @IsTest
+    static void runFromMetadataWithPermissionBypassedRow() {
+        // Setup
+        TriggerObject__mdt contactSetting = new TriggerObject__mdt(
+            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            ObjectAPIName__c = 'Contact',
+            Bypass__c = false
+        );
+        SOQL.mock('TriggerObject__mdt').thenReturn(contactSetting);
+        SOQL.mock('TriggerHandler__mdt')
+            .thenReturn(
+                new TriggerHandler__mdt(
+                    ApexClassName__c = 'TriggerOrchestratorTest.TitlePopulator',
+                    Bypass__c = false,
+                    BypassPermission__c = 'Bypass_Titles',
+                    BeforeInsert__c = contactSetting.Id
+                )
+            );
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Titles');
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeInsertFor(TriggerOrchestrator.MetadataOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TriggerOrchestrator.MetadataOrchestrator(Contact.SObjectType));
+
+        // Verify
+        Assert.isNull(doe.Title, 'The bypassed handler should not run.');
+    }
+
+    @IsTest
+    static void runFromMetadataWithPermissionBypassedUnknownClass() {
+        // Setup
+        TriggerObject__mdt contactSetting = new TriggerObject__mdt(
+            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            ObjectAPIName__c = 'Contact',
+            Bypass__c = false
+        );
+        SOQL.mock('TriggerObject__mdt').thenReturn(contactSetting);
+        SOQL.mock('TriggerHandler__mdt')
+            .thenReturn(
+                new TriggerHandler__mdt(
+                    ApexClassName__c = 'TriggerOrchestratorTest.MissingHandler',
+                    Bypass__c = false,
+                    BypassPermission__c = 'Bypass_Missing_Handler',
+                    BeforeInsert__c = contactSetting.Id
+                )
+            );
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().permission('Bypass_Missing_Handler');
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -2620,6 +3055,19 @@ private class TriggerOrchestratorTest {
         Assert.isInstanceOfType(expectedException, System.TypeException.class, 'The unimplemented context should fail.');
     }
 
+    @IsTest
+    static void mockPermissionChaining() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        // Test
+        TriggerOrchestrator.Mockable chained = TriggerOrchestrator.mock().permission('Bypass_Contact_Triggers').permission('Bypass_Titles');
+
+        // Verify
+        Assert.isTrue(chained === TriggerOrchestrator.mock(), 'The mock methods should return the same instance.');
+    }
+
     public class OperationStamper implements BeforeInsert.Populator, AfterInsert.Writer, BeforeUpdate.Populator, AfterUpdate.Writer, BeforeDelete.Writer, AfterDelete.Writer, AfterUndelete.Writer {
         public Boolean populateOnBeforeInsertWhen(TriggerTypes.InsertRecord record) {
             return record.equals(Contact.LastName, 'Doe');
@@ -2732,6 +3180,22 @@ private class TriggerOrchestratorTest {
     private class BeforeInsertOnlyOrchestrator implements TriggerOrchestrator.BeforeInsert {
         public List<BeforeInsert.Handler> beforeInsertHandlers() {
             return new List<BeforeInsert.Handler>();
+        }
+    }
+
+    private class TitlePopulatorWithTypeName extends TitlePopulator {
+        public override String toString() {
+            return TitlePopulatorWithTypeName.class.getName();
+        }
+    }
+
+    private class TitleOrchestratorWithTypeName implements TriggerOrchestrator.BeforeInsert {
+        public List<BeforeInsert.Handler> beforeInsertHandlers() {
+            return new List<BeforeInsert.Handler>{ new TitlePopulator() };
+        }
+
+        public override String toString() {
+            return TitleOrchestratorWithTypeName.class.getName();
         }
     }
 

@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Beyond The Cloud Sp. z o.o. (BeyondTheCloud.Dev)
  * Licensed under the MIT License (https://github.com/beyond-the-cloud-dev/soql-lib/blob/main/LICENSE)
  *
- * v6.12.0
+ * v6.14.0
  *
  * PMD False Positives:
  * - ExcessivePublicCount: It is a library class and exposes all necessary methods to construct a query
@@ -56,6 +56,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         Queryable with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5);
         Queryable with(String relationshipName, Iterable<SObjectField> fields);
         Queryable with(SubQuery subQuery);
+        Queryable with(TypeOf typeOf);
         Queryable withFieldSet(String fieldSetName);
         // SELECT - AGGREGATE FUNCTIONS
         Queryable count();
@@ -104,6 +105,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         // WHERE
         Queryable whereAre(FilterGroup filterGroup);
         Queryable whereAre(Filter filter);
+        Queryable whereAre(Formula formula);
         Queryable whereAre(String conditions);
         Queryable conditionLogic(String order);
         Queryable anyConditionMatching();
@@ -198,6 +200,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         Map<String, SObject> toMap(SObjectField keyField);
         Map<String, SObject> toMap(String relationshipName, SObjectField targetKeyField);
         Map<String, String> toMap(SObjectField keyField, SObjectField valueField);
+        Map<String, String> toMap(SObjectField keyField, String relationshipName, SObjectField targetKeyField);
         Map<String, List<SObject>> toAggregatedMap(SObjectField keyField);
         Map<String, List<SObject>> toAggregatedMap(String relationshipName, SObjectField targetKeyField);
         Map<String, List<String>> toAggregatedMap(SObjectField keyField, SObjectField valueField);
@@ -233,6 +236,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         // WHERE
         SubQuery whereAre(FilterGroup filterGroup);
         SubQuery whereAre(Filter filter);
+        SubQuery whereAre(Formula formula);
         // ORDER BY
         SubQuery orderBy(SObjectField field);
         SubQuery orderBy(String field);
@@ -253,10 +257,37 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     @NamespaceAccessible
+    public interface TypeOf {
+        TypeOf of(String ofField);
+        TypeOf of(SObjectField ofField);
+        // WHEN
+        TypeOf when(SObjectType whenObject);
+        // THEN
+        TypeOf then(SObjectField field);
+        TypeOf then(SObjectField field1, SObjectField field2);
+        TypeOf then(SObjectField field1, SObjectField field2, SObjectField field3);
+        TypeOf then(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4);
+        TypeOf then(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5);
+        TypeOf then(List<SObjectField> fields);
+        TypeOf then(Iterable<String> fields);
+        TypeOf then(String fields);
+        TypeOf then(String relationshipName, SObjectField field);
+        TypeOf then(String relationshipName, SObjectField field1, SObjectField field2);
+        TypeOf then(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3);
+        TypeOf then(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4);
+        TypeOf then(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5);
+        TypeOf then(String relationshipName, Iterable<SObjectField> fields);
+        // ELSE
+        TypeOf whenElse(Iterable<String> fields);
+        TypeOf whenElse(String fields);
+    }
+
+    @NamespaceAccessible
     public interface FilterGroup {
         // ADD CONDITION
         FilterGroup add(FilterGroup filterGroup);
         FilterGroup add(Filter filter);
+        FilterGroup add(Formula formula);
         FilterGroup add(String dynamicCondition);
         FilterGroup add(List<Filter> filters);
         FilterGroup add(List<String> dynamicConditions);
@@ -317,6 +348,27 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     @NamespaceAccessible
+    public interface Formula {
+        // COMPARATORS
+        Formula equal(Decimal value);
+        Formula equal(Date value);
+        Formula notEqual(Decimal value);
+        Formula notEqual(Date value);
+        Formula lessThan(Decimal value);
+        Formula lessThan(Date value);
+        Formula lessOrEqual(Decimal value);
+        Formula lessOrEqual(Date value);
+        Formula greaterThan(Decimal value);
+        Formula greaterThan(Date value);
+        Formula greaterOrEqual(Decimal value);
+        Formula greaterOrEqual(Date value);
+        // ADDITIONAL
+        Formula ignoreWhen(Boolean logicExpression);
+
+        Boolean hasValue();
+    }
+
+    @NamespaceAccessible
     public interface InnerJoin {
         InnerJoin of(SObjectType ofObject);
         // SELECT
@@ -324,6 +376,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         // WHERE
         InnerJoin whereAre(FilterGroup filterGroup);
         InnerJoin whereAre(Filter filter);
+        InnerJoin whereAre(Formula formula);
     }
 
     @NamespaceAccessible
@@ -437,6 +490,13 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     @NamespaceAccessible
+    public static TypeOf TypeOf {
+        get {
+            return new SoqlTypeOf();
+        }
+    }
+
+    @NamespaceAccessible
     public static FilterGroup FilterGroup {
         get {
             return new SoqlFilterGroup();
@@ -448,6 +508,11 @@ public virtual inherited sharing class SOQL implements Queryable {
         get {
             return new SoqlFilter();
         }
+    }
+
+    @NamespaceAccessible
+    public static Formula Formula(String formula) {
+        return new SoqlFormula(formula);
     }
 
     @NamespaceAccessible
@@ -527,29 +592,6 @@ public virtual inherited sharing class SOQL implements Queryable {
         void throwException(String message);
     }
 
-    // Backward support - it's going to be removed in the future
-
-    @TestVisible // deprecated
-    private static void setMock(String mockId, SObject record) {
-        SOQL.createLegacyMock(mockId).thenReturn(record);
-    }
-
-    @TestVisible // deprecated
-    private static void setMock(String mockId, List<SObject> records) {
-        SOQL.createLegacyMock(mockId).thenReturn(records);
-    }
-
-    @TestVisible // deprecated
-    private static void setCountMock(String mockId, Integer amount) {
-        SOQL.createLegacyMock(mockId).thenReturn(amount);
-    }
-
-    private static SoqlMock createLegacyMock(String mockId) {
-        SoqlMock mock = new SoqlMock().useLegacyMockingBehavior();
-        SOQL.queryIdToMock.put(mockId, new List<SoqlMock>{ mock });
-        return mock;
-    }
-
     // Implementation
 
     private static Map<String, List<SoqlMock>> queryIdToMock = new Map<String, List<SoqlMock>>();
@@ -567,7 +609,8 @@ public virtual inherited sharing class SOQL implements Queryable {
                 List<ApexTypeImplementor> implementors = [
                     SELECT ClassName, ClassNamespacePrefix
                     FROM ApexTypeImplementor
-                    WHERE InterfaceName = 'SOQL.Logger' AND InterfaceNamespacePrefix = :namespacePrefix AND IsConcrete = true
+                    WHERE InterfaceName = 'SOQL.Logger' AND InterfaceNamespacePrefix = :namespacePrefix AND IsConcrete = TRUE
+                    WITH SYSTEM_MODE
                     LIMIT 1
                 ];
 
@@ -697,6 +740,12 @@ public virtual inherited sharing class SOQL implements Queryable {
     @NamespaceAccessible
     public Queryable with(SubQuery subQuery) {
         this.builder.subQueries.add(subQuery);
+        return this;
+    }
+
+    @NamespaceAccessible
+    public Queryable with(TypeOf typeOf) {
+        this.builder.fields.typeOfFields.add(typeOf);
         return this;
     }
 
@@ -928,6 +977,12 @@ public virtual inherited sharing class SOQL implements Queryable {
     @NamespaceAccessible
     public Queryable whereAre(Filter filter) {
         this.builder.conditions.add(filter);
+        return this;
+    }
+
+    @NamespaceAccessible
+    public Queryable whereAre(Formula formula) {
+        this.builder.conditions.add(formula);
         return this;
     }
 
@@ -1209,10 +1264,15 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     private Set<Id> toIdsOf(String fieldToExtract) {
+        if (fieldToExtract == 'Id') {
+            // Id can't be grouped and aggregated (COUNT(Id)) in the same query
+            throw new QueryException('Id field cannot be used in toIdsOf(). Use toIds() instead.');
+        }
+
         // https://salesforce.stackexchange.com/questions/393308/get-a-list-of-one-column-from-a-soql-result
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(fieldToExtract, 'Id');
-        this.with('COUNT(Id)');
+        this.with('COUNT(Id)'); // one query row per group instead of one per record
         this.groupBy(fieldToExtract);
         this.builder.conditions.addMasterCondition(Filter.with(fieldToExtract).isNotNull());
 
@@ -1248,10 +1308,15 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     private Set<String> toValuesOf(String fieldToExtract) {
+        if (fieldToExtract == 'Id') {
+            // Id can't be grouped and aggregated (COUNT(Id)) in the same query
+            throw new QueryException('Id field cannot be used in toValuesOf(). Use toIds() instead.');
+        }
+
         // https://salesforce.stackexchange.com/questions/393308/get-a-list-of-one-column-from-a-soql-result
         this.builder.fields.clearAllFields(); // other fields not needed
         this.with(fieldToExtract, 'Id');
-        this.with('COUNT(Id)');
+        this.with('COUNT(Id)'); // one query row per group instead of one per record
         this.groupBy(fieldToExtract);
         this.builder.conditions.addMasterCondition(Filter.with(fieldToExtract).isNotNull());
 
@@ -1341,6 +1406,15 @@ public virtual inherited sharing class SOQL implements Queryable {
         this.with(keyField, valueField);
         this.whereAre(Filter.with(keyField).isNotNull());
         return this.converter.transform(this.executor.toList()).toMap(keyField, valueField);
+    }
+
+    @NamespaceAccessible
+    public Map<String, String> toMap(SObjectField keyField, String relationshipName, SObjectField targetKeyField) {
+        this.builder.fields.clearAllFields(); // other fields not needed
+        this.with(keyField);
+        this.with(relationshipName + '.' + targetKeyField.toString());
+        this.whereAre(Filter.with(keyField).isNotNull());
+        return this.converter.transform(this.executor.toList()).toMap(keyField, relationshipName, targetKeyField);
     }
 
     @NamespaceAccessible
@@ -1523,6 +1597,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         public RelationshipFields relationshipFields = new RelationshipFields();
         public FunctionsFields functionsFields = new FunctionsFields(); // toLabel, FORMAT
         public AggregateFunctionsFields aggregateFields = new AggregateFunctionsFields();
+        public TypeOfFields typeOfFields = new TypeOfFields();
 
         private String ofObject;
         private Set<String> groupedFields = new Set<String>();
@@ -1584,6 +1659,7 @@ public virtual inherited sharing class SOQL implements Queryable {
             this.relationshipFields.clear();
             this.aggregateFields.clear();
             this.functionsFields.clear();
+            this.typeOfFields.clear();
         }
 
         public void addCountWhenNotPresented() {
@@ -1593,7 +1669,13 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public override String toString() {
-            if (this.plainFields.isEmpty() && this.relationshipFields.isEmpty() && this.aggregateFields.isEmpty() && this.functionsFields.isEmpty()) {
+            if (
+                this.plainFields.isEmpty() &&
+                this.relationshipFields.isEmpty() &&
+                this.aggregateFields.isEmpty() &&
+                this.functionsFields.isEmpty() &&
+                this.typeOfFields.isEmpty()
+            ) {
                 this.plainFields.add('Id');
             }
 
@@ -1602,6 +1684,7 @@ public virtual inherited sharing class SOQL implements Queryable {
                 this.plainFields.retainAll(groupedFields);
                 this.relationshipFields.retainAll(groupedFields);
                 this.functionsFields.retainAll(groupedFields);
+                this.typeOfFields.retainAll(groupedFields);
             }
 
             List<String> selectFields = new List<String>();
@@ -1610,6 +1693,7 @@ public virtual inherited sharing class SOQL implements Queryable {
             selectFields.addAll(this.relationshipFields.get());
             selectFields.addAll(this.functionsFields.get());
             selectFields.addAll(this.aggregateFields.get());
+            selectFields.addAll(this.typeOfFields.get());
 
             return 'SELECT ' + String.join(selectFields, ', ');
         }
@@ -1720,6 +1804,61 @@ public virtual inherited sharing class SOQL implements Queryable {
         public Boolean isQualified(String field) {
             String functionName = field.split('\\(')[0].toUpperCase();
             return FUNCTIONS.contains(functionName);
+        }
+    }
+
+    private class TypeOfFields extends SelectFields {
+        public void add(TypeOf typeOf) {
+            String typeOfExpression = typeOf.toString();
+
+            if (String.isNotEmpty(typeOfExpression)) {
+                this.add(typeOfExpression);
+            }
+        }
+    }
+
+    private class TypeOfWhenThen {
+        public PlainFields plainFields = new PlainFields();
+        public RelationshipFields relationshipFields = new RelationshipFields();
+
+        private String prefix;
+
+        public TypeOfWhenThen(SObjectType whenObject) {
+            this.prefix = 'WHEN ' + whenObject.toString() + ' THEN ';
+        }
+
+        public TypeOfWhenThen() {
+            this.prefix = 'ELSE ';
+        }
+
+        public Boolean isEmpty() {
+            return this.plainFields.isEmpty() && this.relationshipFields.isEmpty();
+        }
+
+        public void with(String commaSeparatedFields) {
+            // Add to Set to avoid "duplicate field selected" error
+            for (String splitField : commaSeparatedFields.split(',')) {
+                this.classifyField(splitField);
+            }
+        }
+
+        private void classifyField(String field) {
+            String trimmedField = field.trim();
+
+            if (this.relationshipFields.isQualified(trimmedField)) {
+                this.relationshipFields.add(trimmedField);
+            } else {
+                this.plainFields.add(trimmedField);
+            }
+        }
+
+        public override String toString() {
+            List<String> fields = new List<String>();
+
+            fields.addAll(this.plainFields.get());
+            fields.addAll(this.relationshipFields.get());
+
+            return this.prefix + String.join(fields, ', ');
         }
     }
 
@@ -1837,6 +1976,11 @@ public virtual inherited sharing class SOQL implements Queryable {
             return this;
         }
 
+        public SubQuery whereAre(Formula formula) {
+            this.builder.conditions.add(formula);
+            return this;
+        }
+
         public SubQuery orderBy(SObjectField field) {
             this.builder.orderBys.newOrderBy().with(field.toString());
             return this;
@@ -1898,6 +2042,137 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public String getChildRelationshipName() {
             return this.childRelationshipName;
+        }
+    }
+
+    private class SoqlTypeOf implements TypeOf {
+        private String ofField;
+        private Set<SObjectType> whenObjects = new Set<SObjectType>();
+        private List<TypeOfWhenThen> whenThens = new List<TypeOfWhenThen>();
+        private TypeOfWhenThen elseFields = new TypeOfWhenThen();
+
+        public TypeOf of(String ofField) {
+            if (this.ofField != null) {
+                throw new QueryException('TYPEOF has already been initialized for: ' + this.ofField);
+            }
+
+            this.ofField = ofField;
+            return this;
+        }
+
+        public TypeOf of(SObjectField ofField) {
+            return this.of(ofField.getDescribe().getRelationshipName());
+        }
+
+        public TypeOf when(SObjectType whenObject) {
+            if (this.whenObjects.contains(whenObject)) {
+                throw new QueryException('TYPEOF already contains configuration for: ' + whenObject.toString());
+            }
+
+            this.whenObjects.add(whenObject);
+            this.whenThens.add(new TypeOfWhenThen(whenObject));
+            return this;
+        }
+
+        public TypeOf then(SObjectField field) {
+            this.latestWhenThen().plainFields.add(field.toString());
+            return this;
+        }
+
+        public TypeOf then(SObjectField field1, SObjectField field2) {
+            return this.then(field1).then(field2);
+        }
+
+        public TypeOf then(SObjectField field1, SObjectField field2, SObjectField field3) {
+            return this.then(field1, field2).then(field3);
+        }
+
+        public TypeOf then(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
+            return this.then(field1, field2, field3).then(field4);
+        }
+
+        public TypeOf then(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
+            return this.then(field1, field2, field3, field4).then(field5);
+        }
+
+        public TypeOf then(List<SObjectField> fields) {
+            this.latestWhenThen().plainFields.add(fields);
+            return this;
+        }
+
+        public TypeOf then(Iterable<String> fields) {
+            if (!fields.iterator().hasNext()) {
+                return this;
+            }
+
+            return this.then(String.join(fields, ','));
+        }
+
+        public TypeOf then(String fields) {
+            this.latestWhenThen().with(fields);
+            return this;
+        }
+
+        public TypeOf then(String relationshipName, SObjectField field) {
+            return this.then(relationshipName, new List<SObjectField>{ field });
+        }
+
+        public TypeOf then(String relationshipName, SObjectField field1, SObjectField field2) {
+            return this.then(relationshipName, new List<SObjectField>{ field1, field2 });
+        }
+
+        public TypeOf then(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3) {
+            return this.then(relationshipName, new List<SObjectField>{ field1, field2, field3 });
+        }
+
+        public TypeOf then(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
+            return this.then(relationshipName, new List<SObjectField>{ field1, field2, field3, field4 });
+        }
+
+        public TypeOf then(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
+            return this.then(relationshipName, new List<SObjectField>{ field1, field2, field3, field4, field5 });
+        }
+
+        public TypeOf then(String relationshipName, Iterable<SObjectField> fields) {
+            this.latestWhenThen().relationshipFields.add(relationshipName, fields);
+            return this;
+        }
+
+        public TypeOf whenElse(Iterable<String> fields) {
+            if (!fields.iterator().hasNext()) {
+                return this;
+            }
+
+            return this.whenElse(String.join(fields, ','));
+        }
+
+        public TypeOf whenElse(String fields) {
+            this.elseFields.with(fields);
+            return this;
+        }
+
+        public override String toString() {
+            List<String> clauses = new List<String>();
+
+            for (TypeOfWhenThen whenThen : this.whenThens) {
+                if (!whenThen.isEmpty()) {
+                    clauses.add(whenThen.toString());
+                }
+            }
+
+            if (clauses.isEmpty()) {
+                return '';
+            }
+
+            if (!this.elseFields.isEmpty()) {
+                clauses.add(this.elseFields.toString());
+            }
+
+            return 'TYPEOF ' + this.ofField + ' ' + String.join(clauses, ' ') + ' END';
+        }
+
+        private TypeOfWhenThen latestWhenThen() {
+            return this.whenThens.get(this.whenThens.size() - 1);
         }
     }
 
@@ -2005,6 +2280,11 @@ public virtual inherited sharing class SOQL implements Queryable {
             return this;
         }
 
+        public FilterGroup add(Formula formula) {
+            this.add(new FormulaAdapter(formula));
+            return this;
+        }
+
         public FilterGroup add(String dynamicCondition) {
             this.add(new StringConditionAdapter(dynamicCondition));
             return this;
@@ -2103,6 +2383,22 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public override String toString() {
             return this.filter.toString();
+        }
+    }
+
+    private class FormulaAdapter implements FilterClause {
+        private Formula formula;
+
+        public FormulaAdapter(Formula formula) {
+            this.formula = formula;
+        }
+
+        public Boolean hasValue() {
+            return this.formula.hasValue();
+        }
+
+        public override String toString() {
+            return this.formula.toString();
         }
     }
 
@@ -2270,15 +2566,18 @@ public virtual inherited sharing class SOQL implements Queryable {
             return this.notIn(this.extractValues(sourceRecords, sourceKeyField));
         }
 
-        private List<String> extractValues(Iterable<SObject> sourceRecords, SObjectField sourceKeyField) {
-            List<String> values = new List<String>();
+        private List<Object> extractValues(Iterable<SObject> sourceRecords, SObjectField sourceKeyField) {
+            // the list is typed after the field, so binding works for non-string columns (e.g. Date, Number)
+            List<Object> values = (List<Object>) Type.forName('List<' + sourceKeyField.getDescribe().getSoapType() + '>').newInstance();
 
             for (SObject sourceRecord : sourceRecords) {
-                if (sourceRecord?.get(sourceKeyField) == null) {
+                Object value = sourceRecord?.get(sourceKeyField);
+
+                if (value == null) {
                     continue;
                 }
 
-                values.add(sourceRecord.get(sourceKeyField).toString());
+                values.add(value);
             }
 
             return values;
@@ -2332,6 +2631,97 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public override String toString() {
             return String.format(this.wrapper, new List<String>{ this.field + ' ' + this.comparator + (this.skipBinding ? ' ' + this.value : ' :' + binder.bind(this.value)) });
+        }
+    }
+
+    private class SoqlFormula implements Formula {
+        private String formula;
+        private String comparator;
+        private String value;
+
+        public SoqlFormula(String formula) {
+            this.formula = formula;
+        }
+
+        public Formula equal(Decimal value) {
+            return this.set('=', this.toLiteral(value));
+        }
+
+        public Formula equal(Date value) {
+            return this.set('=', this.toLiteral(value));
+        }
+
+        public Formula notEqual(Decimal value) {
+            return this.set('!=', this.toLiteral(value));
+        }
+
+        public Formula notEqual(Date value) {
+            return this.set('!=', this.toLiteral(value));
+        }
+
+        public Formula lessThan(Decimal value) {
+            return this.set('<', this.toLiteral(value));
+        }
+
+        public Formula lessThan(Date value) {
+            return this.set('<', this.toLiteral(value));
+        }
+
+        public Formula lessOrEqual(Decimal value) {
+            return this.set('<=', this.toLiteral(value));
+        }
+
+        public Formula lessOrEqual(Date value) {
+            return this.set('<=', this.toLiteral(value));
+        }
+
+        public Formula greaterThan(Decimal value) {
+            return this.set('>', this.toLiteral(value));
+        }
+
+        public Formula greaterThan(Date value) {
+            return this.set('>', this.toLiteral(value));
+        }
+
+        public Formula greaterOrEqual(Decimal value) {
+            return this.set('>=', this.toLiteral(value));
+        }
+
+        public Formula greaterOrEqual(Date value) {
+            return this.set('>=', this.toLiteral(value));
+        }
+
+        private String toLiteral(Decimal value) {
+            // FORMULA() rejects exponent notation such as 1E+10
+            return value?.toPlainString();
+        }
+
+        private String toLiteral(Date value) {
+            return String.valueOf(value);
+        }
+
+        private Formula set(String comparator, String value) {
+            this.comparator = comparator;
+            this.value = value;
+            return this;
+        }
+
+        public Boolean hasValue() {
+            return String.isNotEmpty(this.formula);
+        }
+
+        public Formula ignoreWhen(Boolean logicExpression) {
+            if (logicExpression) {
+                // Set formula as empty to meet hasValue and ignore condition
+                this.formula = '';
+            }
+            return this;
+        }
+
+        public override String toString() {
+            // FORMULA() doesn't accept bind variables, so the formula and the value are written into the query.
+            // Backslashes and quotes are escaped to keep the formula inside its string literal.
+            return 'FORMULA(\'' + this.formula.replace('\\', '\\\\').replace('\'', '\\\'') + '\') ' + this.comparator + ' ' + this.value;
         }
     }
 
@@ -2445,6 +2835,11 @@ public virtual inherited sharing class SOQL implements Queryable {
 
         public InnerJoin whereAre(Filter filter) {
             this.builder.conditions.add(filter);
+            return this;
+        }
+
+        public InnerJoin whereAre(Formula formula) {
+            this.builder.conditions.add(formula);
             return this;
         }
 
@@ -2705,11 +3100,11 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public HavingFilter isIn(Iterable<Object> iterable) {
-            return this.set('IN', iterable, '\', \'');
+            return this.set('IN', iterable);
         }
 
         public HavingFilter notIn(Iterable<Object> iterable) {
-            return this.set('NOT IN', iterable, '\', \'');
+            return this.set('NOT IN', iterable);
         }
 
         private String formattedString(String value) {
@@ -2721,15 +3116,9 @@ public virtual inherited sharing class SOQL implements Queryable {
             return this;
         }
 
-        public HavingFilter set(String operator, Iterable<String> iterable, String separator) {
-            this.comparator = operator;
-            this.value = '(\'' + String.join(iterable, separator) + '\')';
-            return this;
-        }
-
         private HavingFilter set(String comparator, Object value) {
             this.comparator = comparator;
-            this.value = value instanceof String ? '\'' + value + '\'' : value;
+            this.value = value;
             return this;
         }
 
@@ -2738,7 +3127,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public override String toString() {
-            return String.format(this.wrapper, new List<String>{ this.field + ' ' + this.comparator + ' ' + this.value });
+            return String.format(this.wrapper, new List<String>{ this.field + ' ' + this.comparator + ' :' + binder.bind(this.value) });
         }
     }
 
@@ -2867,16 +3256,10 @@ public virtual inherited sharing class SOQL implements Queryable {
         public Boolean hasExceptionMock() {
             return this.exceptionMock != null;
         }
-
-        public SoqlMock useLegacyMockingBehavior() {
-            this.sObjectMock.useLegacyMockingBehavior = true;
-            return this;
-        }
     }
 
     private class SObjectMock {
         private List<SObject> mockedRecords;
-        private Boolean useLegacyMockingBehavior = false;
         private SObjectType sObjectType;
 
         private void add(SObject record) {
@@ -2896,11 +3279,16 @@ public virtual inherited sharing class SOQL implements Queryable {
                 return;
             }
 
-            this.mockedRecords = (List<SObject>) Type.forName('List<' + (this.sObjectType != null ? 'Schema.' + this.sObjectType?.toString() : 'SObject') + ' >').newInstance();
+            this.mockedRecords = (List<SObject>) Type.forName('List<' + this.schemaTypeName() + ' >').newInstance();
+        }
+
+        private String schemaTypeName() {
+            // Without the Schema prefix Type.forName resolves Location and Address to the System classes.
+            return this.sObjectType != null ? 'Schema.' + this.sObjectType.toString() : 'SObject';
         }
 
         private List<SObject> get(SoqlFields fields, SoqlSubQueries subQueries) {
-            if (this.useLegacyMockingBehavior || this.mockedRecords.isEmpty() || this.sObjectType == AggregateResult.SObjectType) {
+            if (this.mockedRecords.isEmpty() || this.sObjectType == AggregateResult.SObjectType) {
                 return this.mockedRecords;
             }
 
@@ -2910,7 +3298,7 @@ public virtual inherited sharing class SOQL implements Queryable {
 
             this.addIdToMockedRecords();
 
-            if (!fields.relationshipFields.isEmpty() || !fields.functionsFields.isEmpty()) {
+            if (!fields.relationshipFields.isEmpty() || !fields.functionsFields.isEmpty() || !fields.typeOfFields.isEmpty()) {
                 return this.mockedRecords;
             }
 
@@ -2949,10 +3337,9 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         private List<SObject> stripAdditionalFields(Set<String> requestedFields, Set<String> subQueriesRelationshipNames) {
-            Type objectTypeName = Type.forName(this.sObjectType?.toString() ?? 'SObject');
+            Type objectTypeName = Type.forName(this.schemaTypeName());
 
-            List<SObject> cleanedRecords = (List<SObject>) Type.forName('List<' + (this.sObjectType != null ? 'Schema.' + this.sObjectType.toString() : 'SObject') + ' >')
-                .newInstance();
+            List<SObject> cleanedRecords = (List<SObject>) Type.forName('List<' + this.schemaTypeName() + ' >').newInstance();
 
             for (SObject record : this.mockedRecords) {
                 Map<String, Object> recordFilteredFields = new Map<String, Object>{ 'Id' => record.Id };
@@ -3089,7 +3476,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public override String toString() {
-            return 'DISTANCE(' + this.field + ', ' + this.comparisonLocation + ',\' ' + this.unit + '\')';
+            return 'DISTANCE(' + this.field + ', ' + this.comparisonLocation + ', \'' + this.unit + '\')';
         }
     }
 
@@ -3190,8 +3577,7 @@ public virtual inherited sharing class SOQL implements Queryable {
                     return this.sharingExecutor.toSObjects(query, binder.getBindingMap(), this.accessMode);
                 }
 
-                return System.Security.stripInaccessible(this.accessType, this.sharingExecutor.toSObjects(query, binder.getBindingMap(), this.accessMode))
-                    .getRecords();
+                return System.Security.stripInaccessible(this.accessType, this.sharingExecutor.toSObjects(query, binder.getBindingMap(), this.accessMode)).getRecords();
             } catch (Exception e) {
                 this.logError(e, query);
                 throw e;
@@ -3225,8 +3611,7 @@ public virtual inherited sharing class SOQL implements Queryable {
                     return this.sharingExecutor.toSObjects(query, binder.getBindingMap(), this.accessMode);
                 }
 
-                return System.Security.stripInaccessible(this.accessType, this.sharingExecutor.toSObjects(query, binder.getBindingMap(), this.accessMode))
-                    .getRecords();
+                return System.Security.stripInaccessible(this.accessType, this.sharingExecutor.toSObjects(query, binder.getBindingMap(), this.accessMode)).getRecords();
             } catch (Exception e) {
                 this.logError(e, query);
                 throw e;
@@ -3428,11 +3813,12 @@ public virtual inherited sharing class SOQL implements Queryable {
     }
 
     public inherited sharing class Converter {
-        private String ofObject;
+        private String schemaTypeName;
         private List<SObject> recordsToTransform;
 
         public Converter(String ofObject) {
-            this.ofObject = ofObject;
+            // Without the Schema prefix Type.forName resolves Location and Address to the System classes.
+            this.schemaTypeName = 'Schema.' + ofObject;
         }
 
         public Converter transform(List<SObject> recordsToTransform) {
@@ -3441,7 +3827,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public Map<Id, SObject> toMap() {
-            Map<Id, SObject> recordPerId = (Map<Id, SObject>) Type.forName('Map<Id, ' + this.ofObject + ' >').newInstance();
+            Map<Id, SObject> recordPerId = (Map<Id, SObject>) Type.forName('Map<Id, ' + this.schemaTypeName + ' >').newInstance();
             recordPerId.putAll(this.recordsToTransform);
             return recordPerId;
         }
@@ -3455,7 +3841,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public Map<Id, SObject> toIdMapBy(String fieldPath) {
-            Map<Id, SObject> recordPerCustomKey = (Map<Id, SObject>) Type.forName('Map<Id, ' + this.ofObject + ' >').newInstance();
+            Map<Id, SObject> recordPerCustomKey = (Map<Id, SObject>) Type.forName('Map<Id, ' + this.schemaTypeName + ' >').newInstance();
             List<String> relationshipPathFields = fieldPath.split('\\.');
             String targetField = relationshipPathFields.remove(relationshipPathFields.size() - 1);
 
@@ -3475,7 +3861,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         private Map<Id, List<SObject>> toAggregatedIdMapBy(String keyFieldPath) {
-            Map<Id, List<SObject>> recordsPerCustomKey = (Map<Id, List<SObject>>) Type.forName('Map<Id, List<' + this.ofObject + ' >>').newInstance();
+            Map<Id, List<SObject>> recordsPerCustomKey = (Map<Id, List<SObject>>) Type.forName('Map<Id, List<' + this.schemaTypeName + ' >>').newInstance();
             List<String> relationshipPathFields = keyFieldPath.split('\\.');
             String targetField = relationshipPathFields.remove(relationshipPathFields.size() - 1);
 
@@ -3501,7 +3887,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         public Map<String, SObject> toMap(String fieldPath) {
-            Map<String, SObject> recordPerCustomKey = (Map<String, SObject>) Type.forName('Map<String, ' + this.ofObject + ' >').newInstance();
+            Map<String, SObject> recordPerCustomKey = (Map<String, SObject>) Type.forName('Map<String, ' + this.schemaTypeName + ' >').newInstance();
             List<String> relationshipPathFields = fieldPath.split('\\.');
             String targetField = relationshipPathFields.remove(relationshipPathFields.size() - 1);
 
@@ -3518,6 +3904,22 @@ public virtual inherited sharing class SOQL implements Queryable {
 
             for (SObject record : this.recordsToTransform) {
                 customValuePerCustomKey.put(record.get(keyField).toString(), record.get(valueField)?.toString());
+            }
+
+            return customValuePerCustomKey;
+        }
+
+        public Map<String, String> toMap(SObjectField keyField, String relationshipName, SObjectField targetKeyField) {
+            return this.toMap(keyField, relationshipName + '.' + targetKeyField.toString());
+        }
+
+        private Map<String, String> toMap(SObjectField keyField, String targetFieldPath) {
+            Map<String, String> customValuePerCustomKey = new Map<String, String>();
+            List<String> relationshipPathFields = targetFieldPath.split('\\.');
+            String targetField = relationshipPathFields.remove(relationshipPathFields.size() - 1);
+
+            for (SObject record : this.recordsToTransform) {
+                customValuePerCustomKey.put(String.valueOf(record.get(keyField)), extractNestedFieldValue(record, relationshipPathFields, targetField));
             }
 
             return customValuePerCustomKey;
@@ -3569,7 +3971,7 @@ public virtual inherited sharing class SOQL implements Queryable {
         }
 
         private Map<String, List<SObject>> toSObjectAggregatedMap(SObjectField keyField, String keyFieldPath) {
-            Map<String, List<SObject>> recordsPerCustomKey = (Map<String, List<SObject>>) Type.forName('Map<String, List<' + this.ofObject + ' >>').newInstance();
+            Map<String, List<SObject>> recordsPerCustomKey = (Map<String, List<SObject>>) Type.forName('Map<String, List<' + this.schemaTypeName + ' >>').newInstance();
             List<String> relationshipPathFields = keyFieldPath.split('\\.');
             String targetField = relationshipPathFields.remove(relationshipPathFields.size() - 1);
 
@@ -3624,7 +4026,7 @@ public virtual inherited sharing class SOQL implements Queryable {
                 }
             }
 
-            return currentRecord.get(targetField).toString();
+            return currentRecord.get(targetField)?.toString();
         }
     }
 

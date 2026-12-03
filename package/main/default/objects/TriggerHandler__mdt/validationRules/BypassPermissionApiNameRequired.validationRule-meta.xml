@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BypassPermissionApiNameRequired</fullName>
+    <active>true</active>
+    <description>The library checks the custom permission by its API name, so the field holds an API name, with the namespace for a permission of a managed package.</description>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(BypassPermission__c)),
+    NOT(REGEX(BypassPermission__c, &quot;([a-zA-Z](_?[a-zA-Z0-9])*__)?[a-zA-Z](_?[a-zA-Z0-9])*&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>BypassPermission__c</errorDisplayField>
+    <errorMessage>Enter the API name of a custom permission, such as Bypass_Account_Credit. For a permission of a managed package, add the namespace, such as ns__Bypass_Account_Credit.</errorMessage>
+</ValidationRule>

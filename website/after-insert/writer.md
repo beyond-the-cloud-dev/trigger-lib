@@ -28,7 +28,7 @@ Change other records or publish platform events after the insert, through a unit
 ## Rules {#rules}
 
 - **Register, don't run DML.** Call `toInsert`, `toUpdate`, `toUpsert`, `toDelete` or `toPublish` (platform events) on `unitOfWork`. DML in the predicate or the action throws.
-- **By default, later handlers don't see your writes.** The shared unit of work commits after the last handler. With [OwnUnitOfWork](/after-insert/add-ons/own-unit-of-work) or [ContinueOnError](/after-insert/add-ons/continue-on-error), it commits right after this Writer.
+- **By default, later handlers don't see your writes.** The shared unit of work commits after the last handler. A `toUpdate` of a loaded parent is the exception: later reads of that parent see it. With [OwnUnitOfWork](/after-insert/add-ons/own-unit-of-work) or [ContinueOnError](/after-insert/add-ons/continue-on-error), it commits right after this Writer.
 - **Inserting the same object runs after insert again.** Insert contexts have no RecursionGuard. Only your predicate stops the chain.
 - **Writer wins.** A class that also implements `AfterInsert.Dispatcher` runs only as a Writer.
 

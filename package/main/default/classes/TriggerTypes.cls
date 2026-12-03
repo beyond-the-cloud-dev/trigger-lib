@@ -80,6 +80,8 @@ global with sharing class TriggerTypes {
 
         Id getId();
 
+        Object get(SObjectField field);
+
         SObject getNewSObject();
 
         SObject getNewParent(SObjectField lookupField);
@@ -145,6 +147,8 @@ global with sharing class TriggerTypes {
         Boolean lessThanOrEqualTo(SObjectField field, Long value);
 
         Id getId();
+
+        Object get(SObjectField field);
 
         SObject getNewSObject();
 
@@ -231,6 +235,8 @@ global with sharing class TriggerTypes {
         Boolean lessThanOrEqualTo(SObjectField field, Long value);
 
         Id getId();
+
+        Object get(SObjectField field);
 
         SObject getNewSObject();
         SObject getOldSObject();
@@ -319,6 +325,8 @@ global with sharing class TriggerTypes {
 
         Id getId();
 
+        Object get(SObjectField field);
+
         SObject getNewSObject();
         SObject getOldSObject();
 
@@ -388,6 +396,8 @@ global with sharing class TriggerTypes {
 
         Id getId();
 
+        Object get(SObjectField field);
+
         SObject getOldSObject();
 
         SObject getOldParent(SObjectField lookupField);
@@ -451,6 +461,8 @@ global with sharing class TriggerTypes {
         Boolean lessThanOrEqualTo(SObjectField field, Long value);
 
         Id getId();
+
+        Object get(SObjectField field);
 
         SObject getOldSObject();
 
@@ -518,6 +530,8 @@ global with sharing class TriggerTypes {
         Boolean lessThanOrEqualTo(SObjectField field, Long value);
 
         Id getId();
+
+        Object get(SObjectField field);
 
         SObject getNewSObject();
 
@@ -970,7 +984,16 @@ global with sharing class TriggerTypes {
         }
 
         public Id getId() {
-            return (this.newRecord ?? this.oldRecord).Id;
+            try {
+                return (this.newRecord ?? this.oldRecord).Id;
+            } catch (SObjectException e) {
+                // A delivered platform event has no Id field
+                return null;
+            }
+        }
+
+        public Object get(SObjectField field) {
+            return this.getFieldValue(field);
         }
 
         public SObject getNewSObject() {

@@ -37,6 +37,7 @@ public with sharing class ContactDescriptionPopulator implements BeforeInsert.Po
 - **Declarations merge.** The library collects the lookups and fields of every handler in the run, and queries each lookup's parents once.
 - **Loaded on the first read.** Nothing is queried until a handler calls `getNewParent` or `getOldParent`. A read in a predicate queries even when no record qualifies, so put cheaper conditions first: Apex stops evaluating `&&` at the first false operand.
 - **Every record at once.** The first read loads the parents of every record in the chunk, qualified or not. Later handlers read them from memory.
+- **Registered updates show.** A Writer's `toUpdate` of a loaded parent on the shared unit of work changes it in memory, so later reads in the run see the new values. See [Unit of Work](/guide/unit-of-work#when-it-commits).
 - **One query in after insert, after update and after undelete.** The library queries the trigger records once and reads every ParentQuery parent through relationship fields, such as `SELECT Account.Name, Owner.Email FROM Contact WHERE Id IN :ids`.
 - **The parent before the save.** In the update and delete contexts, declare a PriorParentQuery and read `record.getOldParent(…)`.
 
@@ -60,7 +61,7 @@ public with sharing class ContactDepartmentPopulator implements BeforeInsert.Pop
 }
 ```
 
-- **Static, not in the constructor.** A static variable is set once per transaction. The library calls `<ctx>Handlers()` on every run, per context, per chunk and per nested run, so a query in the constructor runs every time. Under `runFromMetadata()`, the library creates each class the same way, in each context a record registers it in.
+- **Static, not in the constructor.** A static variable is set once per transaction. The library creates each registered class on every run, per context, per chunk and per nested run, so a query in the constructor runs every time.
 - **Custom settings and custom metadata need no SOQL.** Read them with `getOrgDefaults()`, `getInstance()` or `getAll()`. SOQL on custom metadata doesn't count toward the 100-query limit either, unless it selects a long text area field.
 - **Outside the guard.** The static variable is set when the handler is created, before the record loop.
 
@@ -114,4 +115,4 @@ Siblings, text keys, composite keys and more: [RelatedQuery Recipes](/guide/rela
 | A static variable | allowed, once per transaction |
 | A Finalizer | allowed, once per handler per chunk |
 | A Dispatcher's dispatch method | allowed, once per chunk |
-| A constructor or `<ctx>Handlers()` | allowed, but runs again on every run |
+| A constructor | allowed, but runs again on every run |

@@ -24,7 +24,7 @@ Make one bulk call per chunk with the records that qualify, such as enqueueing a
 ## Rules {#rules}
 
 - **Pass Ids, not rows.** Hand `records.getIds()` to async work and query the records there.
-- **Call out from a Queueable.** Give the job `Database.AllowsCallouts` and make the callout in `execute`.
+- **Call out from a Queueable.** Give the job `Database.AllowsCallouts` and make the callout in `execute`. In a Queueable or a Batch `execute`, `System.enqueueJob` allows one job per transaction, so two enqueuing Dispatchers, or one over more than 200 records, fail the save with `Too many queueable jobs added to the queue: 2`. If you hit that error, enqueue with [Async Lib](https://async.beyondthecloud.dev/).
 - **No unit of work.** DML in `dispatchOnAfterUndelete` runs at once and is not merged. DML in the predicate throws. Change records from a [Writer](/after-undelete/writer).
 - **Writer wins.** A class that also implements `AfterUndelete.Writer` runs only as a Writer.
 

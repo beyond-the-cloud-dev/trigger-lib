@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Beyond The Cloud Sp. z o.o. (BeyondTheCloud.Dev)
  * Licensed under the MIT License (https://github.com/beyond-the-cloud-dev/soql-lib/blob/main/LICENSE)
  *
- * v6.12.0
+ * v6.14.0
  *
  * PMD False Positives:
  * - CyclomaticComplexity: It is a library and we tried to put everything into ONE test class
@@ -11,7 +11,7 @@
  * - NcssTypeCount: It is a library and we tried to put everything into ONE test class
  **/
 @SuppressWarnings('PMD.CyclomaticComplexity,PMD.CognitiveComplexity,PMD.NcssTypeCount')
-@IsTest(IsParallel=true testFor='ApexClass:SOQL')
+@IsTest(IsParallel=true)
 private class SOQL_Test {
     @IsTest
     static void ofSObjectType() {
@@ -677,10 +677,7 @@ private class SOQL_Test {
     @IsTest
     static void subQueryRelatedField() {
         // Test
-        String soql = SOQL.of(Account.SObjectType)
-            .with(Account.Name)
-            .with(SOQL.SubQuery.of('Contacts').with(Contact.Id).with('CreatedBy', User.Name))
-            .toString();
+        String soql = SOQL.of(Account.SObjectType).with(Account.Name).with(SOQL.SubQuery.of('Contacts').with(Contact.Id).with('CreatedBy', User.Name)).toString();
 
         // Verify
         Assert.areEqual('SELECT Name , (SELECT Id, CreatedBy.Name FROM Contacts) FROM Account', soql, 'The generated SOQL should match the expected one.');
@@ -689,10 +686,7 @@ private class SOQL_Test {
     @IsTest
     static void subQueryTwoRelatedFields() {
         // Test
-        String soql = SOQL.of(Account.SObjectType)
-            .with(Account.Name)
-            .with(SOQL.SubQuery.of('Contacts').with(Contact.Id).with('CreatedBy', User.Id, User.Name))
-            .toString();
+        String soql = SOQL.of(Account.SObjectType).with(Account.Name).with(SOQL.SubQuery.of('Contacts').with(Contact.Id).with('CreatedBy', User.Id, User.Name)).toString();
 
         // Verify
         Assert.areEqual('SELECT Name , (SELECT Id, CreatedBy.Id, CreatedBy.Name FROM Contacts) FROM Account', soql, 'The generated SOQL should match the expected one.');
@@ -898,7 +892,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id , (SELECT Id FROM Contacts ORDER BY DISTANCE(MailingAddress, GEOLOCATION(0.0,0.0),\' km\') ASC NULLS FIRST) FROM Account',
+            'SELECT Id , (SELECT Id FROM Contacts ORDER BY DISTANCE(MailingAddress, GEOLOCATION(0.0,0.0), \'km\') ASC NULLS FIRST) FROM Account',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -980,6 +974,322 @@ private class SOQL_Test {
         Assert.areEqual(toDate, binding.get('v3'), 'The binding variable should match the expected value.');
         Assert.areEqual(leadSource, binding.get('v4'), 'The binding variable should match the expected value.');
         Assert.areEqual(fromDate, binding.get('v5'), 'The binding variable should match the expected value.');
+    }
+
+    @IsTest
+    static void typeOfField() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfTwoFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Id, Account.Name)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Id, Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfThreeFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Id, Account.Name, Account.Phone)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Id, Name, Phone END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfFourFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Id, Account.Name, Account.Phone, Account.Industry))
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Id, Name, Phone, Industry END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfFiveFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Id, Account.Name, Account.Phone, Account.Industry, Account.BillingCity))
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Id, Name, Phone, Industry, BillingCity END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(
+                SOQL.TypeOf.of(Event.WhatId)
+                    .when(Account.SObjectType)
+                    .then(new List<SObjectField>{ Account.Id, Account.Name, Account.Phone, Account.Industry, Account.BillingCity, Account.BillingCountry })
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Account THEN Id, Name, Phone, Industry, BillingCity, BillingCountry END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfStringFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of('What').when(Account.SObjectType).then('Id, Name, Owner.Name')).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Id, Name, Owner.Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfListOfStringFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(new List<String>{ 'Id', 'Name' })).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Id, Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfEmptyListOfStringFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name).then(new List<String>())).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfRelatedField() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Opportunity.SObjectType).then('Account', Account.Name)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Opportunity THEN Account.Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfTwoRelatedFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Opportunity.SObjectType).then('Account', Account.Id, Account.Name)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Opportunity THEN Account.Id, Account.Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfThreeRelatedFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Opportunity.SObjectType).then('Account', Account.Id, Account.Name, Account.Phone))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Opportunity THEN Account.Id, Account.Name, Account.Phone END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfFourRelatedFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Opportunity.SObjectType).then('Account', Account.Id, Account.Name, Account.Phone, Account.Industry))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Opportunity THEN Account.Id, Account.Name, Account.Phone, Account.Industry END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfFiveRelatedFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Opportunity.SObjectType).then('Account', Account.Id, Account.Name, Account.Phone, Account.Industry, Account.BillingCity))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Opportunity THEN Account.Id, Account.Name, Account.Phone, Account.Industry, Account.BillingCity END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfRelatedFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(
+                SOQL.TypeOf.of(Event.WhatId)
+                    .when(Opportunity.SObjectType)
+                    .then('Account', new List<SObjectField>{ Account.Id, Account.Name, Account.Phone, Account.Industry, Account.BillingCity, Account.BillingCountry })
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Opportunity THEN Account.Id, Account.Name, Account.Phone, Account.Industry, Account.BillingCity, Account.BillingCountry END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfMultipleWhens() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(
+                SOQL.TypeOf.of(Event.WhatId)
+                    .when(Account.SObjectType)
+                    .then(Account.Phone, Account.NumberOfEmployees)
+                    .when(Opportunity.SObjectType)
+                    .then(Opportunity.Amount, Opportunity.CloseDate)
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Account THEN Phone, NumberOfEmployees WHEN Opportunity THEN Amount, CloseDate END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfWhenElse() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Phone).whenElse('Name, Email')).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Phone ELSE Name, Email END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfWhenElseListOfStringFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Phone).whenElse(new List<String>{ 'Name', 'Email' }))
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Phone ELSE Name, Email END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfWhenElseEmptyListOfStringFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Phone).whenElse(new List<String>())).toString();
+
+        // Verify
+        Assert.areEqual('SELECT TYPEOF What WHEN Account THEN Phone END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfWithFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(Event.Subject).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Subject, TYPEOF What WHEN Account THEN Name END FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void multipleTypeOfs() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name))
+            .with(SOQL.TypeOf.of(Event.WhoId).when(Contact.SObjectType).then(Contact.Email))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT TYPEOF What WHEN Account THEN Name END, TYPEOF Who WHEN Contact THEN Email END FROM Event',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void typeOfWithoutFields() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(Event.Subject).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Subject FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfWithCount() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType).with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name)).count().toString();
+
+        // Verify
+        Assert.areEqual('SELECT COUNT() FROM Event', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfWithAggregateFunction() {
+        // Test
+        String soql = SOQL.of(Event.SObjectType)
+            .with(Event.WhatId)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name))
+            .count(Event.Id, 'events')
+            .groupBy(Event.WhatId)
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT WhatId, COUNT(Id) events FROM Event GROUP BY WhatId', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfAlreadyInitializedException() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.TypeOf.of(Event.WhatId).of(Event.WhoId);
+        } catch (Exception e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual('TYPEOF has already been initialized for: What', queryException.getMessage(), 'The exception message should match the expected one.');
+    }
+
+    @IsTest
+    static void typeOfDuplicatedWhenException() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).when(Account.SObjectType);
+        } catch (Exception e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual('TYPEOF already contains configuration for: Account', queryException.getMessage(), 'The exception message should match the expected one.');
     }
 
     @IsTest
@@ -1364,6 +1674,70 @@ private class SOQL_Test {
     }
 
     @IsTest
+    static void filterIsInListOfSObjects() {
+        // Setup
+        List<Account> accounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') };
+
+        // Test
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Name).isIn(accounts, Account.Name));
+
+        // Verify
+        String soql = builder.toString();
+        Assert.areEqual('SELECT Id FROM Account WHERE Name IN :v1', soql, 'The generated SOQL should match the expected one.');
+
+        Map<String, Object> binding = builder.binding();
+        Assert.areEqual(new List<String>{ 'Test 1', 'Test 2' }, binding.get('v1'), 'The binding variable should contain the extracted field values.');
+    }
+
+    @IsTest
+    static void filterIsInListOfSObjectsWhenSomeValuesAreNull() {
+        // Setup
+        List<Account> accounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2'), new Account(Name = null) };
+
+        // Test
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Name).isIn(accounts, Account.Name));
+
+        // Verify
+        String soql = builder.toString();
+        Assert.areEqual('SELECT Id FROM Account WHERE Name IN :v1', soql, 'The generated SOQL should match the expected one.');
+
+        Map<String, Object> binding = builder.binding();
+        Assert.areEqual(new List<String>{ 'Test 1', 'Test 2' }, binding.get('v1'), 'The binding variable should not contain null field values.');
+    }
+
+    @IsTest
+    static void filterIsInListOfSObjectsWithNonStringField() {
+        // Setup
+        List<Account> accounts = new List<Account>{ new Account(NumberOfEmployees = 5), new Account(NumberOfEmployees = 10) };
+
+        // Test
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.NumberOfEmployees).isIn(accounts, Account.NumberOfEmployees));
+
+        // Verify
+        String soql = builder.toString();
+        Assert.areEqual('SELECT Id FROM Account WHERE NumberOfEmployees IN :v1', soql, 'The generated SOQL should match the expected one.');
+
+        Map<String, Object> binding = builder.binding();
+        Assert.areEqual(new List<Integer>{ 5, 10 }, binding.get('v1'), 'The binding variable should keep the original field type.');
+    }
+
+    @IsTest
+    static void filterNotInListOfSObjects() {
+        // Setup
+        List<Account> accounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') };
+
+        // Test
+        SOQL.Queryable builder = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Name).notIn(accounts, Account.Name));
+
+        // Verify
+        String soql = builder.toString();
+        Assert.areEqual('SELECT Id FROM Account WHERE Name NOT IN :v1', soql, 'The generated SOQL should match the expected one.');
+
+        Map<String, Object> binding = builder.binding();
+        Assert.areEqual(new List<String>{ 'Test 1', 'Test 2' }, binding.get('v1'), 'The binding variable should contain the extracted field values.');
+    }
+
+    @IsTest
     static void filterIncludesAll() {
         // Setup
         List<String> ratings = new List<String>{ 'Hot', 'Warm' };
@@ -1480,7 +1854,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0),\' mi\') < :v1', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0), \'mi\') < :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -1491,7 +1865,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0),\' km\') < :v1', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0), \'km\') < :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -1503,7 +1877,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Contact WHERE DISTANCE(Account.BillingAddress, GEOLOCATION(0.0,0.0),\' mi\') < :v1',
+            'SELECT Id FROM Contact WHERE DISTANCE(Account.BillingAddress, GEOLOCATION(0.0,0.0), \'mi\') < :v1',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -1516,7 +1890,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(37.775,-122.418),\' mi\') < :v1',
+            'SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(37.775,-122.418), \'mi\') < :v1',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -1530,7 +1904,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(10.5,20.5),\' mi\') < :v1', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(10.5,20.5), \'mi\') < :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -1541,7 +1915,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0),\' mi\') < :v1',
+            'SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0), \'mi\') < :v1',
             builder.toString(),
             'The generated SOQL should match the expected one.'
         );
@@ -1559,7 +1933,265 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0),\' mi\') > :v1', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT Id FROM Account WHERE DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0), \'mi\') > :v1', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaMinus() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaPlus() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount + ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount + ExpectedRevenue\') > 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaWithRelationshipField() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Account.AnnualRevenue - Amount').greaterThan(0)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Account.AnnualRevenue - Amount\') > 0', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEqual() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').equal(0)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') = 0', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaNotEqual() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').notEqual(0)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') != 0', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessThan() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').lessThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') < 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessOrEqual() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').lessOrEqual(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') <= 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaGreaterOrEqual() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterOrEqual(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') >= 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEqualDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('CloseDate + Probability').equal(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') = 2026-01-15', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaNotEqualDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('CloseDate + Probability').notEqual(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') != 2026-01-15', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessThanDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('CloseDate - Probability').lessThan(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate - Probability\') < 2026-01-15', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessOrEqualDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('CloseDate - Probability').lessOrEqual(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate - Probability\') <= 2026-01-15', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaGreaterThanDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('CloseDate + Probability').greaterThan(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') > 2026-01-15', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaGreaterOrEqualDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('CloseDate + Probability').greaterOrEqual(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') >= 2026-01-15', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaDecimalValue() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100.50)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100.50', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaNegativeValue() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').lessThan(-5.5)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') < -5.5', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaValueWithoutExponent() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(Decimal.valueOf('1E+10'))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 10000000000', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEscapesSingleQuotes() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount\' - ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount\\\' - ExpectedRevenue\') > 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEscapesBackslashes() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType).whereAre(SOQL.Formula('Amount\\ - ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount\\\\ - ExpectedRevenue\') > 100', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaWithFilter() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType)
+            .whereAre(SOQL.Filter.with(Opportunity.StageName).equal('Closed Won'))
+            .whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Id FROM Opportunity WHERE StageName = :v1 AND FORMULA(\'Amount - ExpectedRevenue\') > 100',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void formulaInFilterGroup() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType)
+            .whereAre(
+                SOQL.FilterGroup
+                    .add(SOQL.Filter.with(Opportunity.StageName).equal('Closed Won'))
+                    .add(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100))
+                    .anyConditionMatching()
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Id FROM Opportunity WHERE (StageName = :v1 OR FORMULA(\'Amount - ExpectedRevenue\') > 100)',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void formulaIgnoreWhen() {
+        // Setup
+        Decimal minimumMargin = null;
+
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType)
+            .whereAre(
+                SOQL.FilterGroup
+                    .add(SOQL.Filter.with(Opportunity.StageName).equal('Closed Won'))
+                    .add(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(minimumMargin).ignoreWhen(minimumMargin == null))
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE (StageName = :v1)', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaInSubQuery() {
+        // Test
+        String soql = SOQL.of(Account.SObjectType)
+            .with(Account.Name)
+            .with(SOQL.SubQuery.of('Opportunities').with(Opportunity.Id).whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100)))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Name , (SELECT Id FROM Opportunities WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100) FROM Account',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void formulaInInnerJoin() {
+        // Test
+        String soql = SOQL.of(Account.SObjectType)
+            .whereAre(
+                SOQL.Filter.id().isIn(SOQL.InnerJoin.of(Opportunity.SObjectType).with(Opportunity.AccountId).whereAre(SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100)))
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100)',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
     }
 
     @IsTest
@@ -2116,7 +2748,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).startsWith('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY City HAVING City LIKE \'San%\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY City HAVING City LIKE :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2125,7 +2757,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.City).have(SOQL.HavingFilter.with('City').startsWith('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY City HAVING City LIKE \'San%\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY City HAVING City LIKE :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2139,7 +2771,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual('SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING COUNT(Name) > 100', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING COUNT(Name) > :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2148,7 +2780,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).with(Lead.LeadSource).avg(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.avg(Lead.Name).greaterThan(100)).toString();
 
         // Verify
-        Assert.areEqual('SELECT LeadSource, AVG(Name) FROM Lead GROUP BY LeadSource HAVING AVG(Name) > 100', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT LeadSource, AVG(Name) FROM Lead GROUP BY LeadSource HAVING AVG(Name) > :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2163,7 +2795,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT_DISTINCT(Name) FROM Lead GROUP BY LeadSource HAVING COUNT_DISTINCT(Name) > 100',
+            'SELECT LeadSource, COUNT_DISTINCT(Name) FROM Lead GROUP BY LeadSource HAVING COUNT_DISTINCT(Name) > :v1',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2181,7 +2813,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, MIN(NumberOfEmployees) FROM Lead GROUP BY LeadSource HAVING MIN(NumberOfEmployees) > 100',
+            'SELECT LeadSource, MIN(NumberOfEmployees) FROM Lead GROUP BY LeadSource HAVING MIN(NumberOfEmployees) > :v1',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2199,7 +2831,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, MAX(NumberOfEmployees) FROM Lead GROUP BY LeadSource HAVING MAX(NumberOfEmployees) > 100',
+            'SELECT LeadSource, MAX(NumberOfEmployees) FROM Lead GROUP BY LeadSource HAVING MAX(NumberOfEmployees) > :v1',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2217,7 +2849,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, SUM(AnnualRevenue) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) > 100',
+            'SELECT LeadSource, SUM(AnnualRevenue) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) > :v1',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2229,7 +2861,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.with(Lead.LeadSource).isNull()).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource = null', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource = :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2238,7 +2870,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).with(Lead.LeadSource).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.with(Lead.LeadSource).isNotNull()).toString();
 
         // Verify
-        Assert.areEqual('SELECT LeadSource FROM Lead GROUP BY LeadSource HAVING LeadSource != null', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT LeadSource FROM Lead GROUP BY LeadSource HAVING LeadSource != :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2247,7 +2879,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.IsConverted).have(SOQL.HavingFilter.with(Lead.IsConverted).isTrue()).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY IsConverted HAVING IsConverted = true', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY IsConverted HAVING IsConverted = :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2256,7 +2888,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.IsConverted).have(SOQL.HavingFilter.with(Lead.IsConverted).isFalse()).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY IsConverted HAVING IsConverted = false', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY IsConverted HAVING IsConverted = :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2265,7 +2897,41 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.with(Lead.LeadSource).equal('Web')).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource = \'Web\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource = :v1', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void havingFilterEqualStringWithSingleQuote() {
+        // Test
+        String soql = SOQL.of(Lead.SObjectType)
+            .count(Lead.Name)
+            .groupBy(Lead.LeadSource)
+            .have(SOQL.HavingFilter.with(Lead.LeadSource).equal('Web\' OR LeadSource != \''))
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource = :v1', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void havingFilterWithSingleQuoteValueIsExecutable() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Lead.SObjectType)
+                .with(Lead.LeadSource)
+                .count(Lead.Name)
+                .groupBy(Lead.LeadSource)
+                .have(SOQL.HavingFilter.with(Lead.LeadSource).equal('O\'Brien'))
+                .toAggregated();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.isNull(queryException, 'The query with a single quote in a HAVING value should be executable.');
     }
 
     @IsTest
@@ -2274,7 +2940,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.sum(Lead.AnnualRevenue).equal(10000)).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) = 10000', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) = :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2283,7 +2949,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.with(Lead.LeadSource).notEqual('Web')).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource != \'Web\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING LeadSource != :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2292,7 +2958,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.sum(Lead.AnnualRevenue).notEqual(10000)).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) != 10000', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) != :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2301,7 +2967,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.sum(Lead.AnnualRevenue).lessThan(10000)).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) < 10000', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) < :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2310,7 +2976,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.sum(Lead.AnnualRevenue).greaterThan(10000)).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) > 10000', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) > :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2319,7 +2985,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.sum(Lead.AnnualRevenue).lessOrEqual(10000)).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) <= 10000', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) <= :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2328,7 +2994,64 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).count(Lead.Name).groupBy(Lead.LeadSource).have(SOQL.HavingFilter.sum(Lead.AnnualRevenue).greaterOrEqual(10000)).toString();
 
         // Verify
-        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) >= 10000', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT COUNT(Name) FROM Lead GROUP BY LeadSource HAVING SUM(AnnualRevenue) >= :v1', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void havingFilterGreaterThanDate() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType)
+            .with(Opportunity.StageName)
+            .max(Opportunity.CloseDate)
+            .groupBy(Opportunity.StageName)
+            .have(SOQL.HavingFilter.max(Opportunity.CloseDate).greaterThan(Date.newInstance(2025, 1, 1)))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT StageName, MAX(CloseDate) FROM Opportunity GROUP BY StageName HAVING MAX(CloseDate) > :v1',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void havingFilterGreaterThanDatetime() {
+        // Test
+        String soql = SOQL.of(Opportunity.SObjectType)
+            .with(Opportunity.StageName)
+            .max(Opportunity.CreatedDate)
+            .groupBy(Opportunity.StageName)
+            .have(SOQL.HavingFilter.max(Opportunity.CreatedDate).greaterThan(Datetime.newInstanceGmt(2025, 1, 1)))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT StageName, MAX(CreatedDate) FROM Opportunity GROUP BY StageName HAVING MAX(CreatedDate) > :v1',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void havingFilterWithDateValueIsExecutable() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Opportunity.SObjectType)
+                .with(Opportunity.StageName)
+                .max(Opportunity.CloseDate)
+                .groupBy(Opportunity.StageName)
+                .have(SOQL.HavingFilter.max(Opportunity.CloseDate).greaterThan(Date.newInstance(2025, 1, 1)))
+                .toAggregated();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.isNull(queryException, 'The query with a Date value in the HAVING clause should be executable.');
     }
 
     @IsTest
@@ -2337,7 +3060,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).contains('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE \'%San%\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2346,7 +3069,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).contains('_', 'San', '%')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE \'_San%\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2355,7 +3078,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).notContains('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE \'%San%\')', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE :v1)', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2364,7 +3087,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).notContains('_', 'San', '%')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE \'_San%\')', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE :v1)', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2373,7 +3096,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).startsWith('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE \'San%\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2382,7 +3105,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).notStartsWith('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE \'San%\')', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE :v1)', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2391,7 +3114,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).endsWith('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE \'%San\'', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City LIKE :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2400,7 +3123,7 @@ private class SOQL_Test {
         String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).notEndsWith('San')).toString();
 
         // Verify
-        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE \'%San\')', soql, 'The generated SOQL should match the expected one.');
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING (NOT City LIKE :v1)', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2413,11 +3136,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual(
-            'SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City IN (\'San Francisco\', \'Los Angeles\')',
-            soql,
-            'The generated SOQL should match the expected one.'
-        );
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City IN :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2430,11 +3149,51 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual(
-            'SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City IN (\'San Francisco\', \'Los Angeles\')',
-            soql,
-            'The generated SOQL should match the expected one.'
-        );
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City IN :v1', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void havingFilterIsInIntegerList() {
+        // Test
+        String soql = SOQL.of(Lead.SObjectType)
+            .with(Lead.LeadSource)
+            .count(Lead.Name)
+            .groupBy(Lead.LeadSource)
+            .have(SOQL.HavingFilter.count(Lead.Name).isIn(new List<Integer>{ 1, 2 }))
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING COUNT(Name) IN :v1', soql, 'The generated SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void havingFilterWithIntegerListIsExecutable() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Lead.SObjectType)
+                .with(Lead.LeadSource)
+                .count(Lead.Name)
+                .groupBy(Lead.LeadSource)
+                .have(SOQL.HavingFilter.count(Lead.Name).isIn(new List<Integer>{ 1, 2 }))
+                .toAggregated();
+        } catch (QueryException e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.isNull(queryException, 'The query with an Integer list in the HAVING clause should be executable.');
+    }
+
+    @IsTest
+    static void havingFilterIsInEmptySet() {
+        // Test
+        String soql = SOQL.of(Lead.SObjectType).sum(Lead.AnnualRevenue).groupBy(Lead.City).have(SOQL.HavingFilter.with(Lead.City).isIn(new Set<String>())).toString();
+
+        // Verify
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City IN :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2447,11 +3206,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual(
-            'SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City NOT IN (\'San Francisco\', \'Los Angeles\')',
-            soql,
-            'The generated SOQL should match the expected one.'
-        );
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City NOT IN :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2464,11 +3219,7 @@ private class SOQL_Test {
             .toString();
 
         // Verify
-        Assert.areEqual(
-            'SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City NOT IN (\'San Francisco\', \'Los Angeles\')',
-            soql,
-            'The generated SOQL should match the expected one.'
-        );
+        Assert.areEqual('SELECT SUM(AnnualRevenue) FROM Lead GROUP BY City HAVING City NOT IN :v1', soql, 'The generated SOQL should match the expected one.');
     }
 
     @IsTest
@@ -2484,7 +3235,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > 100 AND City LIKE \'San%\')',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > :v1 AND City LIKE :v2)',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2503,7 +3254,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > 100 AND City LIKE \'San%\')',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > :v1 AND City LIKE :v2)',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2520,7 +3271,7 @@ private class SOQL_Test {
             .have(SOQL.HavingFilter.with(Lead.LeadSource).equal('Web'));
 
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING LeadSource = \'Web\'',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING LeadSource = :v1',
             builder.toString(),
             'The generated SOQL should match the expected one.'
         );
@@ -2529,7 +3280,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING LeadSource = \'Web\' AND (COUNT(Name) > 100 AND City LIKE \'San%\')',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING LeadSource = :v1 AND (COUNT(Name) > :v2 AND City LIKE :v3)',
             builder.toString(),
             'The generated SOQL should match the expected one.'
         );
@@ -2559,7 +3310,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > 1) OR (COUNT(Name) > 2) OR (COUNT(Name) > 3) OR (COUNT(Name) > 4) OR (COUNT(Name) > 5) OR (COUNT(Name) > 6) OR (COUNT(Name) > 7) OR (COUNT(Name) > 8) OR (COUNT(Name) > 9) OR (COUNT(Name) > 10) OR (COUNT(Name) > 11)',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > :v1) OR (COUNT(Name) > :v2) OR (COUNT(Name) > :v3) OR (COUNT(Name) > :v4) OR (COUNT(Name) > :v5) OR (COUNT(Name) > :v6) OR (COUNT(Name) > :v7) OR (COUNT(Name) > :v8) OR (COUNT(Name) > :v9) OR (COUNT(Name) > :v10) OR (COUNT(Name) > :v11)',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2578,7 +3329,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > 100 OR City LIKE \'San%\')',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING (COUNT(Name) > :v1 OR City LIKE :v2)',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2599,7 +3350,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING COUNT(Name) > 100 OR City LIKE \'San%\'',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING COUNT(Name) > :v1 OR City LIKE :v2',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2620,7 +3371,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING COUNT(Name) > 100 OR City LIKE \'San%\'',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource, City HAVING COUNT(Name) > :v1 OR City LIKE :v2',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2642,7 +3393,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING ((COUNT(Name) > 100 AND COUNT(Name) < 200) AND (COUNT(Name) > 400 AND COUNT(Name) < 500))',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING ((COUNT(Name) > :v1 AND COUNT(Name) < :v2) AND (COUNT(Name) > :v3 AND COUNT(Name) < :v4))',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2674,7 +3425,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING (COUNT(Name) > 100 AND COUNT(Name) < 200) AND (COUNT(Name) > 400 AND COUNT(Name) < 500)',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING (COUNT(Name) > 100 AND COUNT(Name) < 200) AND (COUNT(Name) > :v1 AND COUNT(Name) < :v2)',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2692,7 +3443,26 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING ((COUNT(Name) > 100 AND COUNT(Name) < 200) AND COUNT(Name) < 500)',
+            'SELECT LeadSource, COUNT(Name) FROM Lead GROUP BY LeadSource HAVING ((COUNT(Name) > 100 AND COUNT(Name) < 200) AND COUNT(Name) < :v1)',
+            soql,
+            'The generated SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void havingFilterWithWhereFilter() {
+        // Test
+        String soql = SOQL.of(Lead.SObjectType)
+            .with(Lead.LeadSource)
+            .count(Lead.Name)
+            .whereAre(SOQL.Filter.with(Lead.LeadSource).isNotNull())
+            .groupBy(Lead.LeadSource)
+            .have(SOQL.HavingFilter.count(Lead.Name).greaterThan(100))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT LeadSource, COUNT(Name) FROM Lead WHERE LeadSource != :v1 GROUP BY LeadSource HAVING COUNT(Name) > :v2',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2917,7 +3687,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Account ORDER BY DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0),\' km\') ASC NULLS FIRST',
+            'SELECT Id FROM Account ORDER BY DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0), \'km\') ASC NULLS FIRST',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2930,7 +3700,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Account ORDER BY DISTANCE(BillingAddress, GEOLOCATION(37.775,-122.418),\' mi\') ASC NULLS FIRST',
+            'SELECT Id FROM Account ORDER BY DISTANCE(BillingAddress, GEOLOCATION(37.775,-122.418), \'mi\') ASC NULLS FIRST',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2943,7 +3713,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Contact ORDER BY DISTANCE(Account.BillingAddress, GEOLOCATION(0.0,0.0),\' km\') ASC NULLS FIRST',
+            'SELECT Id FROM Contact ORDER BY DISTANCE(Account.BillingAddress, GEOLOCATION(0.0,0.0), \'km\') ASC NULLS FIRST',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -2956,7 +3726,7 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(
-            'SELECT Id FROM Account ORDER BY DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0),\' km\') DESC NULLS LAST',
+            'SELECT Id FROM Account ORDER BY DISTANCE(BillingAddress, GEOLOCATION(0.0,0.0), \'km\') DESC NULLS LAST',
             soql,
             'The generated SOQL should match the expected one.'
         );
@@ -3081,19 +3851,6 @@ private class SOQL_Test {
     }
 
     @IsTest
-    static void mockId() {
-        // Setup
-        List<Account> accounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') };
-
-        // Test
-        SOQL.setMock('mockingQuery', accounts);
-        List<Account> result = SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toList();
-
-        // Verify
-        Assert.areEqual(accounts, result, 'The mocked accounts should be returned.');
-    }
-
-    @IsTest
     static void mockWithoutMockId() {
         // Setup
         SOQL.mock(Account.SObjectType).thenReturn(new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') });
@@ -3129,19 +3886,6 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(0, accounts.size(), 'The mocked accounts should be returned.');
-    }
-
-    @IsTest
-    static void mockingSingleRecord() {
-        // Setup
-        Account testAccount = new Account(Name = 'Test 1');
-
-        // Test
-        SOQL.setMock('mockingQuery', testAccount);
-        Account result = (Account) SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toObject();
-
-        // Verify
-        Assert.areEqual(testAccount, result, 'The mocked account should be returned.');
     }
 
     @IsTest
@@ -3187,26 +3931,6 @@ private class SOQL_Test {
     }
 
     @IsTest
-    static void mockNoResult() {
-        // Test
-        SOQL.setMock('mockingQuery', new List<Account>());
-        Account result = (Account) SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toObject();
-
-        // Verify
-        Assert.isNull(result, 'The result should be null when no records are mocked.');
-    }
-
-    @IsTest
-    static void mockNoResultWithNull() {
-        // Test
-        SOQL.setMock('mockingQuery', (Account) null);
-        Account result = (Account) SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toObject();
-
-        // Verify
-        Assert.isNull(result, 'The result should be null when no records are mocked.');
-    }
-
-    @IsTest
     static void mockNoResults() {
         // Test
         SOQL.mock('mockingQuery').thenReturn(new List<Account>());
@@ -3214,19 +3938,6 @@ private class SOQL_Test {
 
         // Verify
         Assert.isTrue(result.isEmpty(), 'The result should be empty when no records are mocked.');
-    }
-
-    @IsTest
-    static void mockingMultipleRecords() {
-        // Setup
-        List<Account> testAccounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') };
-
-        // Test
-        SOQL.setMock('mockingQuery', testAccounts);
-        List<Account> result = SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toList();
-
-        // Verify
-        Assert.areEqual(testAccounts, result, 'The mocked accounts should be returned.');
     }
 
     @IsTest
@@ -3293,16 +4004,6 @@ private class SOQL_Test {
         // Verify
         Assert.isNotNull(queryException, 'The query exception should be thrown, because it\'s mocked.');
         Assert.areEqual(message, queryException.getMessage(), 'The query exception should be thrown.');
-    }
-
-    @IsTest
-    static void mockingCount() {
-        // Test
-        SOQL.setCountMock('mockingQuery', 2);
-        Integer result = SOQL.of(Account.SObjectType).count().mockId('mockingQuery').toInteger();
-
-        // Verify
-        Assert.areEqual(2, result, 'The mocked count should be returned.');
     }
 
     @IsTest
@@ -3475,6 +4176,30 @@ private class SOQL_Test {
             Assert.isNotNull(mockedResult.Parent.Name, 'The Parent Account should be set.');
             Assert.isFalse(mockedResult.isSet(Account.Industry), 'Account Industry should be not set, because it\'s not mocked.');
         }
+    }
+
+    @IsTest
+    static void mockWithTypeOf() {
+        // Setup
+        Event accountEvent = new Event(Subject = 'Account Event');
+        accountEvent.putSObject('What', new Account(Name = 'Test Account'));
+
+        Event opportunityEvent = new Event(Subject = 'Opportunity Event');
+        opportunityEvent.putSObject('What', new Opportunity(Name = 'Test Opportunity', StageName = 'Prospecting'));
+
+        // Test
+        SOQL.mock('mockingQuery').thenReturn(new List<Event>{ accountEvent, opportunityEvent });
+        List<Event> result = SOQL.of(Event.SObjectType)
+            .with(Event.Subject)
+            .with(SOQL.TypeOf.of(Event.WhatId).when(Account.SObjectType).then(Account.Name).when(Opportunity.SObjectType).then(Opportunity.StageName))
+            .mockId('mockingQuery')
+            .toList();
+
+        // Verify
+        Assert.isInstanceOfType(result[0].What, Account.class, 'The first event should be related to the mocked Account.');
+        Assert.areEqual('Test Account', result[0].What.get('Name'), 'The mocked Account Name should be returned.');
+        Assert.isInstanceOfType(result[1].What, Opportunity.class, 'The second event should be related to the mocked Opportunity.');
+        Assert.areEqual('Prospecting', result[1].What.get('StageName'), 'The mocked Opportunity StageName should be returned.');
     }
 
     @IsTest
@@ -3751,6 +4476,22 @@ private class SOQL_Test {
     }
 
     @IsTest
+    static void toIdsOfIdFieldException() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).toIdsOf(Account.Id);
+        } catch (Exception e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual('Id field cannot be used in toIdsOf(). Use toIds() instead.', queryException.getMessage(), 'The exception message should match the expected one.');
+    }
+
+    @IsTest
     static void toIdsOfWithMocking() {
         // Setup
         Id parentId1 = SOQL.IdGenerator.get(Account.SObjectType);
@@ -3868,6 +4609,22 @@ private class SOQL_Test {
     }
 
     @IsTest
+    static void toValuesOfIdFieldException() {
+        // Setup
+        Exception queryException = null;
+
+        // Test
+        try {
+            SOQL.of(Account.SObjectType).toValuesOf(Account.Id);
+        } catch (Exception e) {
+            queryException = e;
+        }
+
+        // Verify
+        Assert.areEqual('Id field cannot be used in toValuesOf(). Use toIds() instead.', queryException.getMessage(), 'The exception message should match the expected one.');
+    }
+
+    @IsTest
     static void toValuesOfRelationshipFieldWhenRelatedRecordNotExist() {
         // Test
         Set<String> accountNames = SOQL.of(Account.SObjectType).whereAre(SOQL.Filter.with(Account.Industry).equal('IT')).toValuesOf('Parent', Account.Industry);
@@ -3898,6 +4655,38 @@ private class SOQL_Test {
         // Verify
         Assert.areEqual(accounts.size(), result.size(), 'Size of the result map should be equal to the size of the inserted accounts.');
         Assert.areEqual(accounts.size(), result.keySet().size(), 'Size of the result map should be equal to the size of the inserted accounts.');
+    }
+
+    @IsTest
+    static void mockedToMapWithCustomKeyAndCustomRelationshipValue() {
+        // Setup
+        List<Account> accounts = new List<Account>{
+            new Account(Name = 'Test 1', Parent = new Account(Name = 'Parent 1')),
+            new Account(Name = 'Test 2', Parent = new Account(Name = 'Parent 2'))
+        };
+
+        // Test
+        SOQL.mock('mockingQuery').thenReturn(accounts);
+        Map<String, String> result = SOQL.of(Account.SObjectType).mockId('mockingQuery').toMap(Account.Name, 'Parent', Account.Name);
+
+        // Verify
+        Assert.areEqual(accounts.size(), result.size(), 'Size of the result map should be equal to the size of the mocked accounts.');
+        Assert.areEqual('Parent 1', result.get('Test 1'), 'The result map should have the parent account Name for each account Name.');
+        Assert.areEqual('Parent 2', result.get('Test 2'), 'The result map should have the parent account Name for each account Name.');
+    }
+
+    @IsTest
+    static void mockedToMapWithCustomKeyAndEmptyCustomRelationshipValue() {
+        // Setup
+        List<Account> accounts = new List<Account>{ new Account(Name = 'Test 1', Parent = new Account(Name = 'Parent 1')) };
+
+        // Test
+        SOQL.mock('mockingQuery').thenReturn(accounts);
+        Map<String, String> result = SOQL.of(Account.SObjectType).mockId('mockingQuery').toMap(Account.Name, 'Parent', Account.Industry);
+
+        // Verify
+        Assert.isTrue(result.containsKey('Test 1'), 'The result map should have a key for the account Name.');
+        Assert.isNull(result.get('Test 1'), 'The result map value should be null, because the parent account Industry is empty.');
     }
 
     @IsTest
@@ -3992,6 +4781,126 @@ private class SOQL_Test {
 
         // Verify
         Assert.areEqual(1, result.size(), 'Size of the result map should be equal to 1, because all parent accounts have the same parent.');
+    }
+
+    @IsTest
+    static void mockedToMapWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        List<Schema.Location> locations = new List<Schema.Location>{ new Schema.Location(Name = 'Location 1'), new Schema.Location(Name = 'Location 2') };
+
+        // Test
+        SOQL.mock('mockingQuery').thenReturn(locations);
+        Map<Id, Schema.Location> result = (Map<Id, Schema.Location>) SOQL.of(Schema.Location.SObjectType).with(Schema.Location.Name).mockId('mockingQuery').toMap();
+
+        // Verify
+        Assert.areEqual(locations.size(), result.size(), 'The result map should have one entry per mocked location.');
+
+        Assert.isTrue(result.containsKey(locations[0].Id), 'The result map should be keyed by the first mocked location Id.');
+        Assert.isTrue(result.containsKey(locations[1].Id), 'The result map should be keyed by the second mocked location Id.');
+    }
+
+    @IsTest
+    static void mockedToMapForAddressWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        List<Schema.Address> addresses = new List<Schema.Address>{ new Schema.Address(City = 'Warsaw'), new Schema.Address(City = 'Berlin') };
+
+        // Test
+        SOQL.mock('mockingQuery').thenReturn(addresses);
+        Map<Id, Schema.Address> result = (Map<Id, Schema.Address>) SOQL.of(Schema.Address.SObjectType).with(Schema.Address.City).mockId('mockingQuery').toMap();
+
+        // Verify
+        Assert.areEqual(addresses.size(), result.size(), 'The result map should have one entry per mocked address.');
+    }
+
+    @IsTest
+    static void mockedToIdMapByWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        SOQL.mock('mockingQuery')
+            .thenReturn(
+                new List<Schema.Location>{
+                    new Schema.Location(Name = 'Location 1', OwnerId = SOQL.IdGenerator.get(User.SObjectType)),
+                    new Schema.Location(Name = 'Location 2', OwnerId = SOQL.IdGenerator.get(User.SObjectType))
+                }
+            );
+
+        // Test
+        Map<Id, Schema.Location> result = (Map<Id, Schema.Location>) SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name, Schema.Location.OwnerId)
+            .mockId('mockingQuery')
+            .toIdMapBy(Schema.Location.OwnerId);
+
+        // Verify
+        Assert.areEqual(2, result.size(), 'The result map should have one entry per owner.');
+    }
+
+    @IsTest
+    static void mockedToAggregatedIdMapByWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        Id ownerId = SOQL.IdGenerator.get(User.SObjectType);
+
+        SOQL.mock('mockingQuery')
+            .thenReturn(new List<Schema.Location>{ new Schema.Location(Name = 'Location 1', OwnerId = ownerId), new Schema.Location(Name = 'Location 2', OwnerId = ownerId) });
+
+        // Test
+        Map<Id, List<Schema.Location>> result = (Map<Id, List<Schema.Location>>) SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name, Schema.Location.OwnerId)
+            .mockId('mockingQuery')
+            .toAggregatedIdMapBy(Schema.Location.OwnerId);
+
+        // Verify
+        Assert.areEqual(1, result.size(), 'The result map should have one entry, because both locations have the same owner.');
+        Assert.areEqual(2, result.get(ownerId).size(), 'The owner entry should hold both locations.');
+    }
+
+    @IsTest
+    static void mockedToMapWithCustomKeyWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        SOQL.mock('mockingQuery').thenReturn(new List<Schema.Location>{ new Schema.Location(Name = 'Location 1'), new Schema.Location(Name = 'Location 2') });
+
+        // Test
+        Map<String, Schema.Location> result = (Map<String, Schema.Location>) SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name)
+            .mockId('mockingQuery')
+            .toMap(Schema.Location.Name);
+
+        // Verify
+        Assert.areEqual(2, result.size(), 'The result map should have one entry per location name.');
+        Assert.isTrue(result.containsKey('Location 1'), 'The result map should be keyed by location name.');
+    }
+
+    @IsTest
+    static void mockedToAggregatedMapWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        SOQL.mock('mockingQuery')
+            .thenReturn(
+                new List<Schema.Location>{
+                    new Schema.Location(Name = 'Location 1', LocationType = 'Warehouse'),
+                    new Schema.Location(Name = 'Location 2', LocationType = 'Warehouse')
+                }
+            );
+
+        // Test
+        Map<String, List<Schema.Location>> result = (Map<String, List<Schema.Location>>) SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name, Schema.Location.LocationType)
+            .mockId('mockingQuery')
+            .toAggregatedMap(Schema.Location.LocationType);
+
+        // Verify
+        Assert.areEqual(1, result.size(), 'The result map should have one entry, because both locations have the same type.');
+        Assert.areEqual(2, result.get('Warehouse').size(), 'The type entry should hold both locations.');
+    }
+
+    @IsTest
+    static void mockedRecordsAreStrippedWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        SOQL.mock('mockingQuery').thenReturn(new List<Schema.Location>{ new Schema.Location(Name = 'Location 1', ExternalReference = 'EXT-1') });
+
+        // Test
+        Schema.Location result = (Schema.Location) SOQL.of(Schema.Location.SObjectType).with(Schema.Location.Name).mockId('mockingQuery').toObject();
+
+        // Verify
+        Assert.areEqual('Location 1', result.Name, 'The queried field should be kept on the mocked record.');
+        Assert.isNull(result.ExternalReference, 'The field that is not in the query should be stripped from the mocked record.');
     }
 
     @IsTest
@@ -4168,175 +5077,5 @@ private class SOQL_Test {
     static void previewCount() {
         // Test
         SOQL.of(Account.SObjectType).count().preview().toInteger();
-    }
-
-    @IsTest
-    static void loggerWithQueryError() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).with('NonExistingField__c').whereAre(SOQL.Filter.with(Account.Name).equal('Test')).toList();
-        } catch (QueryException e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown for the non-existing field.');
-        Assert.isNotNull(queryLogger.capturedError, 'The logger should receive the query error.');
-        Assert.areEqual(queryException, queryLogger.capturedError.getException(), 'The logged exception should be the thrown one.');
-        Assert.areEqual('SELECT NonExistingField__c FROM Account WHERE Name = :v1', queryLogger.capturedError.getQuery(), 'The logged query should match the generated SOQL.');
-        Assert.areEqual('Test', queryLogger.capturedError.getBinding().get('v1'), 'The logged binding should contain the bound filter value.');
-        Assert.areEqual(AccessLevel.USER_MODE, queryLogger.capturedError.getAccessLevel(), 'The logged access level should be the default USER_MODE.');
-    }
-
-    @IsTest
-    static void loggerWithCountQueryError() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).count().whereAre(SOQL.Filter.with('NonExistingField__c').equal('Test')).toInteger();
-        } catch (Exception e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown for the non-existing field.');
-        Assert.isNotNull(queryLogger.capturedError, 'The logger should receive the query error.');
-        Assert.areEqual('SELECT COUNT() FROM Account WHERE NonExistingField__c = :v1', queryLogger.capturedError.getQuery(), 'The logged query should match the generated SOQL.');
-    }
-
-    @IsTest
-    static void loggerWithQueryLocatorError() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).with('NonExistingField__c').toQueryLocator();
-        } catch (Exception e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown for the non-existing field.');
-        Assert.isNotNull(queryLogger.capturedError, 'The logger should receive the query error.');
-        Assert.areEqual('SELECT NonExistingField__c FROM Account', queryLogger.capturedError.getQuery(), 'The logged query should match the generated SOQL.');
-    }
-
-    @IsTest
-    static void loggerWithCursorError() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).with('NonExistingField__c').toCursor();
-        } catch (Exception e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown for the non-existing field.');
-        Assert.isNotNull(queryLogger.capturedError, 'The logger should receive the query error.');
-        Assert.areEqual('SELECT NonExistingField__c FROM Account', queryLogger.capturedError.getQuery(), 'The logged query should match the generated SOQL.');
-    }
-
-    @IsTest
-    static void loggerWithPaginationCursorError() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).with('NonExistingField__c').toPaginationCursor();
-        } catch (Exception e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown for the non-existing field.');
-        Assert.isNotNull(queryLogger.capturedError, 'The logger should receive the query error.');
-        Assert.areEqual('SELECT NonExistingField__c FROM Account', queryLogger.capturedError.getQuery(), 'The logged query should match the generated SOQL.');
-    }
-
-    @IsTest
-    static void loggerWithSuccessfulQuery() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        // Test
-        SOQL.of(Account.SObjectType).toList();
-
-        // Verify
-        Assert.isNull(queryLogger.capturedError, 'The logger should not be invoked when the query succeeds.');
-    }
-
-    @IsTest
-    static void loggerNotConfiguredWithQueryError() {
-        // Setup
-        SOQL.queryLogger = null;
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).with('NonExistingField__c').toList();
-        } catch (QueryException e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown even when no logger is configured.');
-        Assert.isTrue(queryException.getMessage().contains('NonExistingField__c'), 'The thrown exception should be the query error.');
-    }
-
-    @IsTest
-    static void loggerWithMockedException() {
-        // Setup
-        LoggerMock queryLogger = new LoggerMock();
-        SOQL.queryLogger = queryLogger;
-
-        SOQL.mock('mockingQuery').throwException();
-
-        // Test
-        Exception queryException = null;
-
-        try {
-            SOQL.of(Account.SObjectType).mockId('mockingQuery').toList();
-        } catch (QueryException e) {
-            queryException = e;
-        }
-
-        // Verify
-        Assert.isNotNull(queryException, 'The query exception should be thrown, because it\'s mocked.');
-        Assert.isNull(queryLogger.capturedError, 'The logger should not be invoked for mocked exceptions.');
-    }
-
-    private class LoggerMock implements SOQL.Logger {
-        public SOQL.Error capturedError;
-
-        public void log(SOQL.Error error) {
-            this.capturedError = error;
-        }
     }
 }

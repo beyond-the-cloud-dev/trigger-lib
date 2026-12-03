@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Beyond The Cloud Sp. z o.o. (BeyondTheCloud.Dev)
  * Licensed under the MIT License (https://github.com/beyond-the-cloud-dev/dml-lib/blob/main/LICENSE)
  *
- * v4.0.0
+ * v4.2.0
  *
  * PMD False Positives:
  * - MethodNamingConventions: Some methods are uppercase to indicate that they are "constructors" of other internal classes
@@ -142,6 +142,7 @@ public inherited sharing class DML implements Committable {
         Committable skipDuplicateRules();
         Committable includeOperationIdInErrorMessage();
         Committable options(Database.DmlOptions options);
+        Committable chunkSize(Integer chunkSize);
         Committable discardWork();
         Committable commitHook(DML.Hook callback);
         Committable combineOnDuplicate();
@@ -192,6 +193,13 @@ public inherited sharing class DML implements Committable {
         OperationResult undeletesOf(SObjectType objectType);
         OperationResult mergesOf(SObjectType objectType);
         OperationResult eventsOf(SObjectType objectType);
+        // Failures
+        Boolean hasFailures();
+        List<SObject> failures();
+        List<Error> errors();
+        // Usage
+        Integer dmlStatements();
+        Integer dmlRows();
     }
 
     @NamespaceAccessible
@@ -210,6 +218,8 @@ public inherited sharing class DML implements Committable {
         List<SObject> failures();
         // Details
         List<RecordResult> recordResults();
+        // Usage
+        Integer dmlStatements();
     }
 
     @NamespaceAccessible
@@ -239,10 +249,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public static DML.Result retrieveResultFor(String dmlIdentifier) {
-        if (!resultByDmlIdentifier.containsKey(dmlIdentifier)) {
-            return new DmlResult();
-        }
-        return resultByDmlIdentifier.get(dmlIdentifier);
+        return resultByDmlIdentifier.get(dmlIdentifier) ?? new DmlResult();
     }
 
     @NamespaceAccessible
@@ -321,7 +328,7 @@ public inherited sharing class DML implements Committable {
 
     @TestVisible
     private static final RandomIdGenerator randomIdGenerator = new RandomIdGenerator();
-    private static final Map<String, Result> resultByDmlIdentifier = new Map<String, Result>();
+    private static final Map<String, DmlResult> resultByDmlIdentifier = new Map<String, DmlResult>();
     private static final Map<String, DmlMock> mockByDmlIdentifier = new Map<String, DmlMock>();
 
     @TestVisible
@@ -355,15 +362,15 @@ public inherited sharing class DML implements Committable {
     @NamespaceAccessible
     public DML() {
         this.configuration = new Configuration();
-        this.operationsStorage = new OperationsStorage();
+        this.operationsStorage = new OperationsStorage(this.configuration);
         this.orchestrator = new DefaultOrchestrator(this.configuration);
     }
 
     @NamespaceAccessible
     public DML(List<DML.OperationType> operationOrder) {
         this.configuration = new Configuration();
-        this.configuration.customOperationOrder(operationOrder);
-        this.operationsStorage = new OperationsStorage();
+        this.configuration.customOperationOrder = operationOrder;
+        this.operationsStorage = new OperationsStorage(this.configuration);
         this.orchestrator = new CustomOrderOrchestrator(this.configuration);
     }
 
@@ -371,12 +378,12 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable toInsert(SObject record) {
-        return this.toInsert(Record(record));
+        return this.register(this.operationsStorage.insertOperation(record?.getSObjectType()), new EnhancedRecord(record));
     }
 
     @NamespaceAccessible
     public Committable toInsert(Record record) {
-        return this.register(this.getInsertOperation(record.getSObjectType()), record);
+        return this.register(this.operationsStorage.insertOperation(record.getSObjectType()), record.get());
     }
 
     @NamespaceAccessible
@@ -386,7 +393,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable toInsert(Records records) {
-        return this.register(this.getInsertOperation(records.getSObjectType()), records);
+        return this.register(this.operationsStorage.insertOperation(records.getSObjectType()), records);
     }
 
     @NamespaceAccessible
@@ -396,7 +403,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public OperationResult insertImmediately(Record record) {
-        return this.executeImmediately(this.getInsertOperation(record.getSObjectType()), record);
+        return this.executeImmediately(this.operationsStorage.insertOperation(record.getSObjectType()), record);
     }
 
     @NamespaceAccessible
@@ -406,23 +413,19 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public OperationResult insertImmediately(Records records) {
-        return this.executeImmediately(this.getInsertOperation(records.getSObjectType()), records);
-    }
-
-    private InsertOperation getInsertOperation(SObjectType objectType) {
-        return new InsertOperation(objectType, this.configuration);
+        return this.executeImmediately(this.operationsStorage.insertOperation(records.getSObjectType()), records);
     }
 
     // Update
 
     @NamespaceAccessible
     public Committable toUpdate(SObject record) {
-        return this.toUpdate(Record(record));
+        return this.register(this.operationsStorage.updateOperation(record?.getSObjectType()), new EnhancedRecord(record));
     }
 
     @NamespaceAccessible
     public Committable toUpdate(Record record) {
-        return this.register(this.getUpdateOperation(record.getSObjectType()), record);
+        return this.register(this.operationsStorage.updateOperation(record.getSObjectType()), record.get());
     }
 
     @NamespaceAccessible
@@ -432,7 +435,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable toUpdate(Records records) {
-        return this.register(this.getUpdateOperation(records.getSObjectType()), records);
+        return this.register(this.operationsStorage.updateOperation(records.getSObjectType()), records);
     }
 
     @NamespaceAccessible
@@ -442,7 +445,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public OperationResult updateImmediately(Record record) {
-        return this.executeImmediately(this.getUpdateOperation(record.getSObjectType()), record);
+        return this.executeImmediately(this.operationsStorage.updateOperation(record.getSObjectType()), record);
     }
 
     @NamespaceAccessible
@@ -452,28 +455,24 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public OperationResult updateImmediately(Records records) {
-        return this.executeImmediately(this.getUpdateOperation(records.getSObjectType()), records);
-    }
-
-    private UpdateOperation getUpdateOperation(SObjectType objectType) {
-        return new UpdateOperation(objectType, this.configuration);
+        return this.executeImmediately(this.operationsStorage.updateOperation(records.getSObjectType()), records);
     }
 
     // Upsert
 
     @NamespaceAccessible
     public Committable toUpsert(SObject record) {
-        return this.toUpsert(Record(record));
+        return this.register(this.operationsStorage.upsertOperation(record?.getSObjectType(), null), new EnhancedRecord(record));
     }
 
     @NamespaceAccessible
     public Committable toUpsert(SObject record, SObjectField externalIdField) {
-        return this.register(this.getUpsertOperation(record.getSObjectType()).withExternalIdField(externalIdField), Record(record));
+        return this.register(this.operationsStorage.upsertOperation(record.getSObjectType(), externalIdField), new EnhancedRecord(record));
     }
 
     @NamespaceAccessible
     public Committable toUpsert(Record record) {
-        return this.register(this.getUpsertOperation(record.getSObjectType()), record);
+        return this.register(this.operationsStorage.upsertOperation(record.getSObjectType(), null), record.get());
     }
 
     @NamespaceAccessible
@@ -484,12 +483,12 @@ public inherited sharing class DML implements Committable {
     @NamespaceAccessible
     public Committable toUpsert(List<SObject> records, SObjectField externalIdField) {
         Records dmlRecords = Records(records);
-        return this.register(this.getUpsertOperation(dmlRecords.getSObjectType()).withExternalIdField(externalIdField), dmlRecords);
+        return this.register(this.operationsStorage.upsertOperation(dmlRecords.getSObjectType(), externalIdField), dmlRecords);
     }
 
     @NamespaceAccessible
     public Committable toUpsert(Records records) {
-        return this.register(this.getUpsertOperation(records.getSObjectType()), records);
+        return this.register(this.operationsStorage.upsertOperation(records.getSObjectType(), null), records);
     }
 
     @NamespaceAccessible
@@ -499,7 +498,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public OperationResult upsertImmediately(Record record) {
-        return this.executeImmediately(this.getUpsertOperation(record.getSObjectType()), record);
+        return this.executeImmediately(this.operationsStorage.upsertOperation(record.getSObjectType(), null), record);
     }
 
     @NamespaceAccessible
@@ -509,27 +508,23 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public OperationResult upsertImmediately(Records records) {
-        return this.executeImmediately(this.getUpsertOperation(records.getSObjectType()), records);
-    }
-
-    private UpsertOperation getUpsertOperation(SObjectType objectType) {
-        return new UpsertOperation(objectType, this.configuration);
+        return this.executeImmediately(this.operationsStorage.upsertOperation(records.getSObjectType(), null), records);
     }
 
     // Delete
 
     @NamespaceAccessible
     public Committable toDelete(Id recordId) {
-        return this.toDelete(Record(recordId));
+        return this.toDelete(Record(recordId).get());
     }
 
     @NamespaceAccessible
     public Committable toDelete(SObject record) {
-        return this.toDelete(Record(record));
+        return this.toDelete(new EnhancedRecord(record));
     }
 
-    private Committable toDelete(Record record) {
-        return this.register(this.getDeleteOperation(record.getSObjectType()), record);
+    private Committable toDelete(EnhancedRecord enhancedRecord) {
+        return this.register(this.operationsStorage.deleteOperation(enhancedRecord.getSObjectType()), enhancedRecord);
     }
 
     @NamespaceAccessible
@@ -543,7 +538,7 @@ public inherited sharing class DML implements Committable {
     }
 
     private Committable toDelete(Records records) {
-        return this.register(this.getDeleteOperation(records.getSObjectType()), records);
+        return this.register(this.operationsStorage.deleteOperation(records.getSObjectType()), records);
     }
 
     @NamespaceAccessible
@@ -557,7 +552,7 @@ public inherited sharing class DML implements Committable {
     }
 
     private OperationResult deleteImmediately(Record record) {
-        return this.executeImmediately(this.getDeleteOperation(record.getSObjectType()), record);
+        return this.executeImmediately(this.operationsStorage.deleteOperation(record.getSObjectType()), record);
     }
 
     @NamespaceAccessible
@@ -571,11 +566,7 @@ public inherited sharing class DML implements Committable {
     }
 
     private OperationResult deleteImmediately(Records records) {
-        return this.executeImmediately(this.getDeleteOperation(records.getSObjectType()), records);
-    }
-
-    private DeleteOperation getDeleteOperation(SObjectType objectType) {
-        return new DeleteOperation(objectType, this.configuration);
+        return this.executeImmediately(this.operationsStorage.deleteOperation(records.getSObjectType()), records);
     }
 
     // Hard Delete
@@ -583,41 +574,40 @@ public inherited sharing class DML implements Committable {
     @NamespaceAccessible
     public Committable toHardDelete(Id recordId) {
         Record dmlRecord = Record(recordId);
-        return this.register(this.getDeleteOperation(dmlRecord.getSObjectType()).withHardDelete(), dmlRecord);
+        return this.register(this.operationsStorage.hardDeleteOperation(dmlRecord.getSObjectType()), dmlRecord.get());
     }
 
     @NamespaceAccessible
     public Committable toHardDelete(SObject record) {
-        Record dmlRecord = Record(record);
-        return this.register(this.getDeleteOperation(dmlRecord.getSObjectType()).withHardDelete(), dmlRecord);
+        return this.register(this.operationsStorage.hardDeleteOperation(record?.getSObjectType()), new EnhancedRecord(record));
     }
 
     @NamespaceAccessible
     public Committable toHardDelete(Iterable<Id> recordIds) {
         Records dmlRecords = Records(recordIds);
-        return this.register(this.getDeleteOperation(dmlRecords.getSObjectType()).withHardDelete(), dmlRecords);
+        return this.register(this.operationsStorage.hardDeleteOperation(dmlRecords.getSObjectType()), dmlRecords);
     }
 
     @NamespaceAccessible
     public Committable toHardDelete(List<SObject> records) {
         Records dmlRecords = Records(records);
-        return this.register(this.getDeleteOperation(dmlRecords.getSObjectType()).withHardDelete(), dmlRecords);
+        return this.register(this.operationsStorage.hardDeleteOperation(dmlRecords.getSObjectType()), dmlRecords);
     }
 
     // Undelete
 
     @NamespaceAccessible
     public Committable toUndelete(Id recordId) {
-        return this.toUndelete(Record(recordId));
+        return this.toUndelete(Record(recordId).get());
     }
 
     @NamespaceAccessible
     public Committable toUndelete(SObject record) {
-        return this.toUndelete(Record(record));
+        return this.toUndelete(new EnhancedRecord(record));
     }
 
-    private Committable toUndelete(Record record) {
-        return this.register(this.getUndeleteOperation(record.getSObjectType()), record);
+    private Committable toUndelete(EnhancedRecord enhancedRecord) {
+        return this.register(this.operationsStorage.undeleteOperation(enhancedRecord.getSObjectType()), enhancedRecord);
     }
 
     @NamespaceAccessible
@@ -631,7 +621,7 @@ public inherited sharing class DML implements Committable {
     }
 
     private Committable toUndelete(Records records) {
-        return this.register(this.getUndeleteOperation(records.getSObjectType()), records);
+        return this.register(this.operationsStorage.undeleteOperation(records.getSObjectType()), records);
     }
 
     @NamespaceAccessible
@@ -645,7 +635,7 @@ public inherited sharing class DML implements Committable {
     }
 
     private OperationResult undeleteImmediately(Record record) {
-        return this.executeImmediately(this.getUndeleteOperation(record.getSObjectType()), record);
+        return this.executeImmediately(this.operationsStorage.undeleteOperation(record.getSObjectType()), record);
     }
 
     @NamespaceAccessible
@@ -659,104 +649,85 @@ public inherited sharing class DML implements Committable {
     }
 
     private OperationResult undeleteImmediately(Records records) {
-        return this.executeImmediately(this.getUndeleteOperation(records.getSObjectType()), records);
-    }
-
-    private UndeleteOperation getUndeleteOperation(SObjectType objectType) {
-        return new UndeleteOperation(objectType, this.configuration);
+        return this.executeImmediately(this.operationsStorage.undeleteOperation(records.getSObjectType()), records);
     }
 
     // Merge
 
     @NamespaceAccessible
     public Committable toMerge(SObject mergeToRecord, SObject duplicatedRecord) {
-        Record dmlMergeToRecord = Record(mergeToRecord);
-        return this.toMerge(this.getMergeOperation(dmlMergeToRecord.getSObjectType(), dmlMergeToRecord), Record(duplicatedRecord));
+        return this.toMerge(mergeToRecord, new EnhancedRecord(duplicatedRecord));
     }
 
     @NamespaceAccessible
     public Committable toMerge(SObject mergeToRecord, Id duplicatedRecordId) {
-        Record dmlMergeToRecord = Record(mergeToRecord);
-        return this.toMerge(this.getMergeOperation(dmlMergeToRecord.getSObjectType(), dmlMergeToRecord), Record(duplicatedRecordId));
+        return this.toMerge(mergeToRecord, Record(duplicatedRecordId).get());
     }
 
-    private Committable toMerge(MergeOperation mergeOperation, Record duplicatedRecord) {
-        return this.register(mergeOperation, duplicatedRecord);
+    private Committable toMerge(SObject mergeToRecord, EnhancedRecord duplicatedRecord) {
+        return this.register(this.operationsStorage.mergeOperation(Record(mergeToRecord)), duplicatedRecord);
     }
 
     @NamespaceAccessible
     public Committable toMerge(SObject mergeToRecord, List<SObject> duplicateRecords) {
-        Record dmlMergeToRecord = Record(mergeToRecord);
-        return this.toMerge(this.getMergeOperation(dmlMergeToRecord.getSObjectType(), dmlMergeToRecord), Records(duplicateRecords));
+        return this.toMerge(mergeToRecord, Records(duplicateRecords));
     }
 
     @NamespaceAccessible
     public Committable toMerge(SObject mergeToRecord, Iterable<Id> duplicatedRecordIds) {
-        Record dmlMergeToRecord = Record(mergeToRecord);
-        return this.toMerge(this.getMergeOperation(dmlMergeToRecord.getSObjectType(), dmlMergeToRecord), Records(duplicatedRecordIds));
+        return this.toMerge(mergeToRecord, Records(duplicatedRecordIds));
     }
 
-    private Committable toMerge(MergeOperation mergeOperation, Records duplicateRecords) {
-        return this.register(mergeOperation, duplicateRecords);
-    }
-
-    private MergeOperation getMergeOperation(SObjectType objectType, Record mergeToRecord) {
-        return new MergeOperation(objectType, this.configuration, mergeToRecord);
+    private Committable toMerge(SObject mergeToRecord, Records duplicateRecords) {
+        return this.register(this.operationsStorage.mergeOperation(Record(mergeToRecord)), duplicateRecords);
     }
 
     // Platform Event
 
     @NamespaceAccessible
     public Committable toPublish(SObject record) {
-        Record dmlRecord = Record(record);
-        return this.register(this.getPlatformEventOperation(dmlRecord.getSObjectType()), dmlRecord);
+        return this.register(this.operationsStorage.publishOperation(record?.getSObjectType()), new EnhancedRecord(record));
     }
 
     @NamespaceAccessible
     public Committable toPublish(List<SObject> records) {
         Records dmlRecords = Records(records);
-        return this.register(this.getPlatformEventOperation(dmlRecords.getSObjectType()), dmlRecords);
+        return this.register(this.operationsStorage.publishOperation(dmlRecords.getSObjectType()), dmlRecords);
     }
 
     @NamespaceAccessible
     public OperationResult publishImmediately(SObject record) {
         Record dmlRecord = Record(record);
-        return this.executeImmediately(this.getPlatformEventOperation(dmlRecord.getSObjectType()), dmlRecord);
+        return this.executeImmediately(this.operationsStorage.publishOperation(dmlRecord.getSObjectType()), dmlRecord);
     }
 
     @NamespaceAccessible
     public OperationResult publishImmediately(List<SObject> records) {
         Records dmlRecords = Records(records);
-        return this.executeImmediately(this.getPlatformEventOperation(dmlRecords.getSObjectType()), dmlRecords);
-    }
-
-    private PlatformEventOperation getPlatformEventOperation(SObjectType objectType) {
-        return new PlatformEventOperation(objectType, this.configuration);
+        return this.executeImmediately(this.operationsStorage.publishOperation(dmlRecords.getSObjectType()), dmlRecords);
     }
 
     // Helpers
 
     private OperationResult executeImmediately(DmlOperation operation, Record record) {
-        DmlOperation existing = this.operationsStorage.getOrRegister(operation);
-        OperationResult result = existing.execute(new List<EnhancedRecord>{ record.get() });
+        OperationResult result = operation.commitWork(new List<EnhancedRecord>{ record.get() });
         this.storeResult(result);
         return result;
     }
 
     private OperationResult executeImmediately(DmlOperation operation, Records records) {
-        DmlOperation existing = this.operationsStorage.getOrRegister(operation);
-        OperationResult result = existing.execute(records);
+        OperationResult result = operation.commitWork(records);
         this.storeResult(result);
         return result;
     }
 
-    private Committable register(DmlOperation operation, Record record) {
-        this.orchestrator.register(this.operationsStorage.getOrRegister(operation), record);
+    private Committable register(DmlOperation operation, EnhancedRecord enhancedRecord) {
+        this.orchestrator.register(operation, enhancedRecord);
         return this;
     }
 
     private Committable register(DmlOperation operation, Records records) {
-        this.orchestrator.register(this.operationsStorage.getOrRegister(operation), records);
+        this.orchestrator.register(operation, records);
         return this;
     }
 
@@ -764,7 +735,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable identifier(String dmlIdentifier) {
-        this.configuration.identifier(dmlIdentifier);
+        this.configuration.dmlIdentifier = dmlIdentifier;
         return this;
     }
 
@@ -789,7 +760,7 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable accessMode(System.AccessLevel accessMode) {
-        this.configuration.accessMode(accessMode);
+        this.configuration.accessMode = accessMode;
         return this;
     }
 
@@ -797,13 +768,13 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable withSharing() {
-        this.configuration.withSharing();
+        this.configuration.sharingExecutor = new WithSharing();
         return this;
     }
 
     @NamespaceAccessible
     public Committable withoutSharing() {
-        this.configuration.withoutSharing();
+        this.configuration.sharingExecutor = new WithoutSharing();
         return this;
     }
 
@@ -817,25 +788,31 @@ public inherited sharing class DML implements Committable {
 
     @NamespaceAccessible
     public Committable skipDuplicateRules() {
-        this.configuration.skipDuplicateRules();
+        this.configuration.options.duplicateRuleHeader.allowSave = true;
         return this;
     }
 
     @NamespaceAccessible
     public Committable includeOperationIdInErrorMessage() {
-        this.configuration.includeOperationIdInErrorMessage();
+        this.configuration.includeOperationIdInErrorMessage = true;
         return this;
     }
 
     @NamespaceAccessible
     public Committable combineOnDuplicate() {
-        this.configuration.combineOnDuplicate();
+        this.configuration.duplicateCombineStrategy = new MergeDuplicateStrategy();
         return this;
     }
 
     @NamespaceAccessible
     public Committable options(Database.DmlOptions options) {
         this.configuration.options(options);
+        return this;
+    }
+
+    @NamespaceAccessible
+    public Committable chunkSize(Integer chunkSize) {
+        this.configuration.chunkSize = chunkSize;
         return this;
     }
 
@@ -893,10 +870,6 @@ public inherited sharing class DML implements Committable {
     }
 
     private void storeResult(DmlResult result) {
-        if (String.isBlank(this.configuration.dmlIdentifier)) {
-            return;
-        }
-
         for (OperationResult operationResult : result.all()) {
             this.storeResult(operationResult);
         }
@@ -907,15 +880,8 @@ public inherited sharing class DML implements Committable {
             return;
         }
 
-        DmlResult result = (DmlResult) resultByDmlIdentifier.get(this.configuration.dmlIdentifier);
-
-        if (result == null) {
-            result = new DmlResult();
-        }
-
-        result.add(operationResult);
-
-        resultByDmlIdentifier.put(this.configuration.dmlIdentifier, result);
+        DmlResult result = resultByDmlIdentifier.get(this.configuration.dmlIdentifier) ?? new DmlResult();
+        resultByDmlIdentifier.put(this.configuration.dmlIdentifier, result.add(operationResult));
     }
 
     @NamespaceAccessible
@@ -946,48 +912,88 @@ public inherited sharing class DML implements Committable {
     }
 
     private class OperationsStorage {
+        private Configuration configuration;
         private Map<String, DmlOperation> operationByBucketKey = new Map<String, DmlOperation>();
 
-        private DmlOperation getOrRegister(DmlOperation candidate) {
-            String bucketKey = candidate.bucketKey();
+        private OperationsStorage(Configuration configuration) {
+            this.configuration = configuration;
+        }
 
-            DmlOperation existing = this.operationByBucketKey.get(bucketKey);
+        private DmlOperation insertOperation(SObjectType objectType) {
+            String bucketKey = 'INSERT_DML_' + objectType?.toString();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new InsertOperation(objectType, this.configuration));
+        }
 
-            if (existing == null) {
-                this.operationByBucketKey.put(bucketKey, candidate);
-                return candidate;
-            }
+        private DmlOperation updateOperation(SObjectType objectType) {
+            String bucketKey = 'UPDATE_DML_' + objectType?.toString();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new UpdateOperation(objectType, this.configuration));
+        }
 
-            return existing;
+        private DmlOperation upsertOperation(SObjectType objectType, SObjectField externalIdField) {
+            String bucketKey = 'UPSERT_DML_' + objectType?.toString() + '_' + (externalIdField?.toString() ?? 'Id');
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new UpsertOperation(objectType, this.configuration).withExternalIdField(externalIdField));
+        }
+
+        private DmlOperation deleteOperation(SObjectType objectType) {
+            String bucketKey = 'DELETE_DML_' + objectType?.toString();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new DeleteOperation(objectType, this.configuration));
+        }
+
+        private DmlOperation hardDeleteOperation(SObjectType objectType) {
+            String bucketKey = 'HARD_DELETE_DML_' + objectType?.toString();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new DeleteOperation(objectType, this.configuration).withHardDelete());
+        }
+
+        private DmlOperation undeleteOperation(SObjectType objectType) {
+            String bucketKey = 'UNDELETE_DML_' + objectType?.toString();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new UndeleteOperation(objectType, this.configuration));
+        }
+
+        private DmlOperation mergeOperation(Record mergeToRecord) {
+            SObjectType objectType = mergeToRecord.getSObjectType();
+            String bucketKey = 'MERGE_DML_' + objectType?.toString() + '_' + mergeToRecord.get().getRecordId();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new MergeOperation(objectType, this.configuration, mergeToRecord));
+        }
+
+        private DmlOperation publishOperation(SObjectType objectType) {
+            String bucketKey = 'PUBLISH_DML_' + objectType?.toString();
+            return this.operationByBucketKey.get(bucketKey) ?? this.add(bucketKey, new PlatformEventOperation(objectType, this.configuration));
+        }
+
+        private DmlOperation add(String bucketKey, DmlOperation operation) {
+            operation.bucketKey = bucketKey;
+            this.operationByBucketKey.put(bucketKey, operation);
+            return operation;
         }
     }
 
     public interface Orchestrator {
         void register(DmlOperation operation, Records records);
-        void register(DmlOperation operation, Record record);
+        void register(DmlOperation operation, EnhancedRecord enhancedRecord);
         void execute(DmlResult result);
     }
 
-    private class DefaultOrchestrator implements Orchestrator {
+    private inherited sharing class DefaultOrchestrator implements Orchestrator {
+        private final List<OperationType> DEPENDENCY_OPERATIONS = new List<OperationType>{ OperationType.INSERT_DML, OperationType.UPSERT_DML };
+
         private LinearOrchestrator linearOrchestrator;
         private Orchestrator dependencyOrchestrator;
 
         private DefaultOrchestrator(Configuration configuration) {
             this.linearOrchestrator = new LinearOrchestrator(configuration);
-            this.dependencyOrchestrator = new DependencyOrchestrator();
+            this.dependencyOrchestrator = new DependencyOrchestrator(configuration);
         }
 
         public void register(DmlOperation operation, Records records) {
             this.route(operation).register(operation, records);
         }
 
-        public void register(DmlOperation operation, Record record) {
-            this.route(operation).register(operation, record);
+        public void register(DmlOperation operation, EnhancedRecord enhancedRecord) {
+            this.route(operation).register(operation, enhancedRecord);
         }
 
         private Orchestrator route(DmlOperation operation) {
-            final List<OperationType> dependencyOperations = new List<OperationType>{ OperationType.INSERT_DML, OperationType.UPSERT_DML };
-            return dependencyOperations.contains(operation.getOperationType()) ? this.dependencyOrchestrator : this.linearOrchestrator;
+            return this.DEPENDENCY_OPERATIONS.contains(operation.getOperationType()) ? this.dependencyOrchestrator : this.linearOrchestrator;
         }
 
         public void execute(DmlResult result) {
@@ -996,23 +1002,40 @@ public inherited sharing class DML implements Committable {
         }
     }
 
-    private class DependencyOrchestrator implements Orchestrator {
+    private inherited sharing class DependencyOrchestrator implements Orchestrator {
         private Map<Id, EnhancedRecord> enhancedRecordsById = new Map<Id, EnhancedRecord>();
+        private Map<String, OperationBucket> bucketByKey = new Map<String, OperationBucket>();
         private List<EnhancedRecord> enhancedRecords = new List<EnhancedRecord>();
 
         private OrderDependencyGraph orderDependencyGraph = new OrderDependencyGraph();
+        private Configuration configuration;
+
+        private DependencyOrchestrator(Configuration configuration) {
+            this.configuration = configuration;
+        }
 
         public void register(DmlOperation operation, Records records) {
             for (Record record : records.get()) {
-                this.register(operation, record);
+                this.register(operation, record.get());
             }
         }
 
-        public void register(DmlOperation operation, Record record) {
-            EnhancedRecord enhancedRecord = record.get();
-
+        public void register(DmlOperation operation, EnhancedRecord enhancedRecord) {
             enhancedRecord.setOperation(operation);
 
+            OperationBucket operationBucket = this.bucketByKey.get(operation.bucketKey);
+
+            if (operationBucket == null) {
+                operationBucket = new OperationBucket(operation, this.configuration);
+                this.bucketByKey.put(operation.bucketKey, operationBucket);
+            }
+
+            if (operationBucket.hasDuplicate(enhancedRecord)) {
+                operationBucket.executeDuplicateStrategy(enhancedRecord);
+                return;
+            }
+
+            operationBucket.add(enhancedRecord);
             this.enhancedRecords.add(enhancedRecord);
         }
 
@@ -1058,7 +1081,7 @@ public inherited sharing class DML implements Committable {
 
                 enhancedRecord.clearTemporaryId();
 
-                String bucketKey = enhancedRecord.operation.bucketKey();
+                String bucketKey = enhancedRecord.operation.bucketKey;
 
                 if (!bucketsByKey.containsKey(bucketKey)) {
                     bucketsByKey.put(bucketKey, new OperationBucket(enhancedRecord.operation));
@@ -1071,7 +1094,7 @@ public inherited sharing class DML implements Committable {
         }
     }
 
-    private class LinearOrchestrator implements Orchestrator {
+    private inherited sharing class LinearOrchestrator implements Orchestrator {
         private Map<String, OperationBucket> bucketByKey = new Map<String, OperationBucket>();
         private Map<OperationType, List<OperationBucket>> bucketsByOperationType = new Map<OperationType, List<OperationBucket>>{
             OperationType.UPDATE_DML => new List<OperationBucket>(),
@@ -1089,23 +1112,17 @@ public inherited sharing class DML implements Committable {
 
         public void register(DmlOperation operation, Records records) {
             for (Record record : records.get()) {
-                this.register(operation, record);
+                this.register(operation, record.get());
             }
         }
 
-        public void register(DmlOperation operation, Record record) {
-            EnhancedRecord enhancedRecord = record.get();
-
-            this.assignRecordToBucket(operation, enhancedRecord);
-        }
-
-        private void assignRecordToBucket(DmlOperation operation, EnhancedRecord enhancedRecord) {
-            OperationBucket operationBucket = this.bucketByKey.get(operation.bucketKey());
+        public void register(DmlOperation operation, EnhancedRecord enhancedRecord) {
+            OperationBucket operationBucket = this.bucketByKey.get(operation.bucketKey);
 
             if (operationBucket == null) {
                 operationBucket = new OperationBucket(operation, this.configuration);
 
-                this.bucketByKey.put(operation.bucketKey(), operationBucket);
+                this.bucketByKey.put(operation.bucketKey, operationBucket);
                 this.bucketsByOperationType.get(operation.getOperationType()).add(operationBucket);
             }
 
@@ -1126,7 +1143,7 @@ public inherited sharing class DML implements Committable {
         }
     }
 
-    private class CustomOrderOrchestrator implements Orchestrator {
+    private inherited sharing class CustomOrderOrchestrator implements Orchestrator {
         private Map<String, OperationBucket> bucketByKey = new Map<String, OperationBucket>();
         private Map<OperationType, List<OperationBucket>> bucketsByOperationType = new Map<OperationType, List<OperationBucket>>();
 
@@ -1147,27 +1164,21 @@ public inherited sharing class DML implements Committable {
 
         public void register(DmlOperation operation, Records records) {
             for (Record record : records.get()) {
-                this.register(operation, record);
+                this.register(operation, record.get());
             }
         }
 
-        public void register(DmlOperation operation, Record record) {
-            EnhancedRecord enhancedRecord = record.get();
-
+        public void register(DmlOperation operation, EnhancedRecord enhancedRecord) {
             if (!this.bucketsByOperationType.containsKey(operation.getOperationType())) {
                 throw new DmlException(operation.getOperationType() + ' operation is not listed in the custom operation order.');
             }
 
-            this.assignRecordToBucket(operation, enhancedRecord);
-        }
-
-        private void assignRecordToBucket(DmlOperation operation, EnhancedRecord enhancedRecord) {
-            OperationBucket operationBucket = this.bucketByKey.get(operation.bucketKey());
+            OperationBucket operationBucket = this.bucketByKey.get(operation.bucketKey);
 
             if (operationBucket == null) {
                 operationBucket = new OperationBucket(operation, this.configuration);
 
-                this.bucketByKey.put(operation.bucketKey(), operationBucket);
+                this.bucketByKey.put(operation.bucketKey, operationBucket);
                 this.bucketsByOperationType.get(operation.getOperationType()).add(operationBucket);
             }
 
@@ -1205,7 +1216,7 @@ public inherited sharing class DML implements Committable {
         }
 
         private Boolean hasDuplicate(EnhancedRecord newRecord) {
-            return newRecord.hasId() && this.recordsById.containsKey(newRecord.getRecordId());
+            return this.recordsById.containsKey(newRecord.getRecordId());
         }
 
         private void executeDuplicateStrategy(EnhancedRecord newRecord) {
@@ -1215,10 +1226,12 @@ public inherited sharing class DML implements Committable {
         }
 
         private void add(EnhancedRecord newRecord) {
+            Id recordId = newRecord.getRecordId();
+
             this.records.add(newRecord);
 
-            if (newRecord.hasId()) {
-                this.recordsById.put(newRecord.getRecordId(), newRecord);
+            if (String.isNotBlank(recordId)) {
+                this.recordsById.put(recordId, newRecord);
             }
         }
     }
@@ -1321,6 +1334,50 @@ public inherited sharing class DML implements Committable {
 
             return allResults;
         }
+
+        public Boolean hasFailures() {
+            return !this.failures().isEmpty();
+        }
+
+        public List<SObject> failures() {
+            List<SObject> failures = new List<SObject>();
+
+            for (OperationResult operationResult : this.all()) {
+                failures.addAll(operationResult.failures());
+            }
+
+            return failures;
+        }
+
+        public List<Error> errors() {
+            List<Error> errors = new List<Error>();
+
+            for (OperationResult operationResult : this.all()) {
+                errors.addAll(operationResult.errors());
+            }
+
+            return errors;
+        }
+
+        public Integer dmlStatements() {
+            Integer dmlStatements = 0;
+
+            for (OperationResult operationResult : this.all()) {
+                dmlStatements += operationResult.dmlStatements();
+            }
+
+            return dmlStatements;
+        }
+
+        public Integer dmlRows() {
+            Integer dmlRows = 0;
+
+            for (OperationResult operationResult : this.all()) {
+                dmlRows += operationResult.records().size();
+            }
+
+            return dmlRows;
+        }
     }
 
     private class Configuration {
@@ -1330,6 +1387,7 @@ public inherited sharing class DML implements Committable {
         private DuplicateCombineStrategy duplicateCombineStrategy = new ThrownExceptionDuplicateStrategy();
         private Boolean allOrNone = true;
         private Boolean includeOperationIdInErrorMessage = false;
+        private Integer chunkSize = null;
         private String dmlIdentifier = null;
         private List<DML.OperationType> customOperationOrder = null;
 
@@ -1337,33 +1395,9 @@ public inherited sharing class DML implements Committable {
             this.options.optAllOrNone = true;
         }
 
-        private void accessMode(System.AccessLevel accessMode) {
-            this.accessMode = accessMode;
-        }
-
-        private void withSharing() {
-            this.sharingExecutor = new WithSharing();
-        }
-
-        private void withoutSharing() {
-            this.sharingExecutor = new WithoutSharing();
-        }
-
-        private void identifier(String dmlIdentifier) {
-            this.dmlIdentifier = dmlIdentifier;
-        }
-
-        private void customOperationOrder(List<DML.OperationType> operationOrder) {
-            this.customOperationOrder = operationOrder;
-        }
-
         private void allowPartialSuccess() {
             this.allOrNone = false;
             this.options.optAllOrNone = false;
-        }
-
-        private void combineOnDuplicate() {
-            this.duplicateCombineStrategy = new MergeDuplicateStrategy();
         }
 
         private void options(Database.DmlOptions options) {
@@ -1382,24 +1416,19 @@ public inherited sharing class DML implements Committable {
                     String.valueOf(this.sharingExecutor).split(':')[0] +
                     '\nAll Or None: ' +
                     this.allOrNone +
+                    '\nChunk Size: ' +
+                    this.chunkSize +
                     '\nDML Identifier: ' +
                     this.dmlIdentifier +
                     '\n=======================================\n'
             );
         }
-
-        private void includeOperationIdInErrorMessage() {
-            this.includeOperationIdInErrorMessage = true;
-        }
-
-        private void skipDuplicateRules() {
-            this.options.duplicateRuleHeader.allowSave = true;
-        }
     }
 
-    private abstract class DmlOperation {
+    private abstract inherited sharing class DmlOperation {
         private SObjectType objectType;
         private Configuration globalConfiguration;
+        private String bucketKey;
         private final String operationId = UUID.randomUUID().toString();
 
         protected DmlOperation(SObjectType objectType, Configuration configuration) {
@@ -1415,14 +1444,14 @@ public inherited sharing class DML implements Committable {
             return this.globalConfiguration.sharingExecutor.execute(this, records);
         }
 
-        private OperationResult execute(Records records) {
+        private OperationResult commitWork(Records records) {
             List<EnhancedRecord> enhancedRecords = new List<EnhancedRecord>();
 
             for (Record record : records.get()) {
                 enhancedRecords.add(record.get());
             }
 
-            return this.execute(enhancedRecords);
+            return this.commitWork(enhancedRecords);
         }
 
         private OperationResult execute(List<EnhancedRecord> records) {
@@ -1430,7 +1459,23 @@ public inherited sharing class DML implements Committable {
 
             List<SObject> recordsToProcess = this.getRecordsToProcess(records);
 
-            ExecutionResult result = new ExecutionResult(this.getOperationType(), this.objectType, this.operationId).setRecords(recordsToProcess);
+            if (this.globalConfiguration.chunkSize == null) {
+                return this.executeChunk(recordsToProcess);
+            }
+
+            SObjectAggregatedResult result = new SObjectAggregatedResult(this.getOperationType(), this.objectType);
+
+            for (List<SObject> chunk : this.splitIntoChunks(recordsToProcess)) {
+                result.add(this.executeChunk(chunk));
+            }
+
+            return result;
+        }
+
+        private OperationResult executeChunk(List<SObject> recordsToProcess) {
+            ExecutionResult result = new ExecutionResult(this.getOperationType(), this.objectType, this.operationId)
+                .setRecords(recordsToProcess)
+                .setDmlStatements(this.getDmlStatementsPerChunk());
 
             DmlMock dmlMock = mockByDmlIdentifier.get(this.globalConfiguration.dmlIdentifier);
 
@@ -1515,6 +1560,27 @@ public inherited sharing class DML implements Committable {
             return recordsToProcess;
         }
 
+        private List<List<SObject>> splitIntoChunks(List<SObject> recordsToProcess) {
+            List<List<SObject>> chunks = new List<List<SObject>>{ new List<SObject>() };
+
+            for (SObject record : recordsToProcess) {
+                List<SObject> currentChunk = chunks[chunks.size() - 1];
+
+                if (currentChunk.size() == this.globalConfiguration.chunkSize) {
+                    currentChunk = new List<SObject>();
+                    chunks.add(currentChunk);
+                }
+
+                currentChunk.add(record);
+            }
+
+            return chunks;
+        }
+
+        protected virtual Integer getDmlStatementsPerChunk() {
+            return 1;
+        }
+
         protected abstract OperationType getOperationType();
         protected abstract DmlResultAdapter getResultAdapter();
         protected abstract List<Object> executeDml(List<SObject> recordsToProcess);
@@ -1528,10 +1594,6 @@ public inherited sharing class DML implements Committable {
 
         protected virtual void validate(EnhancedRecord enhancedRecord) {
             return;
-        }
-
-        protected virtual String bucketKey() {
-            return this.getOperationType().name() + '_' + (this.getObjectType()?.toString() ?? 'EMPTY');
         }
     }
 
@@ -1576,11 +1638,6 @@ public inherited sharing class DML implements Committable {
         private UpsertOperation withExternalIdField(SObjectField externalIdField) {
             this.externalIdField = externalIdField;
             return this;
-        }
-
-        protected override String bucketKey() {
-            String externalId = this.externalIdField == null ? 'Id' : this.externalIdField.toString();
-            return super.bucketKey() + '_' + externalId;
         }
 
         protected override OperationType getOperationType() {
@@ -1644,10 +1701,6 @@ public inherited sharing class DML implements Committable {
             this.mergeToRecord = mergeToRecord.get();
         }
 
-        protected override String bucketKey() {
-            return super.bucketKey() + '_' + this.mergeToRecord.getRecordId();
-        }
-
         protected override OperationType getOperationType() {
             return OperationType.MERGE_DML;
         }
@@ -1683,8 +1736,8 @@ public inherited sharing class DML implements Committable {
             return this;
         }
 
-        protected override String bucketKey() {
-            return super.bucketKey() + '_' + this.isHardDelete;
+        protected override Integer getDmlStatementsPerChunk() {
+            return this.isHardDelete ? 2 : 1; // Database.emptyRecycleBin is a second DML statement
         }
 
         protected override OperationType getOperationType() {
@@ -1758,7 +1811,7 @@ public inherited sharing class DML implements Committable {
         }
 
         protected override List<Object> executeDml(List<SObject> recordsToProcess) {
-            return EventBus.publish(recordsToProcess);
+            return EventBus.publishWithAccessLevel(recordsToProcess, this.globalConfiguration.accessMode);
         }
 
         protected override DmlRecordResult executeMockedDml(SObject record) {
@@ -1859,15 +1912,13 @@ public inherited sharing class DML implements Committable {
     private class MergeDuplicateStrategy implements DuplicateCombineStrategy {
         public void combine(EnhancedRecord mergeToRecord, EnhancedRecord duplicateRecord) {
             SObject existingRecord = mergeToRecord.getRecord();
-            SObject newRecord = duplicateRecord.getRecord();
-            Map<String, SObjectField> fieldByName = existingRecord.getSObjectType().getDescribe().fields.getMap();
+            SObject duplicateSObject = duplicateRecord.getRecord();
 
-            for (String field : newRecord.getPopulatedFieldsAsMap().keySet()) {
-                if (!fieldByName.containsKey(field.toLowerCase())) {
-                    continue;
-                }
+            // SObject.get(field) is about 6 times slower than reading the value from the populated fields map
+            Map<String, Object> duplicateRecordValueByPopulatedField = duplicateSObject.getPopulatedFieldsAsMap();
 
-                existingRecord.put(field, newRecord.get(field));
+            for (String field : duplicateRecordValueByPopulatedField.keySet()) {
+                existingRecord.put(field, duplicateRecordValueByPopulatedField.get(field));
             }
 
             for (ParentRelationship parentRelationship : duplicateRecord.parentRelationships) {
@@ -1885,13 +1936,12 @@ public inherited sharing class DML implements Committable {
         private SObjectType objectType;
         private List<RecordResult> recordResults = new List<RecordResult>();
         private List<SObject> records = new List<SObject>();
+        private List<SObject> successes = new List<SObject>();
+        private List<SObject> failures = new List<SObject>();
+        private List<Error> errors = new List<Error>();
         private Exception dmlException;
         private String operationId;
-
-        private Boolean isResultsCached = false;
-        private List<SObject> cachedSuccesses = new List<SObject>();
-        private List<SObject> cachedFailures = new List<SObject>();
-        private List<Error> cachedErrors = new List<Error>();
+        private Integer dmlStatements = 0;
 
         private DmlOperationResult(OperationType type, SObjectType objectType) {
             this.type = type;
@@ -1919,8 +1969,7 @@ public inherited sharing class DML implements Committable {
         }
 
         public List<Error> errors() {
-            this.cacheResults();
-            return this.cachedErrors;
+            return this.errors;
         }
 
         public List<SObject> records() {
@@ -1928,35 +1977,33 @@ public inherited sharing class DML implements Committable {
         }
 
         public List<SObject> successes() {
-            this.cacheResults();
-            return this.cachedSuccesses;
+            return this.successes;
         }
 
         public List<SObject> failures() {
-            this.cacheResults();
-            return this.cachedFailures;
+            return this.failures;
         }
 
         public List<RecordResult> recordResults() {
             return this.recordResults;
         }
 
-        private void cacheResults() {
-            if (this.isResultsCached) {
-                return;
-            }
+        public Integer dmlStatements() {
+            return this.dmlStatements;
+        }
 
-            for (RecordResult recordResult : this.recordResults) {
+        private void addRecordResults(List<RecordResult> recordResults) {
+            this.recordResults.addAll(recordResults);
+
+            for (RecordResult recordResult : recordResults) {
                 if (recordResult.isSuccess()) {
-                    this.cachedSuccesses.add(recordResult.record());
+                    this.successes.add(recordResult.record());
                     continue;
                 }
 
-                this.cachedErrors.addAll(recordResult.errors());
-                this.cachedFailures.add(recordResult.record());
+                this.errors.addAll(recordResult.errors());
+                this.failures.add(recordResult.record());
             }
-
-            this.isResultsCached = true;
         }
     }
 
@@ -1972,7 +2019,12 @@ public inherited sharing class DML implements Committable {
         }
 
         private ExecutionResult setRecordResults(List<RecordResult> recordResults) {
-            this.recordResults = recordResults;
+            this.addRecordResults(recordResults);
+            return this;
+        }
+
+        private ExecutionResult setDmlStatements(Integer dmlStatements) {
+            this.dmlStatements = dmlStatements;
             return this;
         }
 
@@ -1988,9 +2040,10 @@ public inherited sharing class DML implements Committable {
         }
 
         private SObjectAggregatedResult add(OperationResult recordResult) {
-            this.recordResults.addAll(recordResult.recordResults());
+            this.addRecordResults(recordResult.recordResults());
             this.records.addAll(recordResult.records());
             this.operationId = this.operationId ?? recordResult.operationId();
+            this.dmlStatements += recordResult.dmlStatements();
             return this;
         }
     }
@@ -2366,6 +2419,10 @@ public inherited sharing class DML implements Committable {
         }
 
         public List<Record> get() {
+            if (this.hasNothingToPopulate()) {
+                return this.records;
+            }
+
             for (Record record : this.records) {
                 EnhancedRecord enhancedRecord = record.get();
 
@@ -2379,6 +2436,10 @@ public inherited sharing class DML implements Committable {
 
         public SObjectType getSObjectType() {
             return this.objectType;
+        }
+
+        private Boolean hasNothingToPopulate() {
+            return this.valueByField.isEmpty() && this.parentRelationships.isEmpty() && this.externalRelationships.isEmpty();
         }
 
         private void populateFieldsValues(EnhancedRecord enhancedRecord) {
@@ -2637,8 +2698,9 @@ public inherited sharing class DML implements Committable {
             Id prerequisiteId = prerequisite.getRecordId();
             Id dependentId = dependent.getRecordId();
 
-            this.dependentRecordsById.get(prerequisiteId).add(dependentId);
-            this.prerequisiteCountById.put(dependentId, this.prerequisiteCountById.get(dependentId) + 1);
+            if (this.dependentRecordsById.get(prerequisiteId).add(dependentId)) {
+                this.prerequisiteCountById.put(dependentId, this.prerequisiteCountById.get(dependentId) + 1);
+            }
         }
 
         private List<List<Id>> computeExecutionWaves() {

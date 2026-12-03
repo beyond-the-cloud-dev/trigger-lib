@@ -1,5 +1,5 @@
 ---
-description: Tutorial that wires a Contact trigger and orchestrator, adds a before insert Populator and Validator, tries them in anonymous Apex, and unit-tests them without DML.
+description: Tutorial that wires a Contact trigger, registers its handlers in custom metadata, adds a before insert Populator and Validator, tries them in anonymous Apex, and unit-tests them without DML.
 ---
 
 # Your First Handler
@@ -12,21 +12,71 @@ Each object gets one trigger with a one-line body:
 
 <<< @/../examples/main/default/triggers/ContactTrigger.trigger
 
-List all seven events now. A context the orchestrator does not implement does nothing, so you can add handlers later without touching the trigger.
+List all seven events now. A context without handler records does nothing, so you can add handlers later without touching the trigger.
 
-## 2. Add the Orchestrator {#orchestrator}
+## 2. Register the Handlers {#register}
 
-The orchestrator lists the handlers of each context in run order. For before insert, implement `TriggerOrchestrator.BeforeInsert` and return the handlers from `beforeInsertHandlers()`:
+Custom metadata records tell the trigger what to run: one `TriggerObject__mdt` record for Contact, and one `TriggerHandler__mdt` record per handler, with its context and run order. Create them in Setup under **Custom Metadata Types → Manage Records**, or deploy these files from `force-app/main/default/customMetadata/`:
 
-```apex
-public with sharing class ContactTriggerOrchestrator implements TriggerOrchestrator.BeforeInsert {
-    public List<BeforeInsert.Handler> beforeInsertHandlers() {
-        return new List<BeforeInsert.Handler>{ new ContactEmailNormalizationPopulator(), new ContactBirthdateValidator() };
-    }
-}
+::: code-group
+
+```xml [TriggerObject.Contact.md-meta.xml]
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Contact</label>
+    <protected>false</protected>
+    <values>
+        <field>ObjectAPIName__c</field>
+        <value xsi:type="xsd:string">Contact</value>
+    </values>
+</CustomMetadata>
 ```
 
-List Populators before Validators, so the Validators check the values the Populators set.
+```xml [TriggerHandler.ContactEmailNormalization_BeforeInsert.md-meta.xml]
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>ContactEmailNormalization Before Insert</label>
+    <protected>false</protected>
+    <values>
+        <field>ApexClassName__c</field>
+        <value xsi:type="xsd:string">ContactEmailNormalizationPopulator</value>
+    </values>
+    <values>
+        <field>BeforeInsert__c</field>
+        <value xsi:type="xsd:string">Contact</value>
+    </values>
+    <values>
+        <field>Order__c</field>
+        <value xsi:type="xsd:double">10</value>
+    </values>
+</CustomMetadata>
+```
+
+```xml [TriggerHandler.ContactBirthdateValidator_BeforeInsert.md-meta.xml]
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>ContactBirthdateValidator Before Insert</label>
+    <protected>false</protected>
+    <values>
+        <field>ApexClassName__c</field>
+        <value xsi:type="xsd:string">ContactBirthdateValidator</value>
+    </values>
+    <values>
+        <field>BeforeInsert__c</field>
+        <value xsi:type="xsd:string">Contact</value>
+    </values>
+    <values>
+        <field>Order__c</field>
+        <value xsi:type="xsd:double">20</value>
+    </values>
+</CustomMetadata>
+```
+
+:::
+
+- `BeforeInsert__c` names the Contact record and runs the class in before insert.
+- `Order__c` is the run order, lowest first. Give Populators a lower `Order__c` than Validators, so the Validators check the values the Populators set.
+- A record name has at most 40 characters, so `ContactEmailNormalization_BeforeInsert` leaves `Populator` out of the class name.
 
 ## 3. Write a Populator {#populator}
 

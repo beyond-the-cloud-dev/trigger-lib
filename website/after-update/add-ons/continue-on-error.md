@@ -28,7 +28,7 @@ Log and swallow the handler's exceptions, so later handlers still run and the up
 ## Rules {#rules}
 
 - **The handler stops.** After an exception, its remaining records and its Finalizer are skipped.
-- **A Writer gets the automatic unit of work.** Its failure never touches the other Writers' writes. The unit commits right after the Writer, before the shared unit of work. A Writer that also implements [OwnUnitOfWork](/after-update/add-ons/own-unit-of-work) uses that unit instead.
+- **A Writer gets the automatic unit of work.** Its failure never touches the other Writers' writes. The unit commits right after the Writer, before the shared unit of work. Each commit is one more DML statement per chunk and runs the triggers of the records it saves: ten such Writers that update one parent save it ten times. A Writer that also implements [OwnUnitOfWork](/after-update/add-ons/own-unit-of-work) uses that unit instead.
 - **A Dispatcher keeps what it did.** A job already enqueued or an event already published stays.
 - **Some errors still fail the update.** [Library exceptions](/api/trigger-orchestrator#triggerlibexception), `System.LimitException`, the `FinalException` from writing a trigger row and exceptions outside the handler's own methods, such as `bypassOnAfterUpdateWhen()` or the final commit, are never swallowed.
 

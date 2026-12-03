@@ -639,7 +639,7 @@ const docs = {
     { text: 'Introduction', link: '/introduction' },
     { text: 'Installation', link: '/installation' },
     { text: 'Your First Handler', link: '/guide/first-handler' },
-    { text: 'Trigger & Orchestrator', link: '/guide/orchestrator' },
+    { text: 'Trigger & Registration', link: '/guide/orchestrator' },
     { text: 'Contexts at a Glance', link: '/contexts' },
     { text: 'Design Principles', link: '/introduction/design-principles' }
   ]

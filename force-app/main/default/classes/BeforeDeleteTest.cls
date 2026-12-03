@@ -109,6 +109,48 @@ private class BeforeDeleteTest {
     }
 
     @IsTest
+    static void validatorWhenRecordIsAlreadyRejected() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeDelete.add(new DeletionBlocker());
+        handlers.beforeDelete.add(new ProtectedDeletionBlocker());
+
+        TriggerOrchestrator.mock().beforeDeleteFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual('Doe is protected.', doe.getErrors()[0].getMessage(), 'The second validator should block the deletion.');
+    }
+
+    @IsTest
+    static void validatorWhenFieldIsAlreadyRejected() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(LastName = 'Doe');
+
+        TestOrchestrator handlers = new TestOrchestrator();
+        handlers.beforeDelete.add(new DeletionFieldBlocker());
+        handlers.beforeDelete.add(new DeletionFieldBlocker());
+
+        TriggerOrchestrator.mock().beforeDeleteFor(TestOrchestrator.class).with(doe);
+
+        // Test
+        TriggerOrchestrator.runTestFor(handlers);
+
+        // Verify
+        Assert.areEqual(new List<String>{ 'Email' }, doe.getErrors()[0].getFields(), 'The error should be attached to the field.');
+    }
+
+    @IsTest
     static void writer() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
@@ -621,6 +663,34 @@ private class BeforeDeleteTest {
         public void writeOnBeforeDelete(TriggerTypes.DeleteRecord record, TriggerTypes.UnitOfWork unitOfWork) {
             unitOfWork.toInsert(new Account(Name = (String) record.getOldSObject().get(Contact.LastName)));
             throw new TestException('The writer failed.');
+        }
+    }
+
+    private class TestOrchestrator implements TriggerOrchestrator.BeforeDelete {
+        public List<BeforeDelete.Handler> beforeDelete = new List<BeforeDelete.Handler>();
+
+        public List<BeforeDelete.Handler> beforeDeleteHandlers() {
+            return this.beforeDelete;
+        }
+    }
+
+    private class ProtectedDeletionBlocker implements BeforeDelete.Validator {
+        public Boolean addErrorOnBeforeDeleteWhen(TriggerTypes.DeleteRecord record) {
+            return record.equals(Contact.LastName, 'Doe');
+        }
+
+        public void addErrorOnBeforeDelete(TriggerTypes.RejectableDeleteRecord record) {
+            record.addError('Doe is protected.');
+        }
+    }
+
+    private class DeletionFieldBlocker implements BeforeDelete.Validator {
+        public Boolean addErrorOnBeforeDeleteWhen(TriggerTypes.DeleteRecord record) {
+            return record.equals(Contact.LastName, 'Doe');
+        }
+
+        public void addErrorOnBeforeDelete(TriggerTypes.RejectableDeleteRecord record) {
+            record.addError(Contact.Email, 'Doe cannot be deleted.');
         }
     }
 

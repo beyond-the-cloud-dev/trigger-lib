@@ -21,8 +21,8 @@ Runs in **before insert**, before new records are saved.
 
 - **No Id yet.** `record.getId()` is null and `records.getIds()` is empty. Never key a map by the record Id here.
 - **Lookups hold only the Id.** `((Contact) record.getNewSObject()).Account` is null. Declare a [ParentQuery](/before-insert/add-ons/parent-query) and read `record.getNewParent(Contact.AccountId)`.
-- **One role per class.** A class that implements both roles runs only as a Populator. List Populators first, so Validators see the values they set.
-- **Called per chunk.** `beforeInsertHandlers()` runs for every chunk of up to 200 records. Handlers created there start with empty instance fields each time; static fields last the whole transaction.
+- **One role per class.** A class that implements both roles runs only as a Populator. Give Populators a lower `Order__c`, so Validators see the values they set.
+- **Created per chunk.** The library creates the handlers for every chunk of up to 200 records, so instance fields start empty each time; static fields last the whole transaction.
 
 ::: warning
 No DML. If a handler runs DML or publishes an event, the library throws. Change other records from an [AfterInsert.Writer](/after-insert/writer).

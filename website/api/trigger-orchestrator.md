@@ -1,31 +1,14 @@
 ---
-description: 'TriggerOrchestrator reference: run() and runFromMetadata() from the trigger, the seven registration interfaces, the bypass() builder, the Logger and Error interfaces, and TriggerLibException.'
+description: 'TriggerOrchestrator reference: runFromMetadata() from the trigger, the bypass() builder, the Logger and Error interfaces, and TriggerLibException.'
 ---
 
 # TriggerOrchestrator
 
 The class your trigger calls. It runs your handlers, switches them off from Apex, and sends their errors to your Logger.
 
-## run {#run}
-
-**Signature**
-
-```apex
-public static void run(Object orchestrator)
-```
-
-**Example**
-
-<<< @/../examples/main/default/triggers/ContactTrigger.trigger
-
-- **List every event in the trigger.** `run` does nothing in a context your orchestrator does not register.
-- **Once per chunk.** Every context and every chunk of records (up to 200 in insert and update) is a separate run. Each run calls your handler method again.
-- **Handlers run in list order.** Each handler goes through every record of the chunk before the next handler starts.
-- **Switched off, it returns at once.** `bypass()` or a [`TriggerObject__mdt`](/api/custom-metadata) record can switch off the object or the orchestrator.
-
 ## runFromMetadata {#run-from-metadata}
 
-Runs the handlers that [`TriggerHandler__mdt`](/api/custom-metadata#trigger-handler) records register for the trigger's object and context. There is no orchestrator class, so the trigger's package never refers to the handlers, and they can live in packages that depend on it.
+Runs the handlers that [`TriggerHandler__mdt`](/api/custom-metadata#trigger-handler) records register for the trigger's object and context. The trigger's package never refers to the handlers, so they can live in packages that depend on it.
 
 **Signature**
 
@@ -35,63 +18,15 @@ public static void runFromMetadata()
 
 **Example**
 
-```apex
-trigger AccountTrigger on Account(before insert, after insert, before update, after update, before delete, after delete, after undelete) {
-    TriggerOrchestrator.runFromMetadata();
-}
-```
+<<< @/../examples/main/default/triggers/ContactTrigger.trigger
 
-- **A record runs its class in the one context whose field, such as `BeforeInsert__c`, names the object,** unless its `Bypass__c` is checked.
-- **`Order__c` is run order** within the context, lowest first. It is required. Ties run in class name order.
-- **The record decides the context.** Its class must implement it. A class that runs in several contexts has a record per context, each with its own `Order__c`.
-- **A new instance per run.** The class needs a public no-argument constructor. It is created on every run of the context its record names, so keep constructors cheap.
+- **List every event in the trigger.** A context without handler records does nothing.
+- **Once per chunk.** Every context and every chunk of records (up to 200 in insert and update) is a separate run. Each run creates the registered classes again with their public no-argument constructor, so keep constructors cheap.
+- **A record runs its class in the one context whose field, such as `BeforeInsert__c`, names the object,** unless its `Bypass__c` is checked or the user has its `BypassPermission__c`. A class that runs in several contexts has a record per context, each with its own `Order__c`.
+- **`Order__c` is run order** within the context, lowest first. It is required. Ties run in class name order. Each handler goes through every record of the chunk before the next handler starts.
+- **One role per class.** A class that implements two roles runs only as the first: Populator over Validator, Validator over Writer, Writer over Dispatcher. A class that implements only the context's `Handler` interface does nothing.
+- **Switched off, it returns at once.** `bypass()` or a [`TriggerObject__mdt`](/api/custom-metadata#trigger-object) record can switch off the object.
 - **A record that cannot run throws.** A class that is not found, does not implement the context's `Handler` interface or cannot be created fails the save with a `TriggerTypes.TriggerLibException`.
-- **`bypass().orchestrator(…)` does not apply.** Use `sObject(…)`, `handler(…)` or the record's `Bypass__c`.
-
-## Registration Interfaces {#registration}
-
-Your orchestrator implements one interface per context. Its method returns that context's handlers in run order.
-
-**Signature**
-
-```apex
-public interface BeforeInsert {
-    List<BeforeInsert.Handler> beforeInsertHandlers();
-}
-
-public interface AfterInsert {
-    List<AfterInsert.Handler> afterInsertHandlers();
-}
-
-public interface BeforeUpdate {
-    List<BeforeUpdate.Handler> beforeUpdateHandlers();
-}
-
-public interface AfterUpdate {
-    List<AfterUpdate.Handler> afterUpdateHandlers();
-}
-
-public interface BeforeDelete {
-    List<BeforeDelete.Handler> beforeDeleteHandlers();
-}
-
-public interface AfterDelete {
-    List<AfterDelete.Handler> afterDeleteHandlers();
-}
-
-public interface AfterUndelete {
-    List<AfterUndelete.Handler> afterUndeleteHandlers();
-}
-```
-
-**Example**
-
-<<< @/../examples/main/default/classes/contact/ContactTriggerOrchestrator.cls
-
-- **Two types per context name.** `TriggerOrchestrator.BeforeInsert` is the registration interface. `BeforeInsert` alone holds the role and add-on interfaces for handlers.
-- **Return an empty list, never `null`.** A `null` list throws before any handler runs, and the save fails.
-- **One role per class.** A class that implements two roles runs only as the first: Populator over Validator, Validator over Writer, Writer over Dispatcher.
-- **The marker alone never runs.** A class that implements only `Handler` compiles and does nothing.
 
 ## bypass {#bypass}
 
@@ -105,6 +40,8 @@ public interface Bypassable {
     Bypassable orchestrator(System.Type orchestrator);
     Bypassable handler(System.Type handler);
     void all();
+    Bypassable clearFor(SObjectType sObjectType);
+    Bypassable clearFor(System.Type handlerOrOrchestrator);
     void clear();
 }
 ```
@@ -112,9 +49,14 @@ public interface Bypassable {
 | Method | Bypasses |
 |---|---|
 | `sObject(Account.SObjectType)` | every run on that object |
-| `orchestrator(X.class)` | every run of that orchestrator |
 | `handler(X.class)` | that handler in every context |
 | `all()` | every run |
+
+| Method | Ends |
+|---|---|
+| `clearFor(Account.SObjectType)` | the bypass of that object |
+| `clearFor(X.class)` | the bypass of that handler |
+| `clear()` | every bypass |
 
 **Example**
 
@@ -123,12 +65,13 @@ TriggerOrchestrator.bypass().sObject(Account.SObjectType).handler(ContactFollowU
 try {
     insert contacts;
 } finally {
-    TriggerOrchestrator.bypass().clear();
+    TriggerOrchestrator.bypass().clearFor(Account.SObjectType).clearFor(ContactFollowUpTaskWriter.class);
 }
 ```
 
-- **Lasts for the transaction.** A bypass stays on until `clear()` removes every bypass. Call it in a `finally` block.
-- **Top-level classes only.** `handler(X.class)` and `orchestrator(X.class)` never match an inner class. For an inner handler, use a [`TriggerHandler__mdt`](/api/custom-metadata#trigger-handler) record or the Bypassable add-on. For an inner orchestrator, use `sObject(…)`.
+- **Lasts for the transaction.** A bypass stays on until `clearFor(…)` or `clear()` ends it. Call one of them in a `finally` block.
+- **`clearFor(…)` ends only that bypass.** The others stay on, also `all()` and those a caller set. A bypass set twice ends with one `clearFor(…)`. `clear()` ends them all.
+- **Top-level classes only.** `handler(X.class)` never matches an inner class. For an inner handler, use a [`TriggerHandler__mdt`](/api/custom-metadata#trigger-handler) record or the Bypassable add-on.
 - **Only Trigger Lib handlers.** Flows, validation rules and other triggers still run.
 
 ## Logger {#logger}
@@ -145,7 +88,7 @@ public interface Logger {
 - **`log(error)`** runs for every exception in a handler's turn, before the library rethrows it or ContinueOnError swallows it.
 - **Recursion is logged, not thrown.** In the update contexts, each record that comes back to a handler at its recursion depth logs one [recursion error](#triggerlibexception), from inside the record loop. Keep `log()` free of SOQL and DML there, or the library's guards throw.
 - **`flush()`** runs at the end of each outermost run, also when it failed. After a save fails with `maximum trigger depth exceeded`, it does not run again in that transaction.
-- **Found automatically.** Implement it in one class and register nothing. With two implementations, the first call to `run`, `runFromMetadata` or `bypass()` throws.
+- **Found automatically.** Implement it in one class and register nothing. With two implementations, the first call to `runFromMetadata` or `bypass()` throws.
 - **Not logged:** exceptions outside a handler's turn, listed in [Errors & Logging](/guide/error-handling#never-logged).
 
 ## Error {#error}
@@ -165,7 +108,7 @@ public interface Error {
 ```
 
 - **`getHandlerName()`** is the handler's class name without the outer class.
-- **`getRecordIds()`** holds every record of the chunk, not only the qualified ones. It is empty in before insert and for platform events.
+- **`getRecordIds()`** holds every record of the chunk, not only the qualified ones. A recursion error holds only the record that reached the depth. It is empty in before insert and for platform events.
 
 ## TriggerLibException {#triggerlibexception}
 
@@ -173,9 +116,9 @@ public interface Error {
 
 | Message | Thrown when |
 |---|---|
-| `Called outside of a trigger context.` | `run` or `runFromMetadata` is called outside a trigger |
+| `Called outside of a trigger context.` | `runFromMetadata` is called outside a trigger |
 | `Multiple implementations of TriggerOrchestrator.Logger found. Only one implementation is allowed.` | the org has two Logger classes |
-| `Handler class <Class> was not found.` | a `TriggerHandler__mdt` record of a `runFromMetadata` object names a class that does not exist or is not public |
+| `Handler class <Class> was not found.` | a `TriggerHandler__mdt` record names a class that does not exist or is not public |
 | `Handler class <Class> does not implement <Ctx>.Handler.` | a `TriggerHandler__mdt` record names the object in a context whose `Handler` interface the class does not implement; the `btcdev` package prints `btcdev.<Ctx>.Handler` |
 | `Handler class <Class> could not be instantiated.` | the class has no public no-argument constructor, or its constructor threw; the cause holds the original exception |
 | `<Handler> performed DML in before insert. Move that work to an after insert Writer.` | a before insert Populator or Validator ran DML or published an immediate event |

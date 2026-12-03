@@ -59,6 +59,7 @@ public with sharing class TriggerOrchestrator {
         Set<Id> getRecordIds();
     }
 
+    // Deprecated: use runFromMetadata() instead.
     public static void run(Object orchestrator) {
         new TriggerOrchestrator(orchestrator).run();
     }
@@ -76,6 +77,8 @@ public with sharing class TriggerOrchestrator {
         Bypassable orchestrator(System.Type orchestrator);
         Bypassable handler(System.Type handler);
         void all();
+        Bypassable clearFor(SObjectType sObjectType);
+        Bypassable clearFor(System.Type handlerOrOrchestrator);
         void clear();
     }
 
@@ -98,6 +101,7 @@ public with sharing class TriggerOrchestrator {
         BeforeDeleteMockable beforeDeleteFor(System.Type handlerOrOrchestratorType);
         AfterDeleteMockable afterDeleteFor(System.Type handlerOrOrchestratorType);
         AfterUndeleteMockable afterUndeleteFor(System.Type handlerOrOrchestratorType);
+        Mockable permission(String permissionName);
     }
 
     public interface BeforeInsertMockable {
@@ -153,11 +157,12 @@ public with sharing class TriggerOrchestrator {
 
     @TestVisible
     private static TriggerLogger triggerLogger = new TriggerLogger();
-    private static MetadataBypass metadataBypass = new MetadataBypass();
-    private static TriggerBypass triggerBypass = new TriggerBypass();
-    private static TriggerStack triggerStack = new TriggerStack();
     private static RunCounter runCounter = new RunCounter();
     private static TriggerMock triggerMock = new TriggerMock();
+    private static TriggerStack triggerStack = new TriggerStack();
+    private static TriggerBypass triggerBypass = new TriggerBypass();
+    private static MetadataBypass metadataBypass = new MetadataBypass();
+    private static FeatureManagement featureManagement = new FeatureManagement();
 
     @TestVisible
     private TriggerContext context;
@@ -170,7 +175,7 @@ public with sharing class TriggerOrchestrator {
         this.orchestrator = orchestrator;
         this.context = new TriggerContext();
         this.parentLoader = new ParentLoader(this.context);
-        this.sharedUnitOfWork = new UnitOfWork();
+        this.sharedUnitOfWork = new UnitOfWork(this.parentLoader);
     }
 
     @TestVisible
@@ -277,6 +282,16 @@ public with sharing class TriggerOrchestrator {
             this.bypassed.add('ALL');
         }
 
+        public Bypassable clearFor(SObjectType sObjectType) {
+            this.bypassed.remove(sObjectType.toString().toLowerCase());
+            return this;
+        }
+
+        public Bypassable clearFor(System.Type handlerOrOrchestratorType) {
+            this.bypassed.remove(handlerOrOrchestratorType.getName().toLowerCase());
+            return this;
+        }
+
         public void clear() {
             this.bypassed.clear();
         }
@@ -297,15 +312,29 @@ public with sharing class TriggerOrchestrator {
         private Map<String, ObjectMetadata> metadataByObjectName = this.resolveObjectMetadata();
 
         public Boolean isSObjectTriggerBypassed(TriggerContext context) {
-            return this.metadataByObjectName.get(context.sObjectType.toString().toLowerCase())?.objectRow.Bypass__c == true;
+            TriggerObject__mdt objectMetadata = this.metadataByObjectName.get(context.sObjectType.toString().toLowerCase())?.objectRow;
+
+            return (objectMetadata?.Bypass__c ?? false) || this.hasBypassPermission(objectMetadata?.BypassPermission__c);
         }
 
         public Boolean isHandlerBypassed(TriggerContext context, String handlerName) {
-            return this.metadataByObjectName.get(context.sObjectType.toString().toLowerCase())?.getHandlerRow(context.triggerOperation, handlerName)?.Bypass__c == true;
+            return this.isHandlerBypassed(this.metadataByObjectName.get(context.sObjectType.toString().toLowerCase())?.getHandlerRow(context.triggerOperation, handlerName));
+        }
+
+        public Boolean isHandlerBypassed(TriggerHandler__mdt handlerMetadata) {
+            return (handlerMetadata?.Bypass__c ?? false) || this.hasBypassPermission(handlerMetadata?.BypassPermission__c);
         }
 
         public List<TriggerHandler__mdt> getHandlerRows(SObjectType sObjectType, System.TriggerOperation triggerOperation) {
             return this.metadataByObjectName.get(sObjectType.toString().toLowerCase())?.getHandlerRows(triggerOperation) ?? new List<TriggerHandler__mdt>();
+        }
+
+        private Boolean hasBypassPermission(String permissionName) {
+            if (String.isBlank(permissionName)) {
+                return false;
+            }
+
+            return TriggerOrchestrator.featureManagement.checkPermission(permissionName.trim());
         }
 
         private Map<String, ObjectMetadata> resolveObjectMetadata() {
@@ -314,7 +343,7 @@ public with sharing class TriggerOrchestrator {
 
             for (
                 TriggerObject__mdt triggerObject : (List<TriggerObject__mdt>) SOQL.of(TriggerObject__mdt.SObjectType)
-                    .with(TriggerObject__mdt.ObjectAPIName__c, TriggerObject__mdt.Bypass__c)
+                    .with(TriggerObject__mdt.ObjectAPIName__c, TriggerObject__mdt.Bypass__c, TriggerObject__mdt.BypassPermission__c)
                     .systemMode()
                     .mockId('TriggerObject__mdt')
                     .toList()
@@ -327,7 +356,7 @@ public with sharing class TriggerOrchestrator {
 
             for (
                 TriggerHandler__mdt handlerRow : (List<TriggerHandler__mdt>) SOQL.of(TriggerHandler__mdt.SObjectType)
-                    .with(TriggerHandler__mdt.ApexClassName__c, TriggerHandler__mdt.Bypass__c, TriggerHandler__mdt.Order__c)
+                    .with(TriggerHandler__mdt.ApexClassName__c, TriggerHandler__mdt.Bypass__c, TriggerHandler__mdt.BypassPermission__c, TriggerHandler__mdt.Order__c)
                     .with(TriggerHandler__mdt.BeforeInsert__c, TriggerHandler__mdt.AfterInsert__c, TriggerHandler__mdt.BeforeUpdate__c, TriggerHandler__mdt.AfterUpdate__c)
                     .with(TriggerHandler__mdt.BeforeDelete__c, TriggerHandler__mdt.AfterDelete__c, TriggerHandler__mdt.AfterUndelete__c)
                     .orderBy(TriggerHandler__mdt.Order__c)
@@ -466,7 +495,7 @@ public with sharing class TriggerOrchestrator {
             List<Object> handlers = new List<Object>();
 
             for (TriggerHandler__mdt handlerRow : TriggerOrchestrator.metadataBypass.getHandlerRows(this.sObjectType, triggerOperation)) {
-                if (handlerRow.Bypass__c != true) {
+                if (!TriggerOrchestrator.metadataBypass.isHandlerBypassed(handlerRow)) {
                     handlers.add(this.newHandler(handlerRow.ApexClassName__c.trim(), handlerInterface));
                 }
             }
@@ -585,16 +614,16 @@ public with sharing class TriggerOrchestrator {
         public TriggerError withContext(TriggerContext context) {
             this.sObjectType = context.sObjectType;
             this.triggerOperation = context.triggerOperation;
-            this.setRecordIds(context);
             return this;
         }
 
-        private void setRecordIds(TriggerContext context) {
-            for (TriggerTypes.TriggerRecord record : context.triggerRecords) {
+        public TriggerError withRecords(List<TriggerTypes.TriggerRecord> records) {
+            for (TriggerTypes.TriggerRecord record : records) {
                 if (record.getId() != null) {
                     this.recordIds.add(record.getId());
                 }
             }
+            return this;
         }
     }
 
@@ -665,7 +694,17 @@ public with sharing class TriggerOrchestrator {
         }
 
         protected void logError(Exception e) {
-            TriggerOrchestrator.triggerLogger.log(new TriggerError().withException(e).withHandlerName(this.handlerName).withContext(this.orchestrator.context));
+            this.logError(e, this.orchestrator.context.triggerRecords);
+        }
+
+        protected void logError(Exception e, TriggerTypes.TriggerRecord record) {
+            this.logError(e, new List<TriggerTypes.TriggerRecord>{ record });
+        }
+
+        private void logError(Exception e, List<TriggerTypes.TriggerRecord> records) {
+            TriggerOrchestrator.triggerLogger.log(
+                new TriggerError().withException(e).withHandlerName(this.handlerName).withContext(this.orchestrator.context).withRecords(records)
+            );
         }
 
         protected Integer getUndeclaredQueries() {
@@ -740,6 +779,27 @@ public with sharing class TriggerOrchestrator {
             for (SObjectField lookupField : this.loadedLookups) {
                 this.queryParents(lookupField, this.notQueriedNewParentIds(lookupField, records));
                 this.attachNewParents(lookupField, records);
+            }
+        }
+
+        public void refreshRegisteredParent(SObject registeredRecord) {
+            for (Map<Id, SObject> cachedParentById : this.cachedParentsByLookup.values()) {
+                SObject cachedParent = cachedParentById.get(registeredRecord.Id);
+
+                if (cachedParent != null) {
+                    this.copyLoadedFields(registeredRecord, cachedParent);
+                }
+            }
+        }
+
+        private void copyLoadedFields(SObject registeredRecord, SObject cachedParent) {
+            Map<String, Object> loadedValueByField = cachedParent.getPopulatedFieldsAsMap();
+            Map<String, Object> registeredValueByField = registeredRecord.getPopulatedFieldsAsMap();
+
+            for (String field : registeredValueByField.keySet()) {
+                if (loadedValueByField.containsKey(field)) {
+                    cachedParent.put(field, registeredValueByField.get(field));
+                }
             }
         }
 
@@ -958,6 +1018,7 @@ public with sharing class TriggerOrchestrator {
 
     public class UnitOfWork implements TriggerTypes.UnitOfWork {
         private DML.Committable dml;
+        private ParentLoader parentLoader;
 
         public UnitOfWork() {
             this(new DML().combineOnDuplicate().systemMode().withoutSharing().identifier('triggerUow'));
@@ -965,6 +1026,11 @@ public with sharing class TriggerOrchestrator {
 
         public UnitOfWork(DML.Committable dml) {
             this.dml = dml;
+        }
+
+        public UnitOfWork(ParentLoader parentLoader) {
+            this();
+            this.parentLoader = parentLoader;
         }
 
         public TriggerTypes.UnitOfWork toInsert(SObject record) {
@@ -979,6 +1045,7 @@ public with sharing class TriggerOrchestrator {
 
         public TriggerTypes.UnitOfWork toUpdate(SObject record) {
             this.dml.toUpdate(record);
+            this.parentLoader?.refreshRegisteredParent(record);
             return this;
         }
 
@@ -1011,6 +1078,20 @@ public with sharing class TriggerOrchestrator {
         public abstract Boolean isBypassedByAddOn();
         public abstract void finalize(List<TriggerTypes.TriggerRecord> qualifiedRecords);
         public abstract Boolean continuesOnError();
+    }
+
+    public class FeatureManagement {
+        private Map<String, Boolean> hasPermissionByUserIdAndPermissionName = new Map<String, Boolean>();
+
+        public Boolean checkPermission(String permissionApiName) {
+            String userIdAndPermissionName = UserInfo.getUserId() + ':' + permissionApiName.toLowerCase();
+
+            if (!this.hasPermissionByUserIdAndPermissionName.containsKey(userIdAndPermissionName)) {
+                this.hasPermissionByUserIdAndPermissionName.put(userIdAndPermissionName, System.FeatureManagement.checkPermission(permissionApiName));
+            }
+
+            return this.hasPermissionByUserIdAndPermissionName.get(userIdAndPermissionName);
+        }
     }
 
     public abstract class RecursionTracker {
@@ -1094,6 +1175,11 @@ public with sharing class TriggerOrchestrator {
             AfterUndelete.MockedContext mockedContext = new AfterUndelete.MockedContext();
             this.addMockedContext(handlerOrOrchestratorType, mockedContext);
             return mockedContext;
+        }
+
+        public Mockable permission(String permissionName) {
+            TriggerOrchestrator.featureManagement.hasPermissionByUserIdAndPermissionName.put(UserInfo.getUserId() + ':' + permissionName.toLowerCase(), true);
+            return this;
         }
 
         public MockedContext nextContextFor(Object handlerOrOrchestrator) {

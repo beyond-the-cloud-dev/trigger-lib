@@ -74,7 +74,8 @@ const SKIPPED_DIRECTORIES = new Set([
   '_parts',
   'node_modules',
   'public',
-  'dist'
+  'dist',
+  'versions'
 ]);
 
 const TESTING_PAGE = 'guide/testing.md';
@@ -113,7 +114,7 @@ export const STALE_FENCE_PATTERNS = [
     pattern: /\bnew\s+TriggerOrchestrator\s*\(/g,
     testingOnly: true,
     message:
-      'the TriggerOrchestrator(Object) constructor is a @TestVisible seam, documented on /guide/testing only; triggers call TriggerOrchestrator.run(…)'
+      'the TriggerOrchestrator(Object) constructor is a @TestVisible seam, documented on /guide/testing only; triggers call TriggerOrchestrator.runFromMetadata()'
   },
   {
     pattern: /\btriggerLogger\b/g,

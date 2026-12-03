@@ -107,7 +107,8 @@ public class BeforeUpdate {
                                     ' on record ' +
                                     record.getId() +
                                     ' in before update.'
-                            )
+                            ),
+                            record
                         );
                     }
 
@@ -210,11 +211,9 @@ public class BeforeUpdate {
             if (this.validator.addErrorOnBeforeUpdateWhen(record)) {
                 this.qualifiedRecords.add(record);
 
-                Integer errorsBefore = record.getNewSObject().getErrors().size();
-
                 this.validator.addErrorOnBeforeUpdate(record);
 
-                if (record.getNewSObject().getErrors().size() == errorsBefore) {
+                if (!record.getNewSObject().hasErrors()) {
                     throw new TriggerTypes.TriggerLibException(
                         this.handlerName + ' qualified a record in addErrorOnBeforeUpdateWhen but attached no error in addErrorOnBeforeUpdate.'
                     );

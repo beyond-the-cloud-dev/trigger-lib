@@ -8,15 +8,15 @@ description: The order in which Trigger Lib runs bypasses, handlers, parent quer
 
 The platform fires a trigger once per context for each chunk of records, up to 200 in insert and update. Each firing is one run. An insert of 201 records makes four runs: before insert and after insert for the first 200 records, then both again for the last one.
 
-Each run calls `<ctx>Handlers()`, loads parents, runs providers and commits again. Handlers created in `<ctx>Handlers()` start with empty instance fields. Static fields, bypasses set with `TriggerOrchestrator.bypass()` and recursion counts last the whole transaction.
+Each run creates the registered handlers, loads parents, runs providers and commits again. The handlers start each run with empty instance fields. Static fields, bypasses set with `TriggerOrchestrator.bypass()` and recursion counts last the whole transaction.
 
 ## Order of a Run {#order}
 
-1. **Run bypasses.** `TriggerOrchestrator.bypass()` (`all()`, `sObject(…)`, `orchestrator(…)`) or a checked `TriggerObject__mdt.Bypass__c` ends the run before any of your code. So does an orchestrator that does not implement the context.
-2. **Handler list.** `<ctx>Handlers()` runs. Under `runFromMetadata()`, the library instead creates the class of every unbypassed `TriggerHandler__mdt` record whose field for the context names the object, in `Order__c` order. A class without the context's `Handler` interface throws. A class that implements two roles runs only as the first: Populator over Validator, Validator over Writer, Writer over Dispatcher.
-3. **Handler bypasses.** `bypass().handler(…)`, then `TriggerHandler__mdt.Bypass__c` for this context, then `bypassOn<Ctx>When()`. A skipped handler declares no parents. When no handler is left, the run ends here, and only the Logger step follows.
+1. **Run bypasses.** `TriggerOrchestrator.bypass()` (`all()` or `sObject(…)`), a checked `TriggerObject__mdt.Bypass__c` or a `TriggerObject__mdt.BypassPermission__c` the user has ends the run before any of your code.
+2. **Handler list.** The library creates the class of every unbypassed `TriggerHandler__mdt` record whose field for the context names the object, in `Order__c` order. A class without the context's `Handler` interface throws. A class that implements two roles runs only as the first: Populator over Validator, Validator over Writer, Writer over Dispatcher.
+3. **Handler bypasses.** `bypass().handler(…)`, then `TriggerHandler__mdt.Bypass__c` and `BypassPermission__c` for this context, then `bypassOn<Ctx>When()`. A skipped handler declares no parents. When no handler is left, the run ends here, and only the Logger step follows.
 4. **Parent declarations.** The remaining handlers declare their parents. A lookup is queried the first time a handler reads its parent.
-5. **Each handler runs, in list order.**
+5. **Each handler runs, in `Order__c` order.**
    - Each RelatedQuery provider runs over all records the first time the handler reads it.
    - Per record, the predicate decides and the action runs. A Dispatcher collects the records and dispatches once.
    - The Finalizer runs when at least one record qualified.
@@ -46,7 +46,7 @@ SOQL queries a run spends outside your code:
 
 - **Before insert and before update:** none. DML or an event publish throws.
 - **Shared unit of work:** one commit per run. It costs one statement per operation and object type. An empty unit costs nothing.
-- **A Writer with OwnUnitOfWork or ContinueOnError:** one more commit per run, when a record qualified.
+- **A Writer with OwnUnitOfWork or ContinueOnError:** one more commit per run, when a record qualified. Each commit runs the triggers of the records it saves and counts toward the limit of 150 DML statements: ten such Writers plus the shared unit spend 11 statements per chunk, so one save reaches the limit at about 13 chunks, 2,600 rows.
 - **Direct DML** in a Dispatcher's dispatch method or a Finalizer costs what it runs. In a predicate or an action it throws.
 - **Events:** a Publish After Commit event counts as a DML statement. A Publish Immediately event counts toward `Limits.getPublishImmediateDML()`.
 

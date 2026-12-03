@@ -43,6 +43,10 @@
                 <behavior>Edit</behavior>
                 <field>Bypass__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>BypassPermission__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

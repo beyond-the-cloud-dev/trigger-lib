@@ -6,15 +6,15 @@ description: The rules behind Trigger Lib's API - one handler per concern, one r
 
 ## One Handler per Concern {#one-handler-per-concern}
 
-Each object has one trigger and one orchestrator, or handlers registered in custom metadata. Each handler does one thing, so it is easy to name, test and switch off.
+Each object has one trigger, and custom metadata records register its handlers. Each handler does one thing, so it is easy to name, test and switch off.
 
 ## One Role per Context {#one-role-per-context}
 
 A role says what a class does. Keep one role per class in each context: a class with two roles runs only as the first, and nothing warns you.
 
-## List Order Is the Dependency {#registration-order}
+## Run Order Is the Dependency {#registration-order}
 
-Handlers run in list order, or in `Order__c` order under `runFromMetadata()`. Each predicate runs at its handler's turn, so it sees what earlier handlers wrote.
+Handlers run in `Order__c` order. Each predicate runs at its handler's turn, so it sees what earlier handlers wrote.
 
 ## No Loops, No SOQL per Record {#no-loops}
 
@@ -35,7 +35,3 @@ ContinueOnError swallows a handler's own exception. It never swallows a `Trigger
 ## Recursion Is Reported {#recursion-is-reported}
 
 In the update contexts, a record that comes back to a Populator, Writer or Dispatcher after three runs in the transaction logs an error, and the handler keeps running. The library never skips a record on its own: only a RecursionGuard on the handler does, and it logs the error too.
-
-## No Required Metadata {#no-required-metadata}
-
-The library works with zero custom metadata records. Metadata switches an object or a handler off. It registers handlers only for a trigger that calls `runFromMetadata()`.

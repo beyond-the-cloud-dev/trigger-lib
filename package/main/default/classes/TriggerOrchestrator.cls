@@ -1105,11 +1105,13 @@ global with sharing class TriggerOrchestrator {
         }
 
         public Boolean isSkippedByRecursionGuard(TriggerTypes.TriggerRecord record) {
-            return this.hasRecursionGuard() && this.isDepthReached(record);
+            return this.isDepthReached(record) && this.hasRecursionGuard();
         }
 
         public void countRun(TriggerTypes.TriggerRecord record) {
-            this.runCountByRecordId.put(record.getId(), (this.runCountByRecordId.get(record.getId()) ?? 0) + 1);
+            Id recordId = record.getId();
+
+            this.runCountByRecordId.put(recordId, (this.runCountByRecordId.get(recordId) ?? 0) + 1);
         }
 
         public abstract Boolean hasRecursionGuard();

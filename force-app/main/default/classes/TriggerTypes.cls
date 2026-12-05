@@ -654,6 +654,7 @@ public with sharing class TriggerTypes {
 
     private static RecordTypesInfo RecordTypesInfo = new RecordTypesInfo();
     private static RecordsAggregator RecordsAggregator = new RecordsAggregator();
+    public static RandomIdGenerator RandomIdGenerator = new RandomIdGenerator();
 
     public static List<TriggerRecord> toTriggerRecords(List<SObject> newRecords, List<SObject> oldRecords) {
         List<TriggerRecord> triggerRecords = new List<TriggerRecord>();

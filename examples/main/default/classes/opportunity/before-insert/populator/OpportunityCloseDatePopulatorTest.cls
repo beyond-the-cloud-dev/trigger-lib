@@ -9,7 +9,9 @@ private class OpportunityCloseDatePopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(OpportunityCloseDatePopulator.class).with(renewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityCloseDatePopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(endOfQuarter, renewal.CloseDate, 'The close date should default to the end of the quarter.');
@@ -23,7 +25,9 @@ private class OpportunityCloseDatePopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(OpportunityCloseDatePopulator.class).with(renewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityCloseDatePopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(Date.newInstance(2030, 1, 15), renewal.CloseDate, 'The close date should be kept.');

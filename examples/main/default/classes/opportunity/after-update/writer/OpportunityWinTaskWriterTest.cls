@@ -3,55 +3,51 @@ private class OpportunityWinTaskWriterTest {
     @IsTest
     static void writeOnAfterUpdateWithWonOpportunity() {
         // Setup
-        User jane = new User(Id = new TriggerTypes.RandomIdGenerator().get(User.SObjectType));
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Opportunity renewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won', AccountId = acme.Id, OwnerId = jane.Id);
+        User jane = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType));
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Opportunity newRenewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won', AccountId = acme.Id, OwnerId = jane.Id);
+        Opportunity oldRenewal = new Opportunity(StageName = 'Negotiation/Review');
 
-        DML.mock('triggerUow').allDmls();
-
-        TriggerOrchestrator.mock()
-            .afterUpdateFor(OpportunityWinTaskWriter.class)
-            .with(renewal, new Opportunity(StageName = 'Negotiation/Review'))
-            .withParent(Opportunity.AccountId, acme);
+        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(newRenewal, oldRenewal).withParent(Opportunity.AccountId, acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityWinTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Task onboarding = (Task) DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0];
+        Task onboarding = (Task) TriggerOrchestrator.mock().retrieveResultsFor(OpportunityWinTaskWriter.class).insertsOf(Task.SObjectType).records()[0];
 
+        Assert.areEqual(newRenewal.Id, onboarding.WhatId, 'The task should be linked to the opportunity.');
+        Assert.areEqual(jane.Id, onboarding.OwnerId, 'The task should be owned by the opportunity owner.');
+        Assert.areEqual('Onboarding kick-off: Acme', onboarding.Subject, 'The subject should name the account.');
         Assert.areEqual(
-            new Task(
-                Id = onboarding.Id,
-                WhatId = renewal.Id,
-                OwnerId = jane.Id,
-                Subject = 'Onboarding kick-off: Acme',
-                Description = 'Won on ' + Date.today().format() + '. Agree the implementation plan with the customer.',
-                ActivityDate = Date.today().addDays(7),
-                Priority = 'High',
-                Status = 'Not Started'
-            ),
-            onboarding,
-            'The onboarding task should be created.'
+            'Won on ' + Date.today().format() + '. Agree the implementation plan with the customer.',
+            onboarding.Description,
+            'The description should give the win date.'
         );
+        Assert.areEqual(Date.today().addDays(7), onboarding.ActivityDate, 'The task should be due in seven days.');
+        Assert.areEqual('High', onboarding.Priority, 'The priority should be High.');
+        Assert.areEqual('Not Started', onboarding.Status, 'The status should be Not Started.');
     }
 
     @IsTest
     static void writeOnAfterUpdateWithoutAccount() {
         // Setup
-        Opportunity renewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
+        Opportunity newRenewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
+        Opportunity oldRenewal = new Opportunity(StageName = 'Negotiation/Review');
 
-        DML.mock('triggerUow').allDmls();
-
-        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(renewal, new Opportunity(StageName = 'Negotiation/Review'));
+        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(newRenewal, oldRenewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityWinTaskWriter());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(
             'Onboarding kick-off: Acme Renewal',
-            DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            TriggerOrchestrator.mock().retrieveResultsFor(OpportunityWinTaskWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
             'The subject should fall back to the opportunity name.'
         );
     }
@@ -59,52 +55,57 @@ private class OpportunityWinTaskWriterTest {
     @IsTest
     static void writeOnAfterUpdateWithAlreadyWonOpportunity() {
         // Setup
-        Opportunity renewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
+        Opportunity newRenewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
+        Opportunity oldRenewal = new Opportunity(StageName = 'Closed Won');
 
-        DML.mock('triggerUow').allDmls();
-
-        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(renewal, new Opportunity(StageName = 'Closed Won'));
+        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(newRenewal, oldRenewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityWinTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Assert.isTrue(DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().isEmpty(), 'No task should be created.');
+        Assert.isTrue(TriggerOrchestrator.mock().retrieveResultsFor(OpportunityWinTaskWriter.class).insertsOf(Task.SObjectType).records().isEmpty(), 'No task should be created.');
     }
 
     @IsTest
     static void writeOnAfterUpdateWithOpenOpportunity() {
         // Setup
-        Opportunity renewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Negotiation/Review');
+        Opportunity newRenewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Negotiation/Review');
+        Opportunity oldRenewal = new Opportunity(StageName = 'Proposal/Price Quote');
 
-        DML.mock('triggerUow').allDmls();
-
-        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(renewal, new Opportunity(StageName = 'Proposal/Price Quote'));
+        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(newRenewal, oldRenewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityWinTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Assert.isTrue(DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().isEmpty(), 'No task should be created.');
+        Assert.isTrue(TriggerOrchestrator.mock().retrieveResultsFor(OpportunityWinTaskWriter.class).insertsOf(Task.SObjectType).records().isEmpty(), 'No task should be created.');
     }
 
     @IsTest
     static void writeOnAfterUpdateWithFailingTaskInsert() {
         // Setup
-        Opportunity renewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
+        Opportunity newRenewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
+        Opportunity oldRenewal = new Opportunity(StageName = 'Negotiation/Review');
 
         DML.mock('triggerUow').exceptionOnInserts();
 
-        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(renewal, new Opportunity(StageName = 'Negotiation/Review'));
+        TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(newRenewal, oldRenewal);
 
         Exception expectedException = null;
 
         // Test
+        Test.startTest();
         try {
             TriggerOrchestrator.runTestFor(new OpportunityWinTaskWriter());
         } catch (Exception e) {
             expectedException = e;
         }
+        Test.stopTest();
 
         // Verify
         Assert.isNull(expectedException, 'A failed task insert should not block the update.');

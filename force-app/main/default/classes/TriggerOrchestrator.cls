@@ -102,6 +102,7 @@ public with sharing class TriggerOrchestrator {
         AfterDeleteMockable afterDeleteFor(System.Type handlerOrOrchestratorType);
         AfterUndeleteMockable afterUndeleteFor(System.Type handlerOrOrchestratorType);
         Mockable permission(String permissionName);
+        Results retrieveResultsFor(System.Type handlerOrOrchestratorType);
     }
 
     public interface BeforeInsertMockable {
@@ -151,6 +152,16 @@ public with sharing class TriggerOrchestrator {
         AfterUndeleteMockable with(List<SObject> rows);
         AfterUndeleteMockable withParent(SObjectField lookupField, SObject parent);
         AfterUndeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+    }
+
+    public interface Results {
+        DML.OperationResult insertsOf(SObjectType objectType);
+        DML.OperationResult updatesOf(SObjectType objectType);
+        DML.OperationResult upsertsOf(SObjectType objectType);
+        DML.OperationResult deletesOf(SObjectType objectType);
+        DML.OperationResult undeletesOf(SObjectType objectType);
+        DML.OperationResult mergesOf(SObjectType objectType);
+        DML.OperationResult eventsOf(SObjectType objectType);
     }
 
     // Implementations
@@ -1184,6 +1195,16 @@ public with sharing class TriggerOrchestrator {
             return this;
         }
 
+        public Results retrieveResultsFor(System.Type handlerOrOrchestratorType) {
+            String className = ('.' + handlerOrOrchestratorType.getName()).substringAfterLast('.');
+
+            if (!this.mockedContextsByClassName.containsKey(className)) {
+                throw new TriggerTypes.TriggerLibException('No trigger context is mocked for ' + className + '.');
+            }
+
+            return new MockedResults();
+        }
+
         public MockedContext nextContextFor(Object handlerOrOrchestrator) {
             String className = String.valueOf(handlerOrOrchestrator).substringBefore(':');
             List<MockedContext> mockedContexts = this.mockedContextsByClassName.get(className);
@@ -1201,6 +1222,36 @@ public with sharing class TriggerOrchestrator {
 
             mockedContexts.add(mockedContext);
             this.mockedContextsByClassName.put(className, mockedContexts);
+        }
+    }
+
+    private class MockedResults implements Results {
+        public DML.OperationResult insertsOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').insertsOf(objectType);
+        }
+
+        public DML.OperationResult updatesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').updatesOf(objectType);
+        }
+
+        public DML.OperationResult upsertsOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').upsertsOf(objectType);
+        }
+
+        public DML.OperationResult deletesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').deletesOf(objectType);
+        }
+
+        public DML.OperationResult undeletesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').undeletesOf(objectType);
+        }
+
+        public DML.OperationResult mergesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').mergesOf(objectType);
+        }
+
+        public DML.OperationResult eventsOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').eventsOf(objectType);
         }
     }
 
@@ -1226,6 +1277,7 @@ public with sharing class TriggerOrchestrator {
             }
 
             SOQL.mock('SavedTriggerRecords').thenReturn(new List<SObject>());
+            DML.mock('triggerUow').allDmls();
 
             TriggerOrchestrator orchestrator = new TriggerOrchestrator(this);
 
@@ -1250,7 +1302,7 @@ public with sharing class TriggerOrchestrator {
             }
 
             for (SObject record : records) {
-                record.put('Id', record.Id ?? new TriggerTypes.RandomIdGenerator().get(record.getSObjectType()));
+                record.put('Id', record.Id ?? TriggerTypes.RandomIdGenerator.get(record.getSObjectType()));
             }
 
             return records;
@@ -1258,7 +1310,7 @@ public with sharing class TriggerOrchestrator {
 
         protected void shareIds(List<SObject> newRecords, List<SObject> oldRecords) {
             for (Integer i = 0; i < newRecords.size(); i++) {
-                Id recordId = newRecords[i].Id ?? oldRecords[i].Id ?? new TriggerTypes.RandomIdGenerator().get(newRecords[i].getSObjectType());
+                Id recordId = newRecords[i].Id ?? oldRecords[i].Id ?? TriggerTypes.RandomIdGenerator.get(newRecords[i].getSObjectType());
 
                 newRecords[i].put('Id', recordId);
                 oldRecords[i].put('Id', recordId);

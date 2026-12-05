@@ -3380,7 +3380,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getOldSObjectOnDeleteRecord() {
         // Setup
-        Id contactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id contactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         Contact oldContact = new Contact(Id = contactId, LastName = 'Old');
         TriggerTypes.DeleteRecord record = new TriggerTypes.TriggerRecord(null, oldContact);
 
@@ -3422,7 +3422,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getIdOnDeleteRecord() {
         // Setup
-        Id contactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id contactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.DeleteRecord record = new TriggerTypes.TriggerRecord(null, new Contact(Id = contactId, LastName = 'Old'));
 
         // Test
@@ -3435,8 +3435,8 @@ private class TriggerTypesTest {
     @IsTest
     static void getIdWhenNewAndOldIdsDiffer() {
         // Setup
-        Id firstContactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
-        Id secondContactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id firstContactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
+        Id secondContactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.UpdateRecord record = new TriggerTypes.TriggerRecord(new Contact(Id = firstContactId, LastName = 'New'), new Contact(Id = secondContactId, LastName = 'Old'));
 
         // Test
@@ -3638,7 +3638,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getNewParent() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         Account parentAccount = new Account(Id = accountId, Name = 'Parent');
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'New', AccountId = accountId), null);
         record.setNewParent('Account', parentAccount);
@@ -3653,8 +3653,8 @@ private class TriggerTypesTest {
     @IsTest
     static void getOldParent() {
         // Setup
-        Id firstAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id secondAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id firstAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id secondAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         Account priorParentAccount = new Account(Id = firstAccountId, Name = 'Prior Parent');
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(
             new Contact(LastName = 'New', AccountId = secondAccountId),
@@ -3700,8 +3700,8 @@ private class TriggerTypesTest {
     @IsTest
     static void getOldParentWhenBothSidesAreEnriched() {
         // Setup
-        Id firstAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id secondAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id firstAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id secondAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(
             new Contact(LastName = 'New', AccountId = firstAccountId),
             new Contact(LastName = 'Old', AccountId = secondAccountId)
@@ -3719,8 +3719,8 @@ private class TriggerTypesTest {
     @IsTest
     static void getNewParentWhenBothSidesAreEnriched() {
         // Setup
-        Id firstAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id secondAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id firstAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id secondAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(
             new Contact(LastName = 'New', AccountId = firstAccountId),
             new Contact(LastName = 'Old', AccountId = secondAccountId)
@@ -3738,7 +3738,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getNewParentWhenLookupIsNotEnriched() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'New', AccountId = accountId), null);
         record.setNewParent('Account', new Account(Id = accountId, Name = 'Parent'));
 
@@ -3752,7 +3752,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getOldParentWhenLookupIsNotEnriched() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(
             new Contact(LastName = 'New', AccountId = accountId),
             new Contact(LastName = 'Old', AccountId = accountId)
@@ -3769,7 +3769,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getOldParentWhenOnlyNewSideIsEnriched() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(
             new Contact(LastName = 'New', AccountId = accountId),
             new Contact(LastName = 'Old', AccountId = accountId)
@@ -3786,7 +3786,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getNewParentWhenOnlyOldSideIsEnriched() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(
             new Contact(LastName = 'New', AccountId = accountId),
             new Contact(LastName = 'Old', AccountId = accountId)
@@ -3803,7 +3803,7 @@ private class TriggerTypesTest {
     @IsTest
     static void getNewParentWhenOtherLookupPointsToSameObject() {
         // Setup
-        Id managerId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id managerId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'New', ReportsToId = managerId), null);
         record.setNewParent('ReportsTo', new Contact(Id = managerId, LastName = 'Manager'));
 
@@ -3817,8 +3817,8 @@ private class TriggerTypesTest {
     @IsTest
     static void enrichNewWhenRelationshipIsAlreadyEnriched() {
         // Setup
-        Id firstAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id secondAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id firstAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id secondAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'New', AccountId = firstAccountId), null);
         record.setNewParent('Account', new Account(Id = firstAccountId, Name = 'Original Parent'));
         record.setNewParent('Account', new Account(Id = secondAccountId, Name = 'Re-pointed Parent'));
@@ -3833,8 +3833,8 @@ private class TriggerTypesTest {
     @IsTest
     static void enrichNewWithTwoRelationships() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id contactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id contactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'New', AccountId = accountId), null);
         record.setNewParent('Account', new Account(Id = accountId, Name = 'Parent'));
         record.setNewParent('ReportsTo', new Contact(Id = contactId, LastName = 'Manager'));
@@ -4089,7 +4089,7 @@ private class TriggerTypesTest {
     @IsTest
     static void providedRecordsGetFirstWhereKeyEquals() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         Opportunity firstOpportunity = new Opportunity(Name = 'First', AccountId = accountId);
         Opportunity secondOpportunity = new Opportunity(Name = 'Second', AccountId = accountId);
         TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(new List<Opportunity>{ firstOpportunity, secondOpportunity });
@@ -4106,10 +4106,10 @@ private class TriggerTypesTest {
     @IsTest
     static void providedRecordsGetAllWhereKeyEquals() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         Opportunity firstOpportunity = new Opportunity(Name = 'First', AccountId = accountId);
         Opportunity secondOpportunity = new Opportunity(Name = 'Second', AccountId = accountId);
-        Opportunity otherOpportunity = new Opportunity(Name = 'Other', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        Opportunity otherOpportunity = new Opportunity(Name = 'Other', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
         TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(new List<Opportunity>{ firstOpportunity, secondOpportunity, otherOpportunity });
         related.groupUnderKey(accountId, firstOpportunity);
         related.groupUnderKey(accountId, secondOpportunity);
@@ -4125,12 +4125,12 @@ private class TriggerTypesTest {
     @IsTest
     static void providedRecordsGetAllWhereKeyEqualsWhenKeyIsUnknown() {
         // Setup
-        Opportunity deal = new Opportunity(Name = 'First', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        Opportunity deal = new Opportunity(Name = 'First', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
         TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(new List<Opportunity>{ deal });
         related.groupUnderKey(deal.AccountId, deal);
 
         // Test
-        List<SObject> result = related.getAllWhereKeyEquals(new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        List<SObject> result = related.getAllWhereKeyEquals(TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
 
         // Verify
         Assert.areEqual(new List<SObject>(), result, 'An empty list should be returned.');
@@ -4139,12 +4139,12 @@ private class TriggerTypesTest {
     @IsTest
     static void providedRecordsGetFirstWhereKeyEqualsWhenKeyIsUnknown() {
         // Setup
-        Opportunity deal = new Opportunity(Name = 'First', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        Opportunity deal = new Opportunity(Name = 'First', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
         TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(new List<Opportunity>{ deal });
         related.groupUnderKey(deal.AccountId, deal);
 
         // Test
-        SObject result = related.getFirstWhereKeyEquals(new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        SObject result = related.getFirstWhereKeyEquals(TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
 
         // Verify
         Assert.isNull(result, 'The record should be null.');
@@ -4318,7 +4318,7 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetIdsWhenRecordHasNoId() {
         // Setup
-        Id contactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id contactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.UpdateRecords records = new TriggerTypes.UpdateTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{
                 new TriggerTypes.TriggerRecord(new Contact(Id = contactId, LastName = 'Saved'), new Contact(Id = contactId, LastName = 'Old')),
@@ -4336,7 +4336,7 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsSizeWhenRecordHasNoId() {
         // Setup
-        Id contactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id contactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.UpdateRecords records = new TriggerTypes.UpdateTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{
                 new TriggerTypes.TriggerRecord(new Contact(Id = contactId, LastName = 'Saved'), new Contact(Id = contactId, LastName = 'Old')),
@@ -4354,8 +4354,8 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetIdsOf() {
         // Setup
-        Id oldAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id newAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id oldAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id newAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.UpdateRecords records = new TriggerTypes.UpdateTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{
                 new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = newAccountId), new Contact(LastName = 'A', AccountId = oldAccountId))
@@ -4372,7 +4372,7 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetIdsOfWhenValueIsNull() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.UpdateRecords records = new TriggerTypes.UpdateTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{
                 new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = accountId), new Contact(LastName = 'A', AccountId = accountId)),
@@ -4390,8 +4390,8 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetOldIdsOf() {
         // Setup
-        Id oldAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id newAccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id oldAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id newAccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.UpdateRecords records = new TriggerTypes.UpdateTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{
                 new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = newAccountId), new Contact(LastName = 'A', AccountId = oldAccountId))
@@ -4422,7 +4422,7 @@ private class TriggerTypesTest {
     @IsTest
     static void deleteRecordsGetIdsOf() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.DeleteRecords records = new TriggerTypes.DeleteTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{ new TriggerTypes.TriggerRecord(null, new Contact(LastName = 'Gone', AccountId = accountId)) }
         );
@@ -4468,8 +4468,8 @@ private class TriggerTypesTest {
     @IsTest
     static void insertRecordsGetIdsOfWithRelationship() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id ownerId = new TriggerTypes.RandomIdGenerator().get(User.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id ownerId = TriggerTypes.RandomIdGenerator.get(User.SObjectType);
         TriggerTypes.TriggerRecord enriched = new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = accountId), null);
         enriched.setNewParent('Account', new Account(Id = accountId, OwnerId = ownerId));
         TriggerTypes.InsertRecords records = new TriggerTypes.InsertTriggerRecords(new List<TriggerTypes.TriggerRecord>{ enriched });
@@ -4484,7 +4484,7 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetValuesOfWithDottedRelationship() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         Account parentAccount = new Account(Id = accountId, Name = 'Child Corp');
         parentAccount.putSObject('Parent', new Account(Name = 'Holding Corp'));
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = accountId), new Contact(LastName = 'A', AccountId = accountId));
@@ -4501,7 +4501,7 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetOldValuesOfWithRelationship() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = accountId), new Contact(LastName = 'A', AccountId = accountId));
         record.setNewParent('Account', new Account(Id = accountId, Name = 'Current'));
         record.setOldParent('Account', new Account(Id = accountId, Name = 'Previous'));
@@ -4517,9 +4517,9 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetOldIdsOfWithRelationship() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
-        Id currentOwnerId = new TriggerTypes.RandomIdGenerator().get(User.SObjectType);
-        Id previousOwnerId = new TriggerTypes.RandomIdGenerator().get(User.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
+        Id currentOwnerId = TriggerTypes.RandomIdGenerator.get(User.SObjectType);
+        Id previousOwnerId = TriggerTypes.RandomIdGenerator.get(User.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = accountId), new Contact(LastName = 'A', AccountId = accountId));
         record.setNewParent('Account', new Account(Id = accountId, OwnerId = currentOwnerId));
         record.setOldParent('Account', new Account(Id = accountId, OwnerId = previousOwnerId));
@@ -4565,7 +4565,7 @@ private class TriggerTypesTest {
     @IsTest
     static void deleteRecordsGetValuesOfWithRelationship() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.TriggerRecord record = new TriggerTypes.TriggerRecord(null, new Contact(LastName = 'A', AccountId = accountId));
         record.setOldParent('Account', new Account(Id = accountId, Name = 'Previous'));
         TriggerTypes.DeleteRecords records = new TriggerTypes.DeleteTriggerRecords(new List<TriggerTypes.TriggerRecord>{ record });
@@ -4582,7 +4582,7 @@ private class TriggerTypesTest {
         // Setup
         TriggerTypes.InsertRecords records = new TriggerTypes.InsertTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{
-                new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType)), null)
+                new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType)), null)
             }
         );
 
@@ -4596,7 +4596,7 @@ private class TriggerTypesTest {
     @IsTest
     static void insertRecordsGetIdsOfWhenPreviousResultIsCleared() {
         // Setup
-        Id accountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         TriggerTypes.InsertRecords records = new TriggerTypes.InsertTriggerRecords(
             new List<TriggerTypes.TriggerRecord>{ new TriggerTypes.TriggerRecord(new Contact(LastName = 'A', AccountId = accountId), null) }
         );
@@ -4626,8 +4626,8 @@ private class TriggerTypesTest {
     @IsTest
     static void updateRecordsGetRecords() {
         // Setup
-        Id firstContactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
-        Id secondContactId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id firstContactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
+        Id secondContactId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         TriggerTypes.TriggerRecord firstRecord = new TriggerTypes.TriggerRecord(new Contact(Id = firstContactId, LastName = 'A'), new Contact(Id = firstContactId, LastName = 'A'));
         TriggerTypes.TriggerRecord secondRecord = new TriggerTypes.TriggerRecord(
             new Contact(Id = secondContactId, LastName = 'B'),
@@ -4645,14 +4645,8 @@ private class TriggerTypesTest {
     @IsTest
     static void deleteRecordsGetRecords() {
         // Setup
-        TriggerTypes.TriggerRecord firstRecord = new TriggerTypes.TriggerRecord(
-            null,
-            new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'A')
-        );
-        TriggerTypes.TriggerRecord secondRecord = new TriggerTypes.TriggerRecord(
-            null,
-            new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'B')
-        );
+        TriggerTypes.TriggerRecord firstRecord = new TriggerTypes.TriggerRecord(null, new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'A'));
+        TriggerTypes.TriggerRecord secondRecord = new TriggerTypes.TriggerRecord(null, new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'B'));
         TriggerTypes.DeleteRecords records = new TriggerTypes.DeleteTriggerRecords(new List<TriggerTypes.TriggerRecord>{ firstRecord, secondRecord });
 
         // Test
@@ -4665,14 +4659,8 @@ private class TriggerTypesTest {
     @IsTest
     static void undeleteRecordsGetRecords() {
         // Setup
-        TriggerTypes.TriggerRecord firstRecord = new TriggerTypes.TriggerRecord(
-            new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'A'),
-            null
-        );
-        TriggerTypes.TriggerRecord secondRecord = new TriggerTypes.TriggerRecord(
-            new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'B'),
-            null
-        );
+        TriggerTypes.TriggerRecord firstRecord = new TriggerTypes.TriggerRecord(new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'A'), null);
+        TriggerTypes.TriggerRecord secondRecord = new TriggerTypes.TriggerRecord(new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'B'), null);
         TriggerTypes.UndeleteRecords records = new TriggerTypes.UndeleteTriggerRecords(new List<TriggerTypes.TriggerRecord>{ firstRecord, secondRecord });
 
         // Test

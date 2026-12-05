@@ -8,7 +8,9 @@ private class ContactEmailFormatValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactEmailFormatValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactEmailFormatValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Email must be a full address, for example jane.doe@example.com.', doe.getErrors()[0].getMessage(), 'The incomplete email should be rejected.');
@@ -22,7 +24,9 @@ private class ContactEmailFormatValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactEmailFormatValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactEmailFormatValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(
@@ -40,7 +44,9 @@ private class ContactEmailFormatValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactEmailFormatValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactEmailFormatValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(doe.hasErrors(), 'The personal email should be accepted.');
@@ -54,7 +60,9 @@ private class ContactEmailFormatValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactEmailFormatValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactEmailFormatValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(doe.hasErrors(), 'The missing email should be accepted.');

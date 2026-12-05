@@ -15,26 +15,16 @@ private class AccountShippingAddressPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountShippingAddressPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountShippingAddressPopulator());
+        Test.stopTest();
 
         // Verify
-        Assert.areEqual(
-            new Account(
-                Name = 'Acme',
-                BillingStreet = '1 Market St',
-                BillingCity = 'San Francisco',
-                BillingState = 'CA',
-                BillingPostalCode = '94105',
-                BillingCountry = 'United States',
-                ShippingStreet = '1 Market St',
-                ShippingCity = 'San Francisco',
-                ShippingState = 'CA',
-                ShippingPostalCode = '94105',
-                ShippingCountry = 'United States'
-            ),
-            acme,
-            'The shipping address should be copied from the billing address.'
-        );
+        Assert.areEqual('1 Market St', acme.ShippingStreet, 'The shipping street should be copied from the billing street.');
+        Assert.areEqual('San Francisco', acme.ShippingCity, 'The shipping city should be copied from the billing city.');
+        Assert.areEqual('CA', acme.ShippingState, 'The shipping state should be copied from the billing state.');
+        Assert.areEqual('94105', acme.ShippingPostalCode, 'The shipping postal code should be copied from the billing postal code.');
+        Assert.areEqual('United States', acme.ShippingCountry, 'The shipping country should be copied from the billing country.');
     }
 
     @IsTest
@@ -45,7 +35,9 @@ private class AccountShippingAddressPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountShippingAddressPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountShippingAddressPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('5 Dock Rd', acme.ShippingStreet, 'The shipping street should be kept.');
@@ -59,7 +51,9 @@ private class AccountShippingAddressPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountShippingAddressPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountShippingAddressPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Oakland', acme.ShippingCity, 'The shipping city should be kept.');
@@ -73,7 +67,9 @@ private class AccountShippingAddressPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountShippingAddressPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountShippingAddressPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Canada', acme.ShippingCountry, 'The shipping country should be kept.');
@@ -87,7 +83,9 @@ private class AccountShippingAddressPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountShippingAddressPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountShippingAddressPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.isNull(acme.ShippingStreet, 'The shipping address should stay blank.');
@@ -103,7 +101,9 @@ private class AccountShippingAddressPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountShippingAddressPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountShippingAddressPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.isNull(acme.ShippingStreet, 'The bypassed handler should not copy the address.');

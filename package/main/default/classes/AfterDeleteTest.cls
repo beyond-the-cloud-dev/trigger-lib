@@ -20,9 +20,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(AccountWriter.class).with(doe);
 
@@ -30,7 +29,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -39,7 +42,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         IdDispatcher dispatcher = new IdDispatcher();
 
@@ -57,9 +60,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(AccountWriterWithBypassable.class).with(doe);
 
@@ -67,7 +69,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithBypassable());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The handler should not run.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithBypassable.class).insertsOf(Account.SObjectType).records().size(),
+            'The handler should not run.'
+        );
     }
 
     @IsTest
@@ -76,7 +82,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         IdDispatcherWithBypassable dispatcher = new IdDispatcherWithBypassable();
 
@@ -94,9 +100,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(AccountWriter.class).with(doe);
 
@@ -104,7 +109,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -112,9 +121,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         TriggerOrchestrator.mock().afterDeleteFor(AccountWriter.class).with(roe);
 
@@ -122,7 +130,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The writer should not register an account.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records().size(),
+            'The writer should not register an account.'
+        );
     }
 
     @IsTest
@@ -131,8 +143,8 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         IdDispatcher dispatcher = new IdDispatcher();
 
@@ -151,7 +163,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         BatchDispatcher dispatcher = new BatchDispatcher();
 
@@ -170,8 +182,8 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact johnDoe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), FirstName = 'John', LastName = 'Doe');
-        Contact janeDoe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), FirstName = 'Jane', LastName = 'Doe');
+        Contact johnDoe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), FirstName = 'John', LastName = 'Doe');
+        Contact janeDoe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), FirstName = 'Jane', LastName = 'Doe');
 
         BatchDispatcher dispatcher = new BatchDispatcher();
 
@@ -190,7 +202,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         IdDispatcherWithFinalizerSnapshot dispatcher = new IdDispatcherWithFinalizerSnapshot();
 
@@ -208,10 +220,9 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         AccountWriterWithFinalizer writer = new AccountWriterWithFinalizer();
 
@@ -230,8 +241,8 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         IdDispatcherWithFinalizer dispatcher = new IdDispatcherWithFinalizer();
 
@@ -250,7 +261,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         AccountWriterWithFinalizer writer = new AccountWriterWithFinalizer();
 
@@ -269,7 +280,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         IdDispatcherWithFinalizer dispatcher = new IdDispatcherWithFinalizer();
 
@@ -288,7 +299,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(FailingWriter.class).with(doe);
 
@@ -311,7 +322,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(FailingDispatcher.class).with(doe);
 
@@ -337,7 +348,7 @@ private class AfterDeleteTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(FailingWriterWithContinueOnError.class).with(doe);
 
@@ -357,7 +368,7 @@ private class AfterDeleteTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(FailingDispatcherWithContinueOnError.class).with(doe);
 
@@ -373,9 +384,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(DmlAccountWriter.class).with(doe);
 
@@ -402,7 +412,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(DmlQualificationDispatcher.class).with(doe);
 
@@ -428,9 +438,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(AccountWriterWithDmlFinalizer.class).with(doe);
 
@@ -438,7 +447,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithDmlFinalizer());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The Finalizer should be allowed to run DML.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithDmlFinalizer.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The Finalizer should be allowed to run DML.'
+        );
     }
 
     @IsTest
@@ -447,7 +460,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         DmlDispatcher dispatcher = new DmlDispatcher();
 
@@ -465,9 +478,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(SoqlAccountWriter.class).with(doe);
 
@@ -494,7 +506,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(SoqlQualificationDispatcher.class).with(doe);
 
@@ -520,9 +532,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         AccountWriterWithSoqlFinalizer writer = new AccountWriterWithSoqlFinalizer();
 
@@ -541,7 +552,7 @@ private class AfterDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         SoqlDispatcher dispatcher = new SoqlDispatcher();
 
@@ -559,10 +570,9 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().afterDeleteFor(PriorAccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
 
@@ -570,7 +580,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new PriorAccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The writer should copy the prior account name.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(PriorAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the prior account name.'
+        );
     }
 
     @IsTest
@@ -578,10 +592,9 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().afterDeleteFor(RelatedAccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
 
@@ -589,7 +602,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The writer should copy the related account name.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the related account name.'
+        );
     }
 
     @IsTest
@@ -597,9 +614,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         CommitCountingDispatcher dispatcher = new CommitCountingDispatcher();
 
@@ -623,7 +639,7 @@ private class AfterDeleteTest {
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
         DML.mock('ownUnit').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(AccountWriterWithOwnUnitOfWork.class).with(doe);
 
@@ -639,9 +655,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         CommitCountingDispatcher dispatcher = new CommitCountingDispatcher();
 
@@ -663,9 +678,8 @@ private class AfterDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterDeleteFor(FailingAccountWriterWithContinueOnError.class).with(doe);
 
@@ -673,7 +687,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new FailingAccountWriterWithContinueOnError());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The automatic unit of work should not commit.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(FailingAccountWriterWithContinueOnError.class).insertsOf(Account.SObjectType).records().size(),
+            'The automatic unit of work should not commit.'
+        );
     }
 
     @IsTest
@@ -693,9 +711,7 @@ private class AfterDeleteTest {
     @IsTest
     static void mockWithParent() {
         // Setup
-        DML.mock('triggerUow').allDmls();
-
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().afterDeleteFor(PriorAccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
@@ -704,7 +720,11 @@ private class AfterDeleteTest {
         TriggerOrchestrator.runTestFor(new PriorAccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The mocked parent should be served.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(PriorAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked parent should be served.'
+        );
     }
 
     private class OperationStamper implements AfterDelete.Writer {
@@ -918,7 +938,7 @@ private class AfterDeleteTest {
         }
 
         public void dispatchOnAfterDelete(TriggerTypes.DeleteRecords records) {
-            this.committedAccounts = DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size();
+            this.committedAccounts = TriggerOrchestrator.mock().retrieveResultsFor(TestOrchestrator.class).insertsOf(Account.SObjectType).records().size();
         }
     }
 

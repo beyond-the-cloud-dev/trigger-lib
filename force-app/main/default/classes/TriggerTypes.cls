@@ -654,6 +654,7 @@ public with sharing class TriggerTypes {
 
     private static RecordTypesInfo RecordTypesInfo = new RecordTypesInfo();
     private static RecordsAggregator RecordsAggregator = new RecordsAggregator();
+    public static RandomIdGenerator RandomIdGenerator = new RandomIdGenerator();
 
     public static List<TriggerRecord> toTriggerRecords(List<SObject> newRecords, List<SObject> oldRecords) {
         List<TriggerRecord> triggerRecords = new List<TriggerRecord>();
@@ -671,36 +672,39 @@ public with sharing class TriggerTypes {
         private SObject newRecord;
         private SObject oldRecord;
 
-        private Map<String, SObject> newParents = new Map<String, SObject>();
-        private Map<String, SObject> oldParents = new Map<String, SObject>();
+        private Id recordId;
 
-        private Map<String, RelatedRecords> relatedByProviderName = new Map<String, RelatedRecords>();
+        private Map<String, SObject> newParents;
+        private Map<String, SObject> oldParents;
+
+        private Map<String, RelatedRecords> relatedByProviderName;
 
         private ParentLoader parentLoader;
         private RelatedLoader relatedLoader;
 
-        private SObjectType sObjectType;
-
         public TriggerRecord(SObject newRow, SObject oldRow) {
             this.newRecord = newRow;
             this.oldRecord = oldRow;
-            this.sObjectType = (newRow ?? oldRow).getSObjectType();
         }
 
         public Boolean isRecordType(String recordTypeDeveloperName) {
-            if (!RecordTypesInfo.hasRecordTypes(this.sObjectType)) {
-                throw new TriggerLibException(this.sObjectType.toString() + ' has no record types, so isRecordType cannot be used on it.');
+            SObjectType sObjectType = (this.newRecord ?? this.oldRecord).getSObjectType();
+
+            if (!RecordTypesInfo.hasRecordTypes(sObjectType)) {
+                throw new TriggerLibException(sObjectType.toString() + ' has no record types, so isRecordType cannot be used on it.');
             }
 
-            return RecordTypesInfo.getId(this.sObjectType, recordTypeDeveloperName) == (this.newRecord ?? this.oldRecord).get('RecordTypeId');
+            return RecordTypesInfo.getId(sObjectType, recordTypeDeveloperName) == (this.newRecord ?? this.oldRecord).get('RecordTypeId');
         }
 
         public Boolean isNotRecordType(String recordTypeDeveloperName) {
-            if (!RecordTypesInfo.hasRecordTypes(this.sObjectType)) {
-                throw new TriggerLibException(this.sObjectType.toString() + ' has no record types, so isNotRecordType cannot be used on it.');
+            SObjectType sObjectType = (this.newRecord ?? this.oldRecord).getSObjectType();
+
+            if (!RecordTypesInfo.hasRecordTypes(sObjectType)) {
+                throw new TriggerLibException(sObjectType.toString() + ' has no record types, so isNotRecordType cannot be used on it.');
             }
 
-            return RecordTypesInfo.getId(this.sObjectType, recordTypeDeveloperName) != (this.newRecord ?? this.oldRecord).get('RecordTypeId');
+            return RecordTypesInfo.getId(sObjectType, recordTypeDeveloperName) != (this.newRecord ?? this.oldRecord).get('RecordTypeId');
         }
 
         public Boolean equals(SObjectField field, Object value) {
@@ -984,6 +988,14 @@ public with sharing class TriggerTypes {
         }
 
         public Id getId() {
+            if (this.recordId == null) {
+                this.recordId = this.readId();
+            }
+
+            return this.recordId;
+        }
+
+        private Id readId() {
             try {
                 return (this.newRecord ?? this.oldRecord).Id;
             } catch (SObjectException e) {
@@ -1009,7 +1021,7 @@ public with sharing class TriggerTypes {
 
             this.parentLoader?.load(relationshipName);
 
-            return this.newParents.get(relationshipName);
+            return this.newParents?.get(relationshipName);
         }
 
         public SObject getOldParent(SObjectField lookupField) {
@@ -1019,11 +1031,13 @@ public with sharing class TriggerTypes {
         public RelatedRecords getRelated(String providerName) {
             this.relatedLoader?.load(providerName);
 
-            if (!this.relatedByProviderName.containsKey(providerName)) {
+            RelatedRecords related = this.relatedByProviderName?.get(providerName);
+
+            if (related == null) {
                 throw new TriggerLibException('No related records provider named ' + providerName + ' is declared. Return it from the queryRelatedOn method of the handler first.');
             }
 
-            return this.relatedByProviderName.get(providerName);
+            return related;
         }
 
         public void put(SObjectField field, Object value) {
@@ -1047,13 +1061,13 @@ public with sharing class TriggerTypes {
         public SObject getParent(String relationshipName) {
             this.parentLoader?.load(relationshipName);
 
-            return this.newRecord == null ? this.oldParents.get(relationshipName) : this.newParents.get(relationshipName);
+            return this.newRecord == null ? this.oldParents?.get(relationshipName) : this.newParents?.get(relationshipName);
         }
 
         public SObject getOldParent(String relationshipName) {
             this.parentLoader?.load(relationshipName);
 
-            return this.oldParents.get(relationshipName);
+            return this.oldParents?.get(relationshipName);
         }
 
         public Id getNewParentId(SObjectField lookupField) {
@@ -1065,10 +1079,18 @@ public with sharing class TriggerTypes {
         }
 
         public void setNewParent(String relationshipName, SObject parent) {
+            if (this.newParents == null) {
+                this.newParents = new Map<String, SObject>();
+            }
+
             this.newParents.put(relationshipName, parent);
         }
 
         public void setOldParent(String relationshipName, SObject parent) {
+            if (this.oldParents == null) {
+                this.oldParents = new Map<String, SObject>();
+            }
+
             this.oldParents.put(relationshipName, parent);
         }
 

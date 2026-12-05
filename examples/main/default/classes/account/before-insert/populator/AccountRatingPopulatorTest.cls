@@ -8,7 +8,9 @@ private class AccountRatingPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountRatingPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountRatingPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Hot', acme.Rating, 'The rating should follow the annual revenue.');
@@ -22,7 +24,9 @@ private class AccountRatingPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountRatingPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountRatingPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Warm', acme.Rating, 'The rating should follow the annual revenue.');
@@ -36,7 +40,9 @@ private class AccountRatingPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountRatingPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountRatingPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Cold', acme.Rating, 'The rating should follow the annual revenue.');
@@ -50,7 +56,9 @@ private class AccountRatingPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountRatingPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountRatingPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('Cold', acme.Rating, 'The rating should be kept.');
@@ -64,7 +72,9 @@ private class AccountRatingPopulatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountRatingPopulator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountRatingPopulator());
+        Test.stopTest();
 
         // Verify
         Assert.isNull(acme.Rating, 'The rating should stay blank.');

@@ -9,7 +9,9 @@ private class OpportunityCloseDateValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(OpportunityCloseDateValidator.class).with(renewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityCloseDateValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(
@@ -27,7 +29,9 @@ private class OpportunityCloseDateValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(OpportunityCloseDateValidator.class).with(renewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityCloseDateValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(renewal.hasErrors(), 'Today as the close date should be accepted.');
@@ -41,7 +45,9 @@ private class OpportunityCloseDateValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(OpportunityCloseDateValidator.class).with(renewal);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new OpportunityCloseDateValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(renewal.hasErrors(), 'An empty close date should be accepted.');

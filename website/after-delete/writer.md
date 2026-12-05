@@ -57,9 +57,7 @@ Never register the deleted row. An update of it fails the commit with `ENTITY_IS
 @IsTest
 static void writeOnAfterDeleteWithAccount() {
     // Setup
-    Contact doe = new Contact(LastName = 'Doe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
-
-    DML.mock('triggerUow').allDmls();
+    Contact doe = new Contact(LastName = 'Doe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
 
     TriggerOrchestrator.mock().afterDeleteFor(ContactWriter.class).with(doe);
 
@@ -67,6 +65,6 @@ static void writeOnAfterDeleteWithAccount() {
     TriggerOrchestrator.runTestFor(new ContactWriter());
 
     // Verify
-    Assert.areEqual(1, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'One task should be registered.');
+    Assert.areEqual(1, TriggerOrchestrator.mock().retrieveResultsFor(ContactWriter.class).insertsOf(Task.SObjectType).records().size(), 'One task should be registered.');
 }
 ```

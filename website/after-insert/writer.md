@@ -44,14 +44,13 @@ static void writeOnAfterInsertWithCustomer() {
     // Setup
     Account acme = new Account(Name = 'Acme', Type = 'Customer - Direct');
 
-    DML.mock('triggerUow').allDmls();
-
     TriggerOrchestrator.mock().afterInsertFor(AccountWelcomeTaskWriter.class).with(acme);
 
     // Test
     TriggerOrchestrator.runTestFor(new AccountWelcomeTaskWriter());
 
     // Verify
-    Assert.areEqual('Onboarding call - Acme', ((Task) DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0]).Subject, 'The task subject should name the account.');
+    Task onboardingCall = (Task) TriggerOrchestrator.mock().retrieveResultsFor(AccountWelcomeTaskWriter.class).insertsOf(Task.SObjectType).records()[0];
+    Assert.areEqual('Onboarding call - Acme', onboardingCall.Subject, 'The task subject should name the account.');
 }
 ```

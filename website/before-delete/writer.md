@@ -68,9 +68,7 @@ Leave the records being deleted alone. A `toDelete` of one fails the commit with
 @IsTest
 static void writeOnBeforeDeleteWithAccount() {
     // Setup
-    Contact doe = new Contact(LastName = 'Doe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
-
-    DML.mock('triggerUow').allDmls();
+    Contact doe = new Contact(LastName = 'Doe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
 
     TriggerOrchestrator.mock().beforeDeleteFor(ContactWriter.class).with(doe);
 
@@ -78,6 +76,6 @@ static void writeOnBeforeDeleteWithAccount() {
     TriggerOrchestrator.runTestFor(new ContactWriter());
 
     // Verify
-    Assert.areEqual(1, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'One task should be registered.');
+    Assert.areEqual(1, TriggerOrchestrator.mock().retrieveResultsFor(ContactWriter.class).insertsOf(Task.SObjectType).records().size(), 'One task should be registered.');
 }
 ```

@@ -3,17 +3,20 @@ private class ContactDoNotCallValidatorTest {
     @IsTest
     static void addErrorOnBeforeUpdateWithDoNotCallWithoutDescription() {
         // Setup
-        Contact doe = new Contact(LastName = 'Doe', DoNotCall = true);
+        Contact newDoe = new Contact(LastName = 'Doe', DoNotCall = true);
+        Contact oldDoe = new Contact(LastName = 'Doe', DoNotCall = false);
 
-        TriggerOrchestrator.mock().beforeUpdateFor(ContactDoNotCallValidator.class).with(doe, new Contact(LastName = 'Doe', DoNotCall = false));
+        TriggerOrchestrator.mock().beforeUpdateFor(ContactDoNotCallValidator.class).with(newDoe, oldDoe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactDoNotCallValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(
             'Record who asked for Do Not Call, and when, in Description before ticking it.',
-            doe.getErrors()[0].getMessage(),
+            newDoe.getErrors()[0].getMessage(),
             'The unexplained Do Not Call should be rejected.'
         );
     }
@@ -21,28 +24,34 @@ private class ContactDoNotCallValidatorTest {
     @IsTest
     static void addErrorOnBeforeUpdateWithDoNotCallAndDescription() {
         // Setup
-        Contact doe = new Contact(LastName = 'Doe', DoNotCall = true, Description = 'Asked by phone on 2026-09-24.');
+        Contact newDoe = new Contact(LastName = 'Doe', DoNotCall = true, Description = 'Asked by phone on 2026-09-24.');
+        Contact oldDoe = new Contact(LastName = 'Doe', DoNotCall = false);
 
-        TriggerOrchestrator.mock().beforeUpdateFor(ContactDoNotCallValidator.class).with(doe, new Contact(LastName = 'Doe', DoNotCall = false));
+        TriggerOrchestrator.mock().beforeUpdateFor(ContactDoNotCallValidator.class).with(newDoe, oldDoe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactDoNotCallValidator());
+        Test.stopTest();
 
         // Verify
-        Assert.isFalse(doe.hasErrors(), 'The explained Do Not Call should be accepted.');
+        Assert.isFalse(newDoe.hasErrors(), 'The explained Do Not Call should be accepted.');
     }
 
     @IsTest
     static void addErrorOnBeforeUpdateWithDoNotCallAlreadyTicked() {
         // Setup
-        Contact doe = new Contact(LastName = 'Doe', DoNotCall = true);
+        Contact newDoe = new Contact(LastName = 'Doe', DoNotCall = true);
+        Contact oldDoe = new Contact(LastName = 'Doe', DoNotCall = true);
 
-        TriggerOrchestrator.mock().beforeUpdateFor(ContactDoNotCallValidator.class).with(doe, new Contact(LastName = 'Doe', DoNotCall = true));
+        TriggerOrchestrator.mock().beforeUpdateFor(ContactDoNotCallValidator.class).with(newDoe, oldDoe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactDoNotCallValidator());
+        Test.stopTest();
 
         // Verify
-        Assert.isFalse(doe.hasErrors(), 'The earlier Do Not Call should be accepted.');
+        Assert.isFalse(newDoe.hasErrors(), 'The earlier Do Not Call should be accepted.');
     }
 }

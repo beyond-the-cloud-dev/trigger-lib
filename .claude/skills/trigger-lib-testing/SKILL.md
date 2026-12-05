@@ -11,7 +11,7 @@ Queue a mocked trigger context for a handler class with `TriggerOrchestrator.moc
 
 1. Run the handler with `runTestFor`. Don't call `populateOn...`, `writeOn...` or the other methods directly: a direct call skips the library's part of the run, so a wrong lookup, a dropped `implements` or a missing parent field can pass the test and fail in production.
 2. Queue the context for the class you run: `TriggerOrchestrator.mock().<ctx>For(X.class)` pairs with `runTestFor(new X())`. Without a queued context, `runTestFor` throws a `TriggerTypes.TriggerLibException`.
-3. Build the rows in memory and never insert them. Pass them with `with(row)` or `with(rows)`, and with `with(newRow, oldRow)` in the update contexts. Use fake Ids from `new TriggerTypes.RandomIdGenerator().get(Account.SObjectType)` for lookups and parents.
+3. Build the rows in memory and never insert them. Pass them with `with(row)` or `with(rows)`, and with `with(newRow, oldRow)` in the update contexts. Use fake Ids from `TriggerTypes.RandomIdGenerator.get(Account.SObjectType)` for lookups and parents.
 4. In every Writer test, mock the unit the Writer commits through and read the result under the same identifier: `DML.mock('triggerUow').allDmls()` and `DML.retrieveResultFor('triggerUow')` for the shared unit and a ContinueOnError Writer's unit, or the identifier that its `ownUnitOfWorkOn<Ctx>()` sets.
 5. Give parents with `withParent(lookupField, parent)`. Each parent carries the Id that the row's lookup holds.
 6. Test one behaviour per method, including the records the predicate must skip. Name the method after the handler method it proves and the case, such as `populateOnBeforeInsertWithMixedCaseEmail`, `writeOnAfterInsertWithInactiveOwner` or `bypassOnAfterInsertWhenFlagIsSet`, and mark the parts with `// Setup`, `// Test` and `// Verify`.
@@ -27,7 +27,7 @@ Queue a mocked trigger context for a handler class with `TriggerOrchestrator.moc
 | `.withParent(lookupField, parent)`, `.withParent(lookupField, parents)` | Sets the parents that the library's parent query returns |
 | `TriggerOrchestrator.mock().permission('Bypass_Account_Credit')` | Makes records that name this custom permission in `BypassPermission__c` apply to the running user, for the rest of the test |
 | `TriggerOrchestrator.runTestFor(handlerOrOrchestrator)` | Runs it in the next context queued for its class |
-| `new TriggerTypes.RandomIdGenerator().get(SObjectType)` | Builds a fake Id |
+| `TriggerTypes.RandomIdGenerator.get(SObjectType)` | Builds a fake Id |
 
 - The handler gets your row instances, so the fields a Populator set and the errors a Validator added are on them after the run.
 - Rows get Ids where the context has them. In after insert, after undelete and both delete contexts, a row without an Id gets a fake one, set on your own row object by `with(...)`, so `doe.Id` is usable right after that call. In the update contexts, the new and the old row share one Id.
@@ -101,8 +101,8 @@ Assert a rejection with `row.hasErrors()`, `row.getErrors()[0].getMessage()` or 
 @IsTest
 static void populateOnBeforeInsertWithAccount() {
     // Setup
-    User jane = new User(Id = new TriggerTypes.RandomIdGenerator().get(User.SObjectType), Email = 'jane@example.com');
-    Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme', OwnerId = jane.Id, Owner = jane);
+    User jane = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Email = 'jane@example.com');
+    Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme', OwnerId = jane.Id, Owner = jane);
     Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
     TriggerOrchestrator.mock().beforeInsertFor(ContactDescriptionPopulator.class).with(doe).withParent(Contact.AccountId, acme);
@@ -121,9 +121,9 @@ static void populateOnBeforeInsertWithAccount() {
 @IsTest
 static void writeOnAfterUpdateWithFormerCustomer() {
     // Setup
-    Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Type = 'Former Customer');
+    Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Type = 'Former Customer');
     Account acmeBefore = new Account(Id = acme.Id, Type = 'Customer - Direct');
-    Case openCase = new Case(Id = new TriggerTypes.RandomIdGenerator().get(Case.SObjectType), AccountId = acme.Id);
+    Case openCase = new Case(Id = TriggerTypes.RandomIdGenerator.get(Case.SObjectType), AccountId = acme.Id);
 
     SOQL.mock('AccountFormerCustomerCaseWriter.openCases').thenReturn(new List<Case>{ openCase });
     DML.mock('triggerUow').allDmls();
@@ -268,7 +268,7 @@ SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 The handler records come from a second query, `'TriggerHandler__mdt'`. Each is attached to the object record whose Id its context field holds, and the org's records can't hold a mocked record's Id, so the `'TriggerObject__mdt'` mock above keeps them out of the test too. Mock `'TriggerHandler__mdt'` only when the test wants handler records. Each mocked row is a plain constructor with the object record's fake Id in its one context field, one row per context, and the list order is the run order:
 
 ```apex
-TriggerObject__mdt accountSetting = new TriggerObject__mdt(Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType), ObjectAPIName__c = 'Account', Bypass__c = false);
+TriggerObject__mdt accountSetting = new TriggerObject__mdt(Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType), ObjectAPIName__c = 'Account', Bypass__c = false);
 
 SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>{ accountSetting });
 SOQL.mock('TriggerHandler__mdt').thenReturn(new List<TriggerHandler__mdt>{ new TriggerHandler__mdt(ApexClassName__c = 'AccountHotRatingPopulator', Bypass__c = true, BeforeUpdate__c = accountSetting.Id) });

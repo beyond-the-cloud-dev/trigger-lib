@@ -3,17 +3,20 @@ private class AccountDemotionValidatorTest {
     @IsTest
     static void addErrorOnBeforeUpdateWithCustomerChangedToProspect() {
         // Setup
-        Account acme = new Account(Name = 'Acme', Type = 'Prospect');
+        Account newAcme = new Account(Name = 'Acme', Type = 'Prospect');
+        Account oldAcme = new Account(Name = 'Acme', Type = 'Customer - Direct');
 
-        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(acme, new Account(Name = 'Acme', Type = 'Customer - Direct'));
+        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(newAcme, oldAcme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountDemotionValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(
             'This account is already Customer - Direct and cannot be moved back to Prospect. Close it as Lost instead.',
-            acme.getErrors()[0].getMessage(),
+            newAcme.getErrors()[0].getMessage(),
             'The error message should match the expected one.'
         );
     }
@@ -21,42 +24,51 @@ private class AccountDemotionValidatorTest {
     @IsTest
     static void addErrorOnBeforeUpdateWithOtherTypeChangedToProspect() {
         // Setup
-        Account acme = new Account(Name = 'Acme', Type = 'Prospect');
+        Account newAcme = new Account(Name = 'Acme', Type = 'Prospect');
+        Account oldAcme = new Account(Name = 'Acme', Type = 'Other');
 
-        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(acme, new Account(Name = 'Acme', Type = 'Other'));
+        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(newAcme, oldAcme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountDemotionValidator());
+        Test.stopTest();
 
         // Verify
-        Assert.isFalse(acme.hasErrors(), 'The non-customer should be accepted.');
+        Assert.isFalse(newAcme.hasErrors(), 'The non-customer should be accepted.');
     }
 
     @IsTest
     static void addErrorOnBeforeUpdateWithBlankTypeChangedToProspect() {
         // Setup
-        Account acme = new Account(Name = 'Acme', Type = 'Prospect');
+        Account newAcme = new Account(Name = 'Acme', Type = 'Prospect');
+        Account oldAcme = new Account(Name = 'Acme');
 
-        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(acme, new Account(Name = 'Acme'));
+        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(newAcme, oldAcme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountDemotionValidator());
+        Test.stopTest();
 
         // Verify
-        Assert.isFalse(acme.hasErrors(), 'The account without a type should be accepted.');
+        Assert.isFalse(newAcme.hasErrors(), 'The account without a type should be accepted.');
     }
 
     @IsTest
     static void addErrorOnBeforeUpdateWithCustomerChangedToOtherType() {
         // Setup
-        Account acme = new Account(Name = 'Acme', Type = 'Other');
+        Account newAcme = new Account(Name = 'Acme', Type = 'Other');
+        Account oldAcme = new Account(Name = 'Acme', Type = 'Customer - Direct');
 
-        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(acme, new Account(Name = 'Acme', Type = 'Customer - Direct'));
+        TriggerOrchestrator.mock().beforeUpdateFor(AccountDemotionValidator.class).with(newAcme, oldAcme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountDemotionValidator());
+        Test.stopTest();
 
         // Verify
-        Assert.isFalse(acme.hasErrors(), 'The customer should be allowed to change to another type.');
+        Assert.isFalse(newAcme.hasErrors(), 'The customer should be allowed to change to another type.');
     }
 }

@@ -743,6 +743,7 @@ public with sharing class TriggerOrchestrator {
         private Map<String, SObjectField> lookupByRelationshipName = new Map<String, SObjectField>();
         private Map<SObjectField, Set<String>> fieldPathsByLookup = new Map<SObjectField, Set<String>>();
         private Map<SObjectField, Map<Id, SObject>> cachedParentsByLookup = new Map<SObjectField, Map<Id, SObject>>();
+        private Map<SObjectField, Map<SObjectType, Set<String>>> fieldPathsByParentTypeByLookup = new Map<SObjectField, Map<SObjectType, Set<String>>>();
 
         private Boolean areSavedRecordsQueried = false;
 
@@ -772,11 +773,10 @@ public with sharing class TriggerOrchestrator {
 
             Integer queriesBefore = Limits.getQueries();
 
-            if (this.lookupsForNewParents.contains(lookupField)) {
-                this.queryNewParentsFromSavedRecords();
-            }
+            this.queryParentsInOneRelationshipQuery(lookupField);
+            this.queryParentsNotQueriedYet(lookupField);
+            this.attachParentsToTriggerRecords(lookupField);
 
-            this.queryAndAttachParents(lookupField);
             this.loadedLookups.add(lookupField);
 
             this.queries += Limits.getQueries() - queriesBefore;
@@ -834,18 +834,76 @@ public with sharing class TriggerOrchestrator {
                 }
 
                 this.lookupByRelationshipName.put(lookupField.getDescribe().getRelationshipName(), lookupField);
-                this.fieldPathsByLookup.get(lookupField).addAll(parentFieldsByLookup.get(lookupField).getFields());
+                this.declareFields(lookupField, parentFieldsByLookup.get(lookupField));
             }
         }
 
-        private void queryNewParentsFromSavedRecords() {
-            if (this.areSavedRecordsQueried || !this.haveTriggeredRecordsIds()) {
+        private void declareFields(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (this.isPolymorphic(lookupField)) {
+                this.requireWhenType(lookupField, parentFields);
+                this.declarePolymorphicFields(lookupField, parentFields);
                 return;
             }
 
+            this.rejectWhenType(lookupField, parentFields);
+            this.declarePlainFields(lookupField, parentFields);
+        }
+
+        private Boolean isPolymorphic(SObjectField lookupField) {
+            return lookupField.getDescribe().getReferenceTo().size() > 1;
+        }
+
+        private void requireWhenType(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (!parentFields.getFields().isEmpty() || parentFields.getPolymorphicFields().isEmpty()) {
+                throw new TriggerTypes.TriggerLibException(
+                    this.context.sObjectType + '.' + lookupField + ' is a polymorphic lookup. Name the parent object before its fields with ParentFields.whenType(SObjectType).'
+                );
+            }
+        }
+
+        private void declarePolymorphicFields(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (!this.fieldPathsByParentTypeByLookup.containsKey(lookupField)) {
+                this.fieldPathsByParentTypeByLookup.put(lookupField, new Map<SObjectType, Set<String>>());
+            }
+
+            Map<SObjectType, Set<String>> fieldPathsByParentType = this.fieldPathsByParentTypeByLookup.get(lookupField);
+            Map<SObjectType, List<String>> fieldsByType = parentFields.getPolymorphicFields();
+
+            for (SObjectType parentType : fieldsByType.keySet()) {
+                if (!fieldPathsByParentType.containsKey(parentType)) {
+                    fieldPathsByParentType.put(parentType, new Set<String>());
+                }
+
+                fieldPathsByParentType.get(parentType).addAll(fieldsByType.get(parentType));
+            }
+        }
+
+        private void rejectWhenType(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (!parentFields.getPolymorphicFields().isEmpty()) {
+                throw new TriggerTypes.TriggerLibException(
+                    this.context.sObjectType + '.' + lookupField + ' is not a polymorphic lookup. Declare its fields without ParentFields.whenType(SObjectType).'
+                );
+            }
+        }
+
+        private void declarePlainFields(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            this.fieldPathsByLookup.get(lookupField).addAll(parentFields.getFields());
+        }
+
+        private void queryParentsInOneRelationshipQuery(SObjectField requestedLookupField) {
+            if (!this.lookupsForNewParents.contains(requestedLookupField) || this.fieldPathsByParentTypeByLookup.containsKey(requestedLookupField)) {
+                return;
+            }
+
+            if (this.areSavedRecordsQueried || this.cannotQueryNewLookupValues()) {
+                return;
+            }
+
+            Set<SObjectField> lookupsReadFromSavedRecords = this.nonPolymorphicLookupsForNewParents();
+
             Set<String> fieldsToQuery = new Set<String>();
 
-            for (SObjectField lookupField : this.lookupsForNewParents) {
+            for (SObjectField lookupField : lookupsReadFromSavedRecords) {
                 fieldsToQuery.addAll(this.getFieldPathsForLookup(lookupField));
             }
 
@@ -857,7 +915,7 @@ public with sharing class TriggerOrchestrator {
                 .mockId('savedTriggerRecords')
                 .toList();
 
-            for (SObjectField lookupField : this.lookupsForNewParents) {
+            for (SObjectField lookupField : lookupsReadFromSavedRecords) {
                 Map<Id, SObject> cachedParentById = this.cachedParentsByLookup.get(lookupField);
                 String relationshipName = lookupField.getDescribe().getRelationshipName();
 
@@ -873,10 +931,21 @@ public with sharing class TriggerOrchestrator {
             this.areSavedRecordsQueried = true;
         }
 
-        private Boolean haveTriggeredRecordsIds() {
-            return this.context.triggerOperation == System.TriggerOperation.AFTER_INSERT ||
-                this.context.triggerOperation == System.TriggerOperation.AFTER_UPDATE ||
-                this.context.triggerOperation == System.TriggerOperation.AFTER_UNDELETE;
+        private Boolean cannotQueryNewLookupValues() {
+            return new List<System.TriggerOperation>{
+                    System.TriggerOperation.BEFORE_INSERT,
+                    System.TriggerOperation.BEFORE_UPDATE,
+                    System.TriggerOperation.BEFORE_DELETE,
+                    System.TriggerOperation.AFTER_DELETE
+                }
+                .contains(this.context.triggerOperation);
+        }
+
+        private Set<SObjectField> nonPolymorphicLookupsForNewParents() {
+            Set<SObjectField> nonPolymorphicLookups = new Set<SObjectField>(this.lookupsForNewParents);
+            nonPolymorphicLookups.removeAll(this.fieldPathsByParentTypeByLookup.keySet());
+
+            return nonPolymorphicLookups;
         }
 
         private Set<String> getFieldPathsForLookup(SObjectField lookupField) {
@@ -890,16 +959,13 @@ public with sharing class TriggerOrchestrator {
             return fieldPaths;
         }
 
-        private void queryAndAttachParents(SObjectField lookupField) {
+        private void queryParentsNotQueriedYet(SObjectField lookupField) {
             Set<Id> parentIdsToQuery = new Set<Id>();
 
             parentIdsToQuery.addAll(this.notQueriedNewParentIds(lookupField, this.context.triggerRecords));
             parentIdsToQuery.addAll(this.notQueriedOldParentIds(lookupField, this.context.triggerRecords));
 
             this.queryParents(lookupField, parentIdsToQuery);
-
-            this.attachNewParents(lookupField, this.context.triggerRecords);
-            this.attachOldParents(lookupField, this.context.triggerRecords);
         }
 
         private Set<Id> notQueriedNewParentIds(SObjectField lookupField, List<TriggerTypes.TriggerRecord> records) {
@@ -947,6 +1013,11 @@ public with sharing class TriggerOrchestrator {
                 return;
             }
 
+            if (this.fieldPathsByParentTypeByLookup.containsKey(lookupField)) {
+                this.queryParentsByType(lookupField, parentIdsToQuery);
+                return;
+            }
+
             Map<Id, SObject> queriedParentById = SOQL.of(lookupField.getDescribe().getReferenceTo()[0])
                 .with(this.fieldPathsByLookup.get(lookupField))
                 .byIds(parentIdsToQuery)
@@ -959,6 +1030,40 @@ public with sharing class TriggerOrchestrator {
             for (Id parentId : parentIdsToQuery) {
                 cachedParentById.put(parentId, queriedParentById.get(parentId));
             }
+        }
+
+        private void queryParentsByType(SObjectField lookupField, Set<Id> parentIdsToQuery) {
+            Map<SObjectType, Set<Id>> parentIdsByType = new Map<SObjectType, Set<Id>>();
+
+            for (Id parentId : parentIdsToQuery) {
+                if (!parentIdsByType.containsKey(parentId.getSObjectType())) {
+                    parentIdsByType.put(parentId.getSObjectType(), new Set<Id>());
+                }
+
+                parentIdsByType.get(parentId.getSObjectType()).add(parentId);
+            }
+
+            Map<SObjectType, Set<String>> fieldPathsByParentType = this.fieldPathsByParentTypeByLookup.get(lookupField);
+            Map<Id, SObject> queriedParentById = new Map<Id, SObject>();
+
+            for (SObjectType parentType : fieldPathsByParentType.keySet()) {
+                if (parentIdsByType.containsKey(parentType)) {
+                    queriedParentById.putAll(
+                        SOQL.of(parentType).with(fieldPathsByParentType.get(parentType)).byIds(parentIdsByType.get(parentType)).systemMode().withoutSharing().toMap()
+                    );
+                }
+            }
+
+            Map<Id, SObject> cachedParentById = this.cachedParentsByLookup.get(lookupField);
+
+            for (Id parentId : parentIdsToQuery) {
+                cachedParentById.put(parentId, queriedParentById.get(parentId));
+            }
+        }
+
+        private void attachParentsToTriggerRecords(SObjectField lookupField) {
+            this.attachNewParents(lookupField, this.context.triggerRecords);
+            this.attachOldParents(lookupField, this.context.triggerRecords);
         }
 
         private void attachNewParents(SObjectField lookupField, List<TriggerTypes.TriggerRecord> records) {
@@ -1210,7 +1315,9 @@ public with sharing class TriggerOrchestrator {
             List<MockedContext> mockedContexts = this.mockedContextsByClassName.get(className);
 
             if (mockedContexts == null) {
-                throw new TriggerTypes.TriggerLibException('No trigger context is mocked for ' + className + '. Call TriggerOrchestrator.mock() for this handler before running the test.');
+                throw new TriggerTypes.TriggerLibException(
+                    'No trigger context is mocked for ' + className + '. Call TriggerOrchestrator.mock() for this handler before running the test.'
+                );
             }
 
             return mockedContexts.size() > 1 ? mockedContexts.remove(0) : mockedContexts[0];
@@ -1293,11 +1400,12 @@ public with sharing class TriggerOrchestrator {
         }
 
         protected void addParents(SObjectField lookupField, List<SObject> parents) {
-            SObjectType parentType = lookupField.getDescribe().getReferenceTo()[0];
-            List<SObject> parentsOfType = this.parentsByType.get(parentType) ?? new List<SObject>();
+            for (SObject parent : parents) {
+                List<SObject> parentsOfType = this.parentsByType.get(parent.getSObjectType()) ?? new List<SObject>();
 
-            parentsOfType.addAll(parents);
-            this.parentsByType.put(parentType, parentsOfType);
+                parentsOfType.add(parent);
+                this.parentsByType.put(parent.getSObjectType(), parentsOfType);
+            }
         }
 
         protected List<SObject> assignIds(List<SObject> records) {

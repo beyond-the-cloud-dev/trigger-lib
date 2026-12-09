@@ -4087,6 +4087,51 @@ private class TriggerTypesTest {
     }
 
     @IsTest
+    static void whenTypeWithTwoObjects() {
+        // Test
+        Map<SObjectType, List<String>> fieldsByType = TriggerTypes.ParentFields.whenType(Account.SObjectType)
+            .with(Account.Type)
+            .whenType(Opportunity.SObjectType)
+            .with(Opportunity.StageName)
+            .getPolymorphicFields();
+
+        // Verify
+        Assert.areEqual(
+            new Map<SObjectType, List<String>>{ Account.SObjectType => new List<String>{ 'Type' }, Opportunity.SObjectType => new List<String>{ 'StageName' } },
+            fieldsByType,
+            'The fields should belong to the object named before them.'
+        );
+    }
+
+    @IsTest
+    static void whenTypeWithRepeatedObject() {
+        // Test
+        Map<SObjectType, List<String>> fieldsByType = TriggerTypes.ParentFields.whenType(Account.SObjectType)
+            .with(Account.Name)
+            .whenType(Opportunity.SObjectType)
+            .with(Opportunity.StageName)
+            .whenType(Account.SObjectType)
+            .with(Account.Type)
+            .getPolymorphicFields();
+
+        // Verify
+        Assert.areEqual(new List<String>{ 'Name', 'Type' }, fieldsByType.get(Account.SObjectType), 'The fields of a repeated object should be kept.');
+    }
+
+    @IsTest
+    static void whenTypeWithRelationshipField() {
+        // Test
+        Map<SObjectType, List<String>> fieldsByType = TriggerTypes.ParentFields.whenType(Contact.SObjectType).with('Account', Account.Name).getPolymorphicFields();
+
+        // Verify
+        Assert.areEqual(
+            new Map<SObjectType, List<String>>{ Contact.SObjectType => new List<String>{ 'Account.Name' } },
+            fieldsByType,
+            'The relationship field should belong to the object named before it.'
+        );
+    }
+
+    @IsTest
     static void providedRecordsGetFirstWhereKeyEquals() {
         // Setup
         Id accountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);

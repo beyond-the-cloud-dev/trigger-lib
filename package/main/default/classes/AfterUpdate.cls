@@ -386,11 +386,11 @@ global class AfterUpdate {
         }
 
         public List<AfterUpdate.Handler> afterUpdateHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.AfterUpdate) {
-                return ((TriggerOrchestrator.AfterUpdate) this.handlerOrOrchestrator).afterUpdateHandlers();
+            if (this.handler instanceof TriggerOrchestrator.AfterUpdate) {
+                return ((TriggerOrchestrator.AfterUpdate) this.handler).afterUpdateHandlers();
             }
 
-            return new List<AfterUpdate.Handler>{ (AfterUpdate.Handler) this.handlerOrOrchestrator };
+            return new List<AfterUpdate.Handler>{ (AfterUpdate.Handler) this.handler };
         }
     }
 }

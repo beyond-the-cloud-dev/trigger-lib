@@ -314,11 +314,11 @@ global class AfterInsert {
         }
 
         public List<AfterInsert.Handler> afterInsertHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.AfterInsert) {
-                return ((TriggerOrchestrator.AfterInsert) this.handlerOrOrchestrator).afterInsertHandlers();
+            if (this.handler instanceof TriggerOrchestrator.AfterInsert) {
+                return ((TriggerOrchestrator.AfterInsert) this.handler).afterInsertHandlers();
             }
 
-            return new List<AfterInsert.Handler>{ (AfterInsert.Handler) this.handlerOrOrchestrator };
+            return new List<AfterInsert.Handler>{ (AfterInsert.Handler) this.handler };
         }
     }
 }

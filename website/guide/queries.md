@@ -8,7 +8,7 @@ The library calls a handler's predicate and action once per record, so your own 
 
 | You need | Use | It costs |
 |---|---|---|
-| Fields of the record a lookup points to | [ParentQuery](#parents) | at most 1 query per lookup per chunk, shared by all handlers |
+| Fields of the record a lookup points to | [ParentQuery](#parents) | at most 1 query per lookup per chunk, or per object on a polymorphic lookup, shared by all handlers |
 | Configuration that doesn't depend on the trigger records | [A static variable](#configuration) | 1 query per transaction, or none |
 | Children, siblings, records matched by value, or configuration that depends on the trigger records | [RelatedQuery](#related) | what its `query` runs, once per handler per chunk |
 
@@ -38,10 +38,10 @@ public with sharing class ContactDescriptionPopulator implements BeforeInsert.Po
 - **Loaded on the first read.** Nothing is queried until a handler calls `getNewParent` or `getOldParent`. A read in a predicate queries even when no record qualifies, so put cheaper conditions first: Apex stops evaluating `&&` at the first false operand.
 - **Every record at once.** The first read loads the parents of every record in the chunk, qualified or not. Later handlers read them from memory.
 - **Registered updates show.** A Writer's `toUpdate` of a loaded parent on the shared unit of work changes it in memory, so later reads in the run see the new values. See [Unit of Work](/guide/unit-of-work#when-it-commits).
-- **One query in after insert, after update and after undelete.** The library queries the trigger records once and reads every ParentQuery parent through relationship fields, such as `SELECT Account.Name, Owner.Email FROM Contact WHERE Id IN :ids`.
+- **One query in after insert, after update and after undelete.** The library queries the trigger records once and reads every ParentQuery parent through relationship fields, such as `SELECT Account.Name, Owner.Email FROM Contact WHERE Id IN :ids`. A polymorphic lookup is left out and loads by Id, one query per object.
 - **The parent before the save.** In the update and delete contexts, declare a PriorParentQuery and read `record.getOldParent(…)`.
 
-Fields and grandparents: [TriggerTypes.ParentFields](/api/parent-fields).
+Fields and grandparents: [TriggerTypes.ParentFields](/api/parent-fields). Lookups to several objects, such as `Task.WhatId`: [Polymorphic Lookups](/api/parent-fields#polymorphic-lookups).
 
 ## Configuration {#configuration}
 

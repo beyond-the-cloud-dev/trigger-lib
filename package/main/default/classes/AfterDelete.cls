@@ -314,11 +314,11 @@ global class AfterDelete {
         }
 
         public List<AfterDelete.Handler> afterDeleteHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.AfterDelete) {
-                return ((TriggerOrchestrator.AfterDelete) this.handlerOrOrchestrator).afterDeleteHandlers();
+            if (this.handler instanceof TriggerOrchestrator.AfterDelete) {
+                return ((TriggerOrchestrator.AfterDelete) this.handler).afterDeleteHandlers();
             }
 
-            return new List<AfterDelete.Handler>{ (AfterDelete.Handler) this.handlerOrOrchestrator };
+            return new List<AfterDelete.Handler>{ (AfterDelete.Handler) this.handler };
         }
     }
 }

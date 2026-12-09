@@ -112,6 +112,7 @@ static void writeOnAfterInsertWithActiveAccountOwner() {
 - **Nest a grandparent** inside the parent, as `Owner` above.
 - **Pass the old parents too for a PriorParentQuery.** Set the lookup on the old row and pass both parents, such as `withParent(Account.OwnerId, new List<User>{ newOwner, oldOwner })`.
 - **Parents of one type share one mock.** Each lookup still picks its parent by Id, so two lookups to Account work side by side.
+- **One list for a polymorphic lookup.** Pass the parents of every object together, such as `withParent(Task.WhatId, new List<SObject>{ acme, renewal })`. Each comes back from the query of its own object.
 - **No query reaches the org.** In after insert, after update and after undelete, parents are normally read through one query on the saved rows. `runTestFor` mocks that query too, so every parent comes from `withParent`.
 
 ## Related Records {#related}

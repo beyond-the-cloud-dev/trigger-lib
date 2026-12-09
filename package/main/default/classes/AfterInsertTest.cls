@@ -673,6 +673,48 @@ private class AfterInsertTest {
     }
 
     @IsTest
+    static void parentQueryOfPolymorphicLookup() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        User owner = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Department = 'Support');
+
+        TriggerOrchestrator.mock().afterInsertFor(OwnerDepartmentWriter.class).with(new Case(Subject = 'Login', OwnerId = owner.Id)).withParent(Case.OwnerId, owner);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new OwnerDepartmentWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Support',
+            TriggerOrchestrator.mock().retrieveResultsFor(OwnerDepartmentWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the owner department.'
+        );
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookupWithoutSavedRecordsQuery() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        User owner = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Department = 'Support');
+
+        TriggerOrchestrator.mock().afterInsertFor(OwnerDepartmentWriter.class).with(new Case(Subject = 'Login', OwnerId = owner.Id)).withParent(Case.OwnerId, owner);
+
+        // Test
+        Test.startTest();
+        Integer queriesBefore = SOQL.getQueries();
+        TriggerOrchestrator.runTestFor(new OwnerDepartmentWriter());
+        Integer queriesAfter = SOQL.getQueries();
+        Test.stopTest();
+
+        // Verify
+        Assert.areEqual(1, queriesAfter - queriesBefore, 'The owner should be queried by Id only.');
+    }
+
+    @IsTest
     static void relatedQuery() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
@@ -1131,6 +1173,20 @@ private class AfterInsertTest {
 
         public void writeOnAfterInsert(TriggerTypes.InsertRecord record, TriggerTypes.UnitOfWork unitOfWork) {
             unitOfWork.toInsert(new Task(Subject = (String) record.getNewParent(Contact.AccountId)?.get(Account.Name)));
+        }
+    }
+
+    private class OwnerDepartmentWriter implements AfterInsert.Writer, AfterInsert.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnAfterInsert() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Case.OwnerId => TriggerTypes.ParentFields.whenType(User.SObjectType).with(User.Department) };
+        }
+
+        public Boolean writeOnAfterInsertWhen(TriggerTypes.InsertRecord record) {
+            return record.equals(Case.Subject, 'Login');
+        }
+
+        public void writeOnAfterInsert(TriggerTypes.InsertRecord record, TriggerTypes.UnitOfWork unitOfWork) {
+            unitOfWork.toInsert(new Task(Subject = ((User) record.getNewParent(Case.OwnerId))?.Department));
         }
     }
 

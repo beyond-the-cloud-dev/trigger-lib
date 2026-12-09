@@ -314,11 +314,11 @@ public class AfterUndelete {
         }
 
         public List<AfterUndelete.Handler> afterUndeleteHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.AfterUndelete) {
-                return ((TriggerOrchestrator.AfterUndelete) this.handlerOrOrchestrator).afterUndeleteHandlers();
+            if (this.handler instanceof TriggerOrchestrator.AfterUndelete) {
+                return ((TriggerOrchestrator.AfterUndelete) this.handler).afterUndeleteHandlers();
             }
 
-            return new List<AfterUndelete.Handler>{ (AfterUndelete.Handler) this.handlerOrOrchestrator };
+            return new List<AfterUndelete.Handler>{ (AfterUndelete.Handler) this.handler };
         }
     }
 }

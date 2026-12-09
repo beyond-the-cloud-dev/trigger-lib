@@ -294,11 +294,11 @@ global class BeforeInsert {
         }
 
         public List<BeforeInsert.Handler> beforeInsertHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.BeforeInsert) {
-                return ((TriggerOrchestrator.BeforeInsert) this.handlerOrOrchestrator).beforeInsertHandlers();
+            if (this.handler instanceof TriggerOrchestrator.BeforeInsert) {
+                return ((TriggerOrchestrator.BeforeInsert) this.handler).beforeInsertHandlers();
             }
 
-            return new List<BeforeInsert.Handler>{ (BeforeInsert.Handler) this.handlerOrOrchestrator };
+            return new List<BeforeInsert.Handler>{ (BeforeInsert.Handler) this.handler };
         }
     }
 }

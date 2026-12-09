@@ -628,9 +628,12 @@ public with sharing class TriggerTypes {
         ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4);
         ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5);
         ParentFields with(String relationshipName, Iterable<SObjectField> fields);
+        // Polymorphic
+        ParentFields whenType(SObjectType sObjectType);
 
         // for private use only
         List<String> getFields();
+        Map<SObjectType, List<String>> getPolymorphicFields();
     }
 
     public interface RelatedRecords {
@@ -1441,94 +1444,111 @@ public with sharing class TriggerTypes {
     }
 
     private class TriggerParentFields implements ParentFields {
-        private List<String> fields = new List<String>();
+        private PlainParentFields plainParentFields = new PlainParentFields();
+        private List<PolymorphicParentFields> polymorphicParentFields = new List<PolymorphicParentFields>();
 
         public ParentFields with(SObjectField field) {
-            this.fields.add(field.toString());
+            if (this.polymorphicParentFields.isEmpty()) {
+                this.plainParentFields.fields.add(field.toString());
+                return this;
+            }
+
+            this.polymorphicParentFields.get(this.polymorphicParentFields.size() - 1).fields.add(field.toString());
+
             return this;
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            return this;
+            return this.with(field1).with(field2);
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2, SObjectField field3) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            this.fields.add(field3.toString());
-            return this;
+            return this.with(field1).with(field2).with(field3);
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            this.fields.add(field3.toString());
-            this.fields.add(field4.toString());
-            return this;
+            return this.with(field1).with(field2).with(field3).with(field4);
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            this.fields.add(field3.toString());
-            this.fields.add(field4.toString());
-            this.fields.add(field5.toString());
-            return this;
+            return this.with(field1).with(field2).with(field3).with(field4).with(field5);
         }
 
         public ParentFields with(Iterable<SObjectField> fields) {
             for (SObjectField field : fields) {
-                this.fields.add(field.toString());
+                this.with(field);
             }
             return this;
         }
 
         public ParentFields with(String relationshipName, SObjectField field) {
-            this.fields.add(relationshipName + '.' + field.toString());
+            if (this.polymorphicParentFields.isEmpty()) {
+                this.plainParentFields.fields.add(relationshipName + '.' + field.toString());
+                return this;
+            }
+
+            this.polymorphicParentFields.get(this.polymorphicParentFields.size() - 1).fields.add(relationshipName + '.' + field.toString());
+
             return this;
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2);
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            this.fields.add(relationshipName + '.' + field3.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2).with(relationshipName, field3);
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            this.fields.add(relationshipName + '.' + field3.toString());
-            this.fields.add(relationshipName + '.' + field4.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2).with(relationshipName, field3).with(relationshipName, field4);
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            this.fields.add(relationshipName + '.' + field3.toString());
-            this.fields.add(relationshipName + '.' + field4.toString());
-            this.fields.add(relationshipName + '.' + field5.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2).with(relationshipName, field3).with(relationshipName, field4).with(relationshipName, field5);
         }
 
         public ParentFields with(String relationshipName, Iterable<SObjectField> fields) {
             for (SObjectField field : fields) {
-                this.fields.add(relationshipName + '.' + field.toString());
+                this.with(relationshipName, field);
             }
             return this;
         }
 
+        public ParentFields whenType(SObjectType sObjectType) {
+            this.polymorphicParentFields.add(new PolymorphicParentFields(sObjectType));
+            return this;
+        }
+
         public List<String> getFields() {
-            return this.fields;
+            return this.plainParentFields.fields;
+        }
+
+        public Map<SObjectType, List<String>> getPolymorphicFields() {
+            Map<SObjectType, List<String>> fieldsByType = new Map<SObjectType, List<String>>();
+
+            for (PolymorphicParentFields parentFields : this.polymorphicParentFields) {
+                if (!fieldsByType.containsKey(parentFields.sObjectType)) {
+                    fieldsByType.put(parentFields.sObjectType, new List<String>());
+                }
+
+                fieldsByType.get(parentFields.sObjectType).addAll(parentFields.fields);
+            }
+
+            return fieldsByType;
+        }
+    }
+
+    private class PlainParentFields {
+        private List<String> fields = new List<String>();
+    }
+
+    private class PolymorphicParentFields {
+        private SObjectType sObjectType;
+        private List<String> fields = new List<String>();
+
+        public PolymorphicParentFields(SObjectType sObjectType) {
+            this.sObjectType = sObjectType;
         }
     }
 

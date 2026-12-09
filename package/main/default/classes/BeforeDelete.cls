@@ -315,11 +315,11 @@ global class BeforeDelete {
         }
 
         public List<BeforeDelete.Handler> beforeDeleteHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.BeforeDelete) {
-                return ((TriggerOrchestrator.BeforeDelete) this.handlerOrOrchestrator).beforeDeleteHandlers();
+            if (this.handler instanceof TriggerOrchestrator.BeforeDelete) {
+                return ((TriggerOrchestrator.BeforeDelete) this.handler).beforeDeleteHandlers();
             }
 
-            return new List<BeforeDelete.Handler>{ (BeforeDelete.Handler) this.handlerOrOrchestrator };
+            return new List<BeforeDelete.Handler>{ (BeforeDelete.Handler) this.handler };
         }
     }
 }

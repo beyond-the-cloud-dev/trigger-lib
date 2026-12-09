@@ -350,11 +350,11 @@ public class BeforeUpdate {
         }
 
         public List<BeforeUpdate.Handler> beforeUpdateHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.BeforeUpdate) {
-                return ((TriggerOrchestrator.BeforeUpdate) this.handlerOrOrchestrator).beforeUpdateHandlers();
+            if (this.handler instanceof TriggerOrchestrator.BeforeUpdate) {
+                return ((TriggerOrchestrator.BeforeUpdate) this.handler).beforeUpdateHandlers();
             }
 
-            return new List<BeforeUpdate.Handler>{ (BeforeUpdate.Handler) this.handlerOrOrchestrator };
+            return new List<BeforeUpdate.Handler>{ (BeforeUpdate.Handler) this.handler };
         }
     }
 }

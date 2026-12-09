@@ -300,6 +300,7 @@ public class AfterInsert {
 
         public TriggerOrchestrator.AfterInsertMockable with(List<SObject> rows) {
             this.newRecords.addAll(this.assignIds(rows));
+
             return this;
         }
 

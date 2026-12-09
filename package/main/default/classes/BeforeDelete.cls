@@ -301,6 +301,7 @@ global class BeforeDelete {
 
         public TriggerOrchestrator.BeforeDeleteMockable with(List<SObject> rows) {
             this.oldRecords.addAll(this.assignIds(rows));
+
             return this;
         }
 

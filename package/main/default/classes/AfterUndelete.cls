@@ -300,6 +300,7 @@ global class AfterUndelete {
 
         public TriggerOrchestrator.AfterUndeleteMockable with(List<SObject> rows) {
             this.newRecords.addAll(this.assignIds(rows));
+
             return this;
         }
 

@@ -369,8 +369,10 @@ global class AfterUpdate {
 
         public TriggerOrchestrator.AfterUpdateMockable with(List<SObject> newRows, List<SObject> oldRows) {
             this.shareIds(newRows, oldRows);
+
             this.newRecords.addAll(newRows);
             this.oldRecords.addAll(oldRows);
+
             return this;
         }
 

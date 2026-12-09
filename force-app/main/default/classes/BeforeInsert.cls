@@ -280,6 +280,7 @@ public class BeforeInsert {
 
         public TriggerOrchestrator.BeforeInsertMockable with(List<SObject> rows) {
             this.newRecords.addAll(rows);
+
             return this;
         }
 

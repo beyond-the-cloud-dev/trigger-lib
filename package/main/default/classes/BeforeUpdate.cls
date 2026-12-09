@@ -333,8 +333,10 @@ global class BeforeUpdate {
 
         public TriggerOrchestrator.BeforeUpdateMockable with(List<SObject> newRows, List<SObject> oldRows) {
             this.shareIds(newRows, oldRows);
+
             this.newRecords.addAll(newRows);
             this.oldRecords.addAll(oldRows);
+
             return this;
         }
 

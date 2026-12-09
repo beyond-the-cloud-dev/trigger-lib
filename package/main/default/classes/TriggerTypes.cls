@@ -656,19 +656,26 @@ global with sharing class TriggerTypes {
     private static RecordsAggregator RecordsAggregator = new RecordsAggregator();
     global static RandomIdGenerator RandomIdGenerator = new RandomIdGenerator();
 
-    public static List<TriggerRecord> toTriggerRecords(List<SObject> newRecords, List<SObject> oldRecords) {
+    public static List<TriggerRecord> toTriggerRecords(System.TriggerOperation triggerOperation, List<SObject> newRecords, List<SObject> oldRecords) {
         List<TriggerRecord> triggerRecords = new List<TriggerRecord>();
 
         Integer recordCount = (newRecords ?? oldRecords)?.size() ?? 0;
 
         for (Integer i = 0; i < recordCount; i++) {
-            triggerRecords.add(new TriggerRecord(newRecords?.get(i), oldRecords?.get(i)));
+            switch on triggerOperation {
+                when AFTER_INSERT, AFTER_UPDATE {
+                    triggerRecords.add(new ReadOnlyTriggerRecord(newRecords?.get(i), oldRecords?.get(i)));
+                }
+                when else {
+                    triggerRecords.add(new TriggerRecord(newRecords?.get(i), oldRecords?.get(i)));
+                }
+            }
         }
 
         return triggerRecords;
     }
 
-    public class TriggerRecord implements TriggerTypes.InsertRecord, TriggerTypes.RejectableInsertRecord, TriggerTypes.UpdateRecord, TriggerTypes.RejectableUpdateRecord, TriggerTypes.DeleteRecord, TriggerTypes.RejectableDeleteRecord, TriggerTypes.UndeleteRecord {
+    public virtual class TriggerRecord implements TriggerTypes.InsertRecord, TriggerTypes.RejectableInsertRecord, TriggerTypes.UpdateRecord, TriggerTypes.RejectableUpdateRecord, TriggerTypes.DeleteRecord, TriggerTypes.RejectableDeleteRecord, TriggerTypes.UndeleteRecord {
         private SObject newRecord;
         private SObject oldRecord;
 
@@ -1040,7 +1047,7 @@ global with sharing class TriggerTypes {
             return related;
         }
 
-        public void put(SObjectField field, Object value) {
+        public virtual void put(SObjectField field, Object value) {
             this.newRecord.put(field, value);
         }
 
@@ -1104,6 +1111,18 @@ global with sharing class TriggerTypes {
 
         public void setRelatedLoader(RelatedLoader relatedLoader) {
             this.relatedLoader = relatedLoader;
+        }
+    }
+
+    public class ReadOnlyTriggerRecord extends TriggerRecord {
+        public ReadOnlyTriggerRecord(SObject newRow, SObject oldRow) {
+            super(newRow, oldRow);
+        }
+
+        // throws only in after context
+        // to fix issue that mocked record cannot be read-only
+        public override void put(SObjectField field, Object value) {
+            throw new FinalException('Record is read-only');
         }
     }
 

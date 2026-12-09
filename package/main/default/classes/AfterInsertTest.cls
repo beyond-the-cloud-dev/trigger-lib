@@ -632,6 +632,24 @@ private class AfterInsertTest {
     }
 
     @IsTest
+    static void writerGetsReadOnlyRecord() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(RecordCapturingWriter.class).with(new Contact(LastName = 'Doe'));
+
+        RecordCapturingWriter writer = new RecordCapturingWriter();
+
+        // Test
+        TriggerOrchestrator.runTestFor(writer);
+
+        // Verify
+        // ReadOnlyTriggerRecord.put throws FinalException, which cannot be caught, so the test checks the record type instead.
+        Assert.isInstanceOfType(writer.capturedRecord, TriggerTypes.ReadOnlyTriggerRecord.class, 'The writer should get a read-only record in after insert.');
+    }
+
+    @IsTest
     static void parentQuery() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
@@ -1087,6 +1105,18 @@ private class AfterInsertTest {
 
         public void finalizeOnAfterInsert(TriggerTypes.InsertRecords records) {
             this.accounts = [SELECT COUNT() FROM Account];
+        }
+    }
+
+    private class RecordCapturingWriter implements AfterInsert.Writer {
+        public TriggerTypes.InsertRecord capturedRecord;
+
+        public Boolean writeOnAfterInsertWhen(TriggerTypes.InsertRecord record) {
+            return true;
+        }
+
+        public void writeOnAfterInsert(TriggerTypes.InsertRecord record, TriggerTypes.UnitOfWork unitOfWork) {
+            this.capturedRecord = record;
         }
     }
 

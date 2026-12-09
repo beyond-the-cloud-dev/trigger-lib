@@ -300,6 +300,7 @@ public class AfterDelete {
 
         public TriggerOrchestrator.AfterDeleteMockable with(List<SObject> rows) {
             this.oldRecords.addAll(this.assignIds(rows));
+
             return this;
         }
 

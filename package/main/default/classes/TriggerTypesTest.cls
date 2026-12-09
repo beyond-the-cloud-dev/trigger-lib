@@ -4677,10 +4677,37 @@ private class TriggerTypesTest {
         List<Contact> oldContacts = new List<Contact>{ new Contact(LastName = 'First Before'), new Contact(LastName = 'Second Before') };
 
         // Test
-        List<TriggerTypes.TriggerRecord> records = TriggerTypes.toTriggerRecords(newContacts, oldContacts);
+        List<TriggerTypes.TriggerRecord> records = TriggerTypes.toTriggerRecords(System.TriggerOperation.BEFORE_UPDATE, newContacts, oldContacts);
 
         // Verify
         Assert.isTrue(records[1].isChangedFromTo(Contact.LastName, 'Second Before', 'Second'), 'The new and old records should be paired by position.');
+    }
+
+    @IsTest
+    static void toTriggerRecordsInAfterInsert() {
+        // Setup
+        List<Contact> newContacts = new List<Contact>{ new Contact(LastName = 'New') };
+
+        // Test
+        List<TriggerTypes.TriggerRecord> records = TriggerTypes.toTriggerRecords(System.TriggerOperation.AFTER_INSERT, newContacts, null);
+
+        // Verify
+        // ReadOnlyTriggerRecord.put throws FinalException, which cannot be caught, so the test checks the record type instead.
+        Assert.isInstanceOfType(records[0], TriggerTypes.ReadOnlyTriggerRecord.class, 'Records in after insert should be read-only.');
+    }
+
+    @IsTest
+    static void toTriggerRecordsInAfterUpdate() {
+        // Setup
+        List<Contact> newContacts = new List<Contact>{ new Contact(LastName = 'New') };
+        List<Contact> oldContacts = new List<Contact>{ new Contact(LastName = 'Old') };
+
+        // Test
+        List<TriggerTypes.TriggerRecord> records = TriggerTypes.toTriggerRecords(System.TriggerOperation.AFTER_UPDATE, newContacts, oldContacts);
+
+        // Verify
+        // ReadOnlyTriggerRecord.put throws FinalException, which cannot be caught, so the test checks the record type instead.
+        Assert.isInstanceOfType(records[0], TriggerTypes.ReadOnlyTriggerRecord.class, 'Records in after update should be read-only.');
     }
 
     private class TestRelatedLoader implements TriggerTypes.RelatedLoader {

@@ -88,8 +88,8 @@ public with sharing class TriggerOrchestrator {
     }
 
     @TestVisible
-    private static void runTestFor(Object handlerOrOrchestrator) {
-        TriggerOrchestrator.triggerMock.nextContextFor(handlerOrOrchestrator).run(handlerOrOrchestrator);
+    private static void runTestFor(Object handler) {
+        TriggerOrchestrator.triggerMock.nextContextFor(handler).run(handler);
     }
 
     @TestVisible
@@ -263,7 +263,7 @@ public with sharing class TriggerOrchestrator {
         public List<TriggerTypes.TriggerRecord> triggerRecords {
             get {
                 if (this.triggerRecords == null) {
-                    this.triggerRecords = TriggerTypes.toTriggerRecords(this.newRecords, this.oldRecords);
+                    this.triggerRecords = TriggerTypes.toTriggerRecords(this.triggerOperation, this.newRecords, this.oldRecords);
                 }
                 return this.triggerRecords;
             }
@@ -854,7 +854,7 @@ public with sharing class TriggerOrchestrator {
                 .byIds(this.context.newRecords)
                 .systemMode()
                 .withoutSharing()
-                .mockId('SavedTriggerRecords')
+                .mockId('savedTriggerRecords')
                 .toList();
 
             for (SObjectField lookupField : this.lookupsForNewParents) {
@@ -1205,12 +1205,12 @@ public with sharing class TriggerOrchestrator {
             return new MockedResults();
         }
 
-        public MockedContext nextContextFor(Object handlerOrOrchestrator) {
-            String className = String.valueOf(handlerOrOrchestrator).substringBefore(':');
+        public MockedContext nextContextFor(Object handler) {
+            String className = String.valueOf(handler).substringBefore(':');
             List<MockedContext> mockedContexts = this.mockedContextsByClassName.get(className);
 
             if (mockedContexts == null) {
-                throw new TriggerTypes.TriggerLibException('No trigger context is mocked for ' + className + '.');
+                throw new TriggerTypes.TriggerLibException('No trigger context is mocked for ' + className + '. Call TriggerOrchestrator.mock() for this handler before running the test.');
             }
 
             return mockedContexts.size() > 1 ? mockedContexts.remove(0) : mockedContexts[0];
@@ -1263,20 +1263,18 @@ public with sharing class TriggerOrchestrator {
 
         protected Map<SObjectType, List<SObject>> parentsByType = new Map<SObjectType, List<SObject>>();
 
-        protected Object handlerOrOrchestrator;
+        protected Object handler;
 
         public MockedContext(System.TriggerOperation triggerOperation) {
             this.triggerOperation = triggerOperation;
         }
 
-        public void run(Object handlerOrOrchestrator) {
-            this.handlerOrOrchestrator = handlerOrOrchestrator;
+        public void run(Object handler) {
+            this.handler = handler;
 
-            for (SObjectType parentType : this.parentsByType.keySet()) {
-                SOQL.mock(parentType).thenReturn(this.typed(this.parentsByType.get(parentType)));
-            }
+            this.mockParentQueries();
 
-            SOQL.mock('SavedTriggerRecords').thenReturn(new List<SObject>());
+            SOQL.mock('savedTriggerRecords').thenReturn(new List<SObject>());
             DML.mock('triggerUow').allDmls();
 
             TriggerOrchestrator orchestrator = new TriggerOrchestrator(this);
@@ -1286,6 +1284,12 @@ public with sharing class TriggerOrchestrator {
             orchestrator.context.oldRecords = this.typed(this.oldRecords);
 
             orchestrator.run();
+        }
+
+        private void mockParentQueries() {
+            for (SObjectType parentType : this.parentsByType.keySet()) {
+                SOQL.mock(parentType).thenReturn(this.typed(this.parentsByType.get(parentType)));
+            }
         }
 
         protected void addParents(SObjectField lookupField, List<SObject> parents) {

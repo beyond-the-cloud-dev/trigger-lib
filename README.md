@@ -26,21 +26,7 @@ Trigger Lib is part of [Apex Fluently](https://apexfluently.beyondthecloud.dev/)
 
 ```apex
 trigger AccountTrigger on Account(before insert, after insert, before update, after update, before delete, after delete, after undelete) {
-    TriggerOrchestrator.run(new AccountTriggerOrchestrator());
-}
-```
-
-**Orchestrator**
-
-```apex
-public with sharing class AccountTriggerOrchestrator implements TriggerOrchestrator.BeforeInsert, TriggerOrchestrator.AfterInsert {
-    public List<BeforeInsert.Handler> beforeInsertHandlers() {
-        return new List<BeforeInsert.Handler>{ new AccountRatingPopulator(), new AccountCustomerDataValidator() };
-    }
-
-    public List<AfterInsert.Handler> afterInsertHandlers() {
-        return new List<AfterInsert.Handler>{ new AccountWelcomeTaskWriter() };
-    }
+    TriggerOrchestrator.runFromMetadata();
 }
 ```
 
@@ -88,7 +74,14 @@ public with sharing class AccountWelcomeTaskWriter implements AfterInsert.Writer
         Account newAccount = (Account) record.getNewSObject();
         User owner = (User) record.getNewParent(Account.OwnerId);
 
-        unitOfWork.toInsert(new Task(WhatId = record.getId(), OwnerId = newAccount.OwnerId, Subject = 'Onboarding call - ' + newAccount.Name, Description = 'Assigned to ' + owner?.Name));
+        unitOfWork.toInsert(
+            new Task(
+                WhatId = record.getId(), 
+                OwnerId = record.get(Account.OwnerId), 
+                Subject = 'Onboarding call:' + record.get(Account.Name), 
+                Description = 'Assigned to ' + owner?.Name
+            )
+        );
     }
 }
 ```

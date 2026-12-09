@@ -235,7 +235,7 @@ global class AfterUndelete {
             }
 
             TriggerTypes.UndeleteRecords undeleteRecords = new TriggerTypes.UndeleteTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(undeleteRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(undeleteRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -310,6 +310,15 @@ global class AfterUndelete {
 
         public TriggerOrchestrator.AfterUndeleteMockable withParent(SObjectField lookupField, List<SObject> parents) {
             this.addParents(lookupField, parents);
+            return this;
+        }
+
+        public TriggerOrchestrator.AfterUndeleteMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.AfterUndeleteMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
             return this;
         }
 

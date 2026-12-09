@@ -499,6 +499,21 @@ private class BeforeDeleteTest {
     }
 
     @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
+
+        TriggerOrchestrator.mock().beforeDeleteFor(RelatedAccountDeletionBlocker.class).with(doe).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountDeletionBlocker());
+
+        // Verify
+        Assert.areEqual('Contacts of Acme cannot be deleted.', doe.getErrors()[0].getMessage(), 'The mocked related account should be served.');
+    }
+
+    @IsTest
     static void mockWithFakeId() {
         // Setup
         Contact doe = new Contact(LastName = 'Doe');

@@ -235,7 +235,7 @@ public class BeforeInsert {
             }
 
             TriggerTypes.InsertRecords insertRecords = new TriggerTypes.InsertTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(insertRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(insertRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -290,6 +290,15 @@ public class BeforeInsert {
 
         public TriggerOrchestrator.BeforeInsertMockable withParent(SObjectField lookupField, List<SObject> parents) {
             this.addParents(lookupField, parents);
+            return this;
+        }
+
+        public TriggerOrchestrator.BeforeInsertMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.BeforeInsertMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
             return this;
         }
 

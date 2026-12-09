@@ -236,7 +236,7 @@ global class BeforeDelete {
             }
 
             TriggerTypes.DeleteRecords deleteRecords = new TriggerTypes.DeleteTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(deleteRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(deleteRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -311,6 +311,15 @@ global class BeforeDelete {
 
         public TriggerOrchestrator.BeforeDeleteMockable withParent(SObjectField lookupField, List<SObject> parents) {
             this.addParents(lookupField, parents);
+            return this;
+        }
+
+        public TriggerOrchestrator.BeforeDeleteMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.BeforeDeleteMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
             return this;
         }
 

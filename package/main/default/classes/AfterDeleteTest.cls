@@ -727,6 +727,24 @@ private class AfterDeleteTest {
         );
     }
 
+    @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+
+        TriggerOrchestrator.mock().afterDeleteFor(RelatedAccountNameWriter.class).with(new Contact(LastName = 'Doe', AccountId = acme.Id)).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked related account should be served.'
+        );
+    }
+
     private class OperationStamper implements AfterDelete.Writer {
         public Boolean writeOnAfterDeleteWhen(TriggerTypes.DeleteRecord record) {
             return record.equals(Contact.LastName, 'Doe');

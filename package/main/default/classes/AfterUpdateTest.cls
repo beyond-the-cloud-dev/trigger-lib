@@ -1154,9 +1154,8 @@ private class AfterUpdateTest {
 
         Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
-        SOQL.mock('SavedTriggerRecords').thenReturn(new Contact(Id = doe.Id, Account = acme));
 
-        TriggerOrchestrator.mock().afterUpdateFor(AccountNameWriter.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
+        TriggerOrchestrator.mock().afterUpdateFor(AccountNameWriter.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe')).withParent(Contact.AccountId, acme);
 
         // Test
         TriggerOrchestrator.runTestFor(new AccountNameWriter());
@@ -1202,9 +1201,11 @@ private class AfterUpdateTest {
 
         Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
-        SOQL.mock('SavedTriggerRecords').thenReturn(new Contact(Id = doe.Id, Account = acme));
 
-        TriggerOrchestrator.mock().afterUpdateFor(AccountNameWriterWithPriorParentQuery.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe', AccountId = acme.Id));
+        TriggerOrchestrator.mock()
+            .afterUpdateFor(AccountNameWriterWithPriorParentQuery.class)
+            .with(doe, new Contact(Id = doe.Id, LastName = 'Doe', AccountId = acme.Id))
+            .withParent(Contact.AccountId, acme);
 
         // Test
         Test.startTest();
@@ -1214,7 +1215,7 @@ private class AfterUpdateTest {
         Test.stopTest();
 
         // Verify
-        Assert.areEqual(1, queriesAfter - queriesBefore, 'The prior account should come from the saved records.');
+        Assert.areEqual(2, queriesAfter - queriesBefore, 'The prior account should come from the same query as the account.');
     }
 
     @IsTest
@@ -1437,6 +1438,27 @@ private class AfterUpdateTest {
             'Acme',
             TriggerOrchestrator.mock().retrieveResultsFor(AccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
             'The mocked parent should be served.'
+        );
+    }
+
+    @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+
+        TriggerOrchestrator.mock()
+            .afterUpdateFor(RelatedAccountNameWriter.class)
+            .with(new Contact(LastName = 'Doe', AccountId = acme.Id), new Contact(LastName = 'Doe', AccountId = acme.Id))
+            .withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked related account should be served.'
         );
     }
 

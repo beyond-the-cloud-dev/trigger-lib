@@ -235,7 +235,7 @@ public class AfterDelete {
             }
 
             TriggerTypes.DeleteRecords deleteRecords = new TriggerTypes.DeleteTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(deleteRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(deleteRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -310,6 +310,15 @@ public class AfterDelete {
 
         public TriggerOrchestrator.AfterDeleteMockable withParent(SObjectField lookupField, List<SObject> parents) {
             this.addParents(lookupField, parents);
+            return this;
+        }
+
+        public TriggerOrchestrator.AfterDeleteMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.AfterDeleteMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
             return this;
         }
 

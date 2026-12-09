@@ -2995,7 +2995,11 @@ private class TriggerOrchestratorTest {
         }
 
         // Verify
-        Assert.areEqual('No trigger context is mocked for OperationStamper.', expectedException?.getMessage(), 'The exception message should match the expected one.');
+        Assert.areEqual(
+            'No trigger context is mocked for OperationStamper. Call TriggerOrchestrator.mock() for this handler before running the test.',
+            expectedException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
     }
 
     @IsTest
@@ -3040,6 +3044,20 @@ private class TriggerOrchestratorTest {
 
         // Verify
         Assert.isNull(doe.Department, 'No parent should be served.');
+    }
+
+    @IsTest
+    static void mockWithRelatedWithoutQuery() {
+        // Setup
+        LastNameProvider provider = new LastNameProvider();
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulatorWithRelatedQuery.class).with(new Contact(LastName = 'Doe')).withRelated('lastNames', new Account(Name = 'Acme'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulatorWithRelatedQuery(provider));
+
+        // Verify
+        Assert.isNull(provider.lastNames, 'The provider should not be queried.');
     }
 
     @IsTest

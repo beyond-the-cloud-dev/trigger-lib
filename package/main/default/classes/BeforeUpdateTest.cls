@@ -1227,6 +1227,21 @@ private class BeforeUpdateTest {
     }
 
     @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
+
+        TriggerOrchestrator.mock().beforeUpdateFor(RelatedAccountNamePopulator.class).with(doe, new Contact(LastName = 'Doe', AccountId = acme.Id)).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountNamePopulator());
+
+        // Verify
+        Assert.areEqual('Acme', doe.Department, 'The mocked related account should be served.');
+    }
+
+    @IsTest
     static void mockWithPairSharingOldId() {
         // Setup
         Id doeId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);

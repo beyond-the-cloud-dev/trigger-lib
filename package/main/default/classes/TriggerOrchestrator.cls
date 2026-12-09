@@ -107,6 +107,8 @@ global with sharing class TriggerOrchestrator {
         BeforeInsertMockable with(List<SObject> rows);
         BeforeInsertMockable withParent(SObjectField lookupField, SObject parent);
         BeforeInsertMockable withParent(SObjectField lookupField, List<SObject> parents);
+        BeforeInsertMockable withRelated(String providerName, SObject row);
+        BeforeInsertMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterInsertMockable {
@@ -114,6 +116,8 @@ global with sharing class TriggerOrchestrator {
         AfterInsertMockable with(List<SObject> rows);
         AfterInsertMockable withParent(SObjectField lookupField, SObject parent);
         AfterInsertMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterInsertMockable withRelated(String providerName, SObject row);
+        AfterInsertMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface BeforeUpdateMockable {
@@ -121,6 +125,8 @@ global with sharing class TriggerOrchestrator {
         BeforeUpdateMockable with(List<SObject> newRows, List<SObject> oldRows);
         BeforeUpdateMockable withParent(SObjectField lookupField, SObject parent);
         BeforeUpdateMockable withParent(SObjectField lookupField, List<SObject> parents);
+        BeforeUpdateMockable withRelated(String providerName, SObject row);
+        BeforeUpdateMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterUpdateMockable {
@@ -128,6 +134,8 @@ global with sharing class TriggerOrchestrator {
         AfterUpdateMockable with(List<SObject> newRows, List<SObject> oldRows);
         AfterUpdateMockable withParent(SObjectField lookupField, SObject parent);
         AfterUpdateMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterUpdateMockable withRelated(String providerName, SObject row);
+        AfterUpdateMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface BeforeDeleteMockable {
@@ -135,6 +143,8 @@ global with sharing class TriggerOrchestrator {
         BeforeDeleteMockable with(List<SObject> rows);
         BeforeDeleteMockable withParent(SObjectField lookupField, SObject parent);
         BeforeDeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+        BeforeDeleteMockable withRelated(String providerName, SObject row);
+        BeforeDeleteMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterDeleteMockable {
@@ -142,6 +152,8 @@ global with sharing class TriggerOrchestrator {
         AfterDeleteMockable with(List<SObject> rows);
         AfterDeleteMockable withParent(SObjectField lookupField, SObject parent);
         AfterDeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterDeleteMockable withRelated(String providerName, SObject row);
+        AfterDeleteMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterUndeleteMockable {
@@ -149,6 +161,8 @@ global with sharing class TriggerOrchestrator {
         AfterUndeleteMockable with(List<SObject> rows);
         AfterUndeleteMockable withParent(SObjectField lookupField, SObject parent);
         AfterUndeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterUndeleteMockable withRelated(String providerName, SObject row);
+        AfterUndeleteMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface Results {
@@ -1122,6 +1136,10 @@ global with sharing class TriggerOrchestrator {
             }
         }
 
+        protected List<SObject> mockedRowsOf(String providerName) {
+            return TriggerOrchestrator.triggerMock.runningContext?.relatedRecordByProviderName.get(providerName);
+        }
+
         protected abstract TriggerTypes.RelatedRecords queryRelated(String providerName);
     }
 
@@ -1249,6 +1267,7 @@ global with sharing class TriggerOrchestrator {
 
     private class TriggerMock implements Mockable {
         private Map<String, List<MockedContext>> mockedContextsByClassName = new Map<String, List<MockedContext>>();
+        private MockedContext runningContext;
 
         public BeforeInsertMockable beforeInsertFor(System.Type handlerOrOrchestratorType) {
             BeforeInsert.MockedContext mockedContext = new BeforeInsert.MockedContext();
@@ -1366,6 +1385,7 @@ global with sharing class TriggerOrchestrator {
         protected List<SObject> oldRecords = new List<SObject>();
 
         protected Map<SObjectType, List<SObject>> parentsByType = new Map<SObjectType, List<SObject>>();
+        protected Map<String, List<SObject>> relatedRecordByProviderName = new Map<String, List<SObject>>();
 
         protected Object handler;
 
@@ -1387,7 +1407,13 @@ global with sharing class TriggerOrchestrator {
             orchestrator.context.newRecords = this.typed(this.newRecords);
             orchestrator.context.oldRecords = this.typed(this.oldRecords);
 
-            orchestrator.run();
+            TriggerOrchestrator.triggerMock.runningContext = this;
+
+            try {
+                orchestrator.run();
+            } finally {
+                TriggerOrchestrator.triggerMock.runningContext = null;
+            }
         }
 
         private void mockParentQueries() {
@@ -1397,12 +1423,24 @@ global with sharing class TriggerOrchestrator {
         }
 
         protected void addParents(SObjectField lookupField, List<SObject> parents) {
+            // A polymorphic lookup, such as Task.WhatId, can mix parent types in one call, so each parent is filed under its own type.
             for (SObject parent : parents) {
-                List<SObject> parentsOfType = this.parentsByType.get(parent.getSObjectType()) ?? new List<SObject>();
+                SObjectType parentType = parent.getSObjectType();
 
-                parentsOfType.add(parent);
-                this.parentsByType.put(parent.getSObjectType(), parentsOfType);
+                if (!this.parentsByType.containsKey(parentType)) {
+                    this.parentsByType.put(parentType, new List<SObject>());
+                }
+
+                this.parentsByType.get(parentType).add(parent);
             }
+        }
+
+        protected void addRelated(String providerName, List<SObject> rows) {
+            if (!this.relatedRecordByProviderName.containsKey(providerName)) {
+                this.relatedRecordByProviderName.put(providerName, new List<SObject>());
+            }
+
+            this.relatedRecordByProviderName.get(providerName).addAll(rows);
         }
 
         protected List<SObject> assignIds(List<SObject> records) {

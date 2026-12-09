@@ -286,7 +286,7 @@ public class AfterUpdate {
             }
 
             TriggerTypes.UpdateRecords updateRecords = new TriggerTypes.UpdateTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(updateRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(updateRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -382,6 +382,15 @@ public class AfterUpdate {
 
         public TriggerOrchestrator.AfterUpdateMockable withParent(SObjectField lookupField, List<SObject> parents) {
             this.addParents(lookupField, parents);
+            return this;
+        }
+
+        public TriggerOrchestrator.AfterUpdateMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.AfterUpdateMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
             return this;
         }
 

@@ -16,6 +16,7 @@ Test a handler in one of two ways:
 | `TriggerOrchestrator.mock().beforeInsertFor(X.class)`, and `afterInsertFor`, `beforeUpdateFor`, `afterUpdateFor`, `beforeDeleteFor`, `afterDeleteFor`, `afterUndeleteFor` | queues a trigger context for the handler class `X` |
 | `.with(row)`, `.with(rows)` | sets the trigger rows; the update contexts take `.with(newRow, oldRow)` and `.with(newRows, oldRows)` |
 | `.withParent(lookupField, parent)`, `.withParent(lookupField, parents)` | sets the parents the library's parent query returns |
+| `.withRelated(providerName, row)`, `.withRelated(providerName, rows)` | sets the rows a RelatedQuery provider returns, without running its query |
 | `TriggerOrchestrator.mock().permission('Bypass_Account_Credit')` | makes records that name this custom permission in `BypassPermission__c` apply to the running user, for the rest of the test |
 | `TriggerOrchestrator.runTestFor(handler)` | runs the handler in the next context queued for its class, with the shared unit of work mocked |
 | `TriggerOrchestrator.mock().retrieveResultsFor(X.class).insertsOf(SObjectType)`, and `updatesOf`, `upsertsOf`, `deletesOf`, `undeletesOf`, `mergesOf`, `eventsOf` | returns what the Writers registered in the shared unit of work for one object type, as a DML Lib `DML.OperationResult` |
@@ -117,11 +118,33 @@ static void writeOnAfterInsertWithActiveAccountOwner() {
 
 ## Related Records {#related}
 
-`runTestFor` runs your RecordsProvider's `query` for real.
+Pass the rows of a RelatedQuery provider with `withRelated`, under the name the handler gives the provider. For the [AccountColdRatingValidator](/guide/related-query#example):
 
-- **A provider written with SOQL Lib can be mocked.** Give its query a `mockId(…)` and call `SOQL.mock('<mock id>').thenReturn(rows)` before `runTestFor`.
-- **An inline `[SELECT …]` cannot be mocked.** It reads the test's own data, which is empty unless the test inserts records.
-- **Test `keyOf` on its own** with an in-memory row.
+```apex
+@IsTest
+static void addErrorOnBeforeUpdateWithOpenOpportunity() {
+    // Setup
+    Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Rating = 'Cold');
+    Opportunity renewal = new Opportunity(AccountId = acme.Id);
+
+    TriggerOrchestrator.mock()
+        .beforeUpdateFor(AccountColdRatingValidator.class)
+        .with(acme, new Account(Id = acme.Id, Rating = 'Warm'))\
+        .withRelated('openOpportunities', renewal);
+
+    // Test
+    TriggerOrchestrator.runTestFor(new AccountColdRatingValidator());
+
+    // Verify
+    Assert.isTrue(acme.hasErrors(), 'The account with an open opportunity should be rejected.');
+}
+```
+
+- **The provider's `query` doesn't run.** Its rows come from `withRelated`, so an inline `[SELECT …]` works too.
+- **`keyOf` still runs.** Each row is stored under the key it returns, so set the fields `keyOf` reads, such as `AccountId` above.
+- **Pass several rows in a list, or call `withRelated` again.** Calls with the same name add up.
+- **Pass an empty list for a provider that finds nothing.** For example, `withRelated('openOpportunities', new List<Opportunity>())`.
+- **A provider without `withRelated` queries for real.** An inline `[SELECT …]` then reads the test's own data, which is empty unless the test inserts records.
 
 ## Writers and Dispatchers {#writers}
 

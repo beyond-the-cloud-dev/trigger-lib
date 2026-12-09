@@ -63,7 +63,9 @@ public with sharing class AccountCustomerDataValidator implements BeforeInsert.V
 ```apex
 public with sharing class AccountWelcomeTaskWriter implements AfterInsert.Writer, AfterInsert.ParentQuery, AfterInsert.ContinueOnError {
     public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnAfterInsert() {
-        return new Map<SObjectField, TriggerTypes.ParentFields>{ Account.OwnerId => TriggerTypes.ParentFields.with(User.Name) };
+        return new Map<SObjectField, TriggerTypes.ParentFields>{ 
+            Account.OwnerId => TriggerTypes.ParentFields.with(User.Name) 
+        };
     }
 
     public Boolean writeOnAfterInsertWhen(TriggerTypes.InsertRecord record) {

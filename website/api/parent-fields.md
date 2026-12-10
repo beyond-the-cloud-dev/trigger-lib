@@ -47,7 +47,7 @@ Contact.AccountId => TriggerTypes.ParentFields.with(Account.Name).with('Owner', 
 
 ## Polymorphic Lookups {#polymorphic-lookups}
 
-A polymorphic lookup can point to more than one object, such as `Task.WhatId`, `Task.WhoId` or `Case.OwnerId`. In a ParentQuery or a PriorParentQuery, name each object with `whenType`, then list its fields.
+A polymorphic lookup can point to more than one object, such as `Task.WhatId`, `Task.WhoId` or `Case.OwnerId`. The `OwnerId` of Lead, Task, Event and every custom object is one too: it can hold a queue, or a calendar on Event. In a ParentQuery or a PriorParentQuery, name each object with `whenType`, then list its fields.
 
 **Signature**
 

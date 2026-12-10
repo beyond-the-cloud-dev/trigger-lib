@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const LATEST_VERSION = '1.2.0';
+export const LATEST_VERSION = '1.3.0';
 
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 export const WEBSITE_DIR = fileURLToPath(new URL('../', import.meta.url));

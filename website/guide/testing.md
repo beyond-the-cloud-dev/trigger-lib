@@ -129,7 +129,7 @@ static void addErrorOnBeforeUpdateWithOpenOpportunity() {
 
     TriggerOrchestrator.mock()
         .beforeUpdateFor(AccountColdRatingValidator.class)
-        .with(acme, new Account(Id = acme.Id, Rating = 'Warm'))\
+        .with(acme, new Account(Id = acme.Id, Rating = 'Warm'))
         .withRelated('openOpportunities', renewal);
 
     // Test
@@ -248,6 +248,6 @@ static void insertWithAnnualRevenue() {
 - **Query what the handlers did.** The save copies only the new Id back to your row, not the fields the handlers set. Writers commit for real, so query their records too. `retrieveResultsFor` doesn't apply here: no context is mocked, so it throws.
 - **Everything on the object runs.** Other handlers, validation rules, flows and the platform's own checks run too. Switch off the handlers you don't want with `TriggerOrchestrator.bypass().handler(…)`.
 - **Insert the setup data with the trigger off.** Call `TriggerOrchestrator.bypass().sObject(…)` before the setup DML, then `TriggerOrchestrator.bypass().clear()` before the save you test.
-- **It shows what a mocked run can't.** 200-record chunks, real nested saves, the platform's validation and read-only rows in the after contexts. A mocked run hands the handler your own rows, so a `record.put(…)` in after insert passes it and fails a real save.
+- **It shows what a mocked run can't.** 200-record chunks, real nested saves, the platform's validation and read-only rows in the after contexts. A mocked run hands the handler your own rows: `record.put(…)` in after insert and after update throws as in a real save, but a write through `getNewSObject()` in an after context passes the mocked run and fails a real save.
 - **Keep at least one per trigger.** Mocked runs never fire the trigger, and a trigger without test coverage can't be deployed to production.
 - **Keep them in their own test classes,** such as `AccountTriggerTest`, apart from the `<Handler>Test` classes.

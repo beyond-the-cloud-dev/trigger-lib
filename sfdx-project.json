@@ -1,8 +1,8 @@
 {
   "packageDirectories": [
     {
-      "versionName": "ver 1.2",
-      "versionNumber": "1.2.0.NEXT",
+      "versionName": "ver 1.3",
+      "versionNumber": "1.3.0.NEXT",
       "path": "package",
       "default": true,
       "package": "Trigger Lib",
@@ -39,6 +39,7 @@
     "Trigger Lib@0.3.0-1": "04tP6000003oRhdIAE",
     "Trigger Lib@1.0.0-1": "04tP6000003oRkrIAE",
     "Trigger Lib@1.1.0-1": "04tP6000003oZaLIAU",
-    "Trigger Lib@1.2.0-1": "04tP6000003u8VpIAI"
+    "Trigger Lib@1.2.0-1": "04tP6000003u8VpIAI",
+    "Trigger Lib@1.3.0-1": "04tP6000003v6OjIAI"
   }
 }

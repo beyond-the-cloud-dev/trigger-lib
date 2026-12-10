@@ -235,7 +235,7 @@ global class AfterUndelete {
             }
 
             TriggerTypes.UndeleteRecords undeleteRecords = new TriggerTypes.UndeleteTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(undeleteRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(undeleteRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -300,6 +300,7 @@ global class AfterUndelete {
 
         public TriggerOrchestrator.AfterUndeleteMockable with(List<SObject> rows) {
             this.newRecords.addAll(this.assignIds(rows));
+
             return this;
         }
 
@@ -312,12 +313,21 @@ global class AfterUndelete {
             return this;
         }
 
+        public TriggerOrchestrator.AfterUndeleteMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.AfterUndeleteMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
+            return this;
+        }
+
         public List<AfterUndelete.Handler> afterUndeleteHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.AfterUndelete) {
-                return ((TriggerOrchestrator.AfterUndelete) this.handlerOrOrchestrator).afterUndeleteHandlers();
+            if (this.handler instanceof TriggerOrchestrator.AfterUndelete) {
+                return ((TriggerOrchestrator.AfterUndelete) this.handler).afterUndeleteHandlers();
             }
 
-            return new List<AfterUndelete.Handler>{ (AfterUndelete.Handler) this.handlerOrOrchestrator };
+            return new List<AfterUndelete.Handler>{ (AfterUndelete.Handler) this.handler };
         }
     }
 }

@@ -86,8 +86,8 @@ global with sharing class TriggerOrchestrator {
         return TriggerOrchestrator.triggerMock;
     }
 
-    global static void runTestFor(Object handlerOrOrchestrator) {
-        TriggerOrchestrator.triggerMock.nextContextFor(handlerOrOrchestrator).run(handlerOrOrchestrator);
+    global static void runTestFor(Object handler) {
+        TriggerOrchestrator.triggerMock.nextContextFor(handler).run(handler);
     }
 
     global interface Mockable {
@@ -99,6 +99,7 @@ global with sharing class TriggerOrchestrator {
         AfterDeleteMockable afterDeleteFor(System.Type handlerOrOrchestratorType);
         AfterUndeleteMockable afterUndeleteFor(System.Type handlerOrOrchestratorType);
         Mockable permission(String permissionName);
+        Results retrieveResultsFor(System.Type handlerOrOrchestratorType);
     }
 
     global interface BeforeInsertMockable {
@@ -106,6 +107,8 @@ global with sharing class TriggerOrchestrator {
         BeforeInsertMockable with(List<SObject> rows);
         BeforeInsertMockable withParent(SObjectField lookupField, SObject parent);
         BeforeInsertMockable withParent(SObjectField lookupField, List<SObject> parents);
+        BeforeInsertMockable withRelated(String providerName, SObject row);
+        BeforeInsertMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterInsertMockable {
@@ -113,6 +116,8 @@ global with sharing class TriggerOrchestrator {
         AfterInsertMockable with(List<SObject> rows);
         AfterInsertMockable withParent(SObjectField lookupField, SObject parent);
         AfterInsertMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterInsertMockable withRelated(String providerName, SObject row);
+        AfterInsertMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface BeforeUpdateMockable {
@@ -120,6 +125,8 @@ global with sharing class TriggerOrchestrator {
         BeforeUpdateMockable with(List<SObject> newRows, List<SObject> oldRows);
         BeforeUpdateMockable withParent(SObjectField lookupField, SObject parent);
         BeforeUpdateMockable withParent(SObjectField lookupField, List<SObject> parents);
+        BeforeUpdateMockable withRelated(String providerName, SObject row);
+        BeforeUpdateMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterUpdateMockable {
@@ -127,6 +134,8 @@ global with sharing class TriggerOrchestrator {
         AfterUpdateMockable with(List<SObject> newRows, List<SObject> oldRows);
         AfterUpdateMockable withParent(SObjectField lookupField, SObject parent);
         AfterUpdateMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterUpdateMockable withRelated(String providerName, SObject row);
+        AfterUpdateMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface BeforeDeleteMockable {
@@ -134,6 +143,8 @@ global with sharing class TriggerOrchestrator {
         BeforeDeleteMockable with(List<SObject> rows);
         BeforeDeleteMockable withParent(SObjectField lookupField, SObject parent);
         BeforeDeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+        BeforeDeleteMockable withRelated(String providerName, SObject row);
+        BeforeDeleteMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterDeleteMockable {
@@ -141,6 +152,8 @@ global with sharing class TriggerOrchestrator {
         AfterDeleteMockable with(List<SObject> rows);
         AfterDeleteMockable withParent(SObjectField lookupField, SObject parent);
         AfterDeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterDeleteMockable withRelated(String providerName, SObject row);
+        AfterDeleteMockable withRelated(String providerName, List<SObject> rows);
     }
 
     global interface AfterUndeleteMockable {
@@ -148,6 +161,18 @@ global with sharing class TriggerOrchestrator {
         AfterUndeleteMockable with(List<SObject> rows);
         AfterUndeleteMockable withParent(SObjectField lookupField, SObject parent);
         AfterUndeleteMockable withParent(SObjectField lookupField, List<SObject> parents);
+        AfterUndeleteMockable withRelated(String providerName, SObject row);
+        AfterUndeleteMockable withRelated(String providerName, List<SObject> rows);
+    }
+
+    global interface Results {
+        DML.OperationResult insertsOf(SObjectType objectType);
+        DML.OperationResult updatesOf(SObjectType objectType);
+        DML.OperationResult upsertsOf(SObjectType objectType);
+        DML.OperationResult deletesOf(SObjectType objectType);
+        DML.OperationResult undeletesOf(SObjectType objectType);
+        DML.OperationResult mergesOf(SObjectType objectType);
+        DML.OperationResult eventsOf(SObjectType objectType);
     }
 
     // Implementations
@@ -249,7 +274,7 @@ global with sharing class TriggerOrchestrator {
         public List<TriggerTypes.TriggerRecord> triggerRecords {
             get {
                 if (this.triggerRecords == null) {
-                    this.triggerRecords = TriggerTypes.toTriggerRecords(this.newRecords, this.oldRecords);
+                    this.triggerRecords = TriggerTypes.toTriggerRecords(this.triggerOperation, this.newRecords, this.oldRecords);
                 }
                 return this.triggerRecords;
             }
@@ -729,6 +754,7 @@ global with sharing class TriggerOrchestrator {
         private Map<String, SObjectField> lookupByRelationshipName = new Map<String, SObjectField>();
         private Map<SObjectField, Set<String>> fieldPathsByLookup = new Map<SObjectField, Set<String>>();
         private Map<SObjectField, Map<Id, SObject>> cachedParentsByLookup = new Map<SObjectField, Map<Id, SObject>>();
+        private Map<SObjectField, Map<SObjectType, Set<String>>> fieldPathsByParentTypeByLookup = new Map<SObjectField, Map<SObjectType, Set<String>>>();
 
         private Boolean areSavedRecordsQueried = false;
 
@@ -758,11 +784,10 @@ global with sharing class TriggerOrchestrator {
 
             Integer queriesBefore = Limits.getQueries();
 
-            if (this.lookupsForNewParents.contains(lookupField)) {
-                this.queryNewParentsFromSavedRecords();
-            }
+            this.queryParentsInOneRelationshipQuery(lookupField);
+            this.queryParentsNotQueriedYet(lookupField);
+            this.attachParentsToTriggerRecords(lookupField);
 
-            this.queryAndAttachParents(lookupField);
             this.loadedLookups.add(lookupField);
 
             this.queries += Limits.getQueries() - queriesBefore;
@@ -820,18 +845,76 @@ global with sharing class TriggerOrchestrator {
                 }
 
                 this.lookupByRelationshipName.put(lookupField.getDescribe().getRelationshipName(), lookupField);
-                this.fieldPathsByLookup.get(lookupField).addAll(parentFieldsByLookup.get(lookupField).getFields());
+                this.declareFields(lookupField, parentFieldsByLookup.get(lookupField));
             }
         }
 
-        private void queryNewParentsFromSavedRecords() {
-            if (this.areSavedRecordsQueried || !this.haveTriggeredRecordsIds()) {
+        private void declareFields(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (this.isPolymorphic(lookupField)) {
+                this.requireWhenType(lookupField, parentFields);
+                this.declarePolymorphicFields(lookupField, parentFields);
                 return;
             }
 
+            this.rejectWhenType(lookupField, parentFields);
+            this.declarePlainFields(lookupField, parentFields);
+        }
+
+        private Boolean isPolymorphic(SObjectField lookupField) {
+            return lookupField.getDescribe().getReferenceTo().size() > 1;
+        }
+
+        private void requireWhenType(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (!parentFields.getFields().isEmpty() || parentFields.getPolymorphicFields().isEmpty()) {
+                throw new TriggerTypes.TriggerLibException(
+                    this.context.sObjectType + '.' + lookupField + ' is a polymorphic lookup. Name the parent object before its fields with ParentFields.whenType(SObjectType).'
+                );
+            }
+        }
+
+        private void declarePolymorphicFields(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (!this.fieldPathsByParentTypeByLookup.containsKey(lookupField)) {
+                this.fieldPathsByParentTypeByLookup.put(lookupField, new Map<SObjectType, Set<String>>());
+            }
+
+            Map<SObjectType, Set<String>> fieldPathsByParentType = this.fieldPathsByParentTypeByLookup.get(lookupField);
+            Map<SObjectType, List<String>> fieldsByType = parentFields.getPolymorphicFields();
+
+            for (SObjectType parentType : fieldsByType.keySet()) {
+                if (!fieldPathsByParentType.containsKey(parentType)) {
+                    fieldPathsByParentType.put(parentType, new Set<String>());
+                }
+
+                fieldPathsByParentType.get(parentType).addAll(fieldsByType.get(parentType));
+            }
+        }
+
+        private void rejectWhenType(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            if (!parentFields.getPolymorphicFields().isEmpty()) {
+                throw new TriggerTypes.TriggerLibException(
+                    this.context.sObjectType + '.' + lookupField + ' is not a polymorphic lookup. Declare its fields without ParentFields.whenType(SObjectType).'
+                );
+            }
+        }
+
+        private void declarePlainFields(SObjectField lookupField, TriggerTypes.ParentFields parentFields) {
+            this.fieldPathsByLookup.get(lookupField).addAll(parentFields.getFields());
+        }
+
+        private void queryParentsInOneRelationshipQuery(SObjectField requestedLookupField) {
+            if (!this.lookupsForNewParents.contains(requestedLookupField) || this.fieldPathsByParentTypeByLookup.containsKey(requestedLookupField)) {
+                return;
+            }
+
+            if (this.areSavedRecordsQueried || this.cannotQueryNewLookupValues()) {
+                return;
+            }
+
+            Set<SObjectField> lookupsReadFromSavedRecords = this.nonPolymorphicLookupsForNewParents();
+
             Set<String> fieldsToQuery = new Set<String>();
 
-            for (SObjectField lookupField : this.lookupsForNewParents) {
+            for (SObjectField lookupField : lookupsReadFromSavedRecords) {
                 fieldsToQuery.addAll(this.getFieldPathsForLookup(lookupField));
             }
 
@@ -840,10 +923,10 @@ global with sharing class TriggerOrchestrator {
                 .byIds(this.context.newRecords)
                 .systemMode()
                 .withoutSharing()
-                .mockId('SavedTriggerRecords')
+                .mockId('savedTriggerRecords')
                 .toList();
 
-            for (SObjectField lookupField : this.lookupsForNewParents) {
+            for (SObjectField lookupField : lookupsReadFromSavedRecords) {
                 Map<Id, SObject> cachedParentById = this.cachedParentsByLookup.get(lookupField);
                 String relationshipName = lookupField.getDescribe().getRelationshipName();
 
@@ -859,10 +942,21 @@ global with sharing class TriggerOrchestrator {
             this.areSavedRecordsQueried = true;
         }
 
-        private Boolean haveTriggeredRecordsIds() {
-            return this.context.triggerOperation == System.TriggerOperation.AFTER_INSERT ||
-                this.context.triggerOperation == System.TriggerOperation.AFTER_UPDATE ||
-                this.context.triggerOperation == System.TriggerOperation.AFTER_UNDELETE;
+        private Boolean cannotQueryNewLookupValues() {
+            return new List<System.TriggerOperation>{
+                    System.TriggerOperation.BEFORE_INSERT,
+                    System.TriggerOperation.BEFORE_UPDATE,
+                    System.TriggerOperation.BEFORE_DELETE,
+                    System.TriggerOperation.AFTER_DELETE
+                }
+                .contains(this.context.triggerOperation);
+        }
+
+        private Set<SObjectField> nonPolymorphicLookupsForNewParents() {
+            Set<SObjectField> nonPolymorphicLookups = new Set<SObjectField>(this.lookupsForNewParents);
+            nonPolymorphicLookups.removeAll(this.fieldPathsByParentTypeByLookup.keySet());
+
+            return nonPolymorphicLookups;
         }
 
         private Set<String> getFieldPathsForLookup(SObjectField lookupField) {
@@ -876,16 +970,13 @@ global with sharing class TriggerOrchestrator {
             return fieldPaths;
         }
 
-        private void queryAndAttachParents(SObjectField lookupField) {
+        private void queryParentsNotQueriedYet(SObjectField lookupField) {
             Set<Id> parentIdsToQuery = new Set<Id>();
 
             parentIdsToQuery.addAll(this.notQueriedNewParentIds(lookupField, this.context.triggerRecords));
             parentIdsToQuery.addAll(this.notQueriedOldParentIds(lookupField, this.context.triggerRecords));
 
             this.queryParents(lookupField, parentIdsToQuery);
-
-            this.attachNewParents(lookupField, this.context.triggerRecords);
-            this.attachOldParents(lookupField, this.context.triggerRecords);
         }
 
         private Set<Id> notQueriedNewParentIds(SObjectField lookupField, List<TriggerTypes.TriggerRecord> records) {
@@ -933,6 +1024,11 @@ global with sharing class TriggerOrchestrator {
                 return;
             }
 
+            if (this.fieldPathsByParentTypeByLookup.containsKey(lookupField)) {
+                this.queryParentsByType(lookupField, parentIdsToQuery);
+                return;
+            }
+
             Map<Id, SObject> queriedParentById = SOQL.of(lookupField.getDescribe().getReferenceTo()[0])
                 .with(this.fieldPathsByLookup.get(lookupField))
                 .byIds(parentIdsToQuery)
@@ -945,6 +1041,40 @@ global with sharing class TriggerOrchestrator {
             for (Id parentId : parentIdsToQuery) {
                 cachedParentById.put(parentId, queriedParentById.get(parentId));
             }
+        }
+
+        private void queryParentsByType(SObjectField lookupField, Set<Id> parentIdsToQuery) {
+            Map<SObjectType, Set<Id>> parentIdsByType = new Map<SObjectType, Set<Id>>();
+
+            for (Id parentId : parentIdsToQuery) {
+                if (!parentIdsByType.containsKey(parentId.getSObjectType())) {
+                    parentIdsByType.put(parentId.getSObjectType(), new Set<Id>());
+                }
+
+                parentIdsByType.get(parentId.getSObjectType()).add(parentId);
+            }
+
+            Map<SObjectType, Set<String>> fieldPathsByParentType = this.fieldPathsByParentTypeByLookup.get(lookupField);
+            Map<Id, SObject> queriedParentById = new Map<Id, SObject>();
+
+            for (SObjectType parentType : fieldPathsByParentType.keySet()) {
+                if (parentIdsByType.containsKey(parentType)) {
+                    queriedParentById.putAll(
+                        SOQL.of(parentType).with(fieldPathsByParentType.get(parentType)).byIds(parentIdsByType.get(parentType)).systemMode().withoutSharing().toMap()
+                    );
+                }
+            }
+
+            Map<Id, SObject> cachedParentById = this.cachedParentsByLookup.get(lookupField);
+
+            for (Id parentId : parentIdsToQuery) {
+                cachedParentById.put(parentId, queriedParentById.get(parentId));
+            }
+        }
+
+        private void attachParentsToTriggerRecords(SObjectField lookupField) {
+            this.attachNewParents(lookupField, this.context.triggerRecords);
+            this.attachOldParents(lookupField, this.context.triggerRecords);
         }
 
         private void attachNewParents(SObjectField lookupField, List<TriggerTypes.TriggerRecord> records) {
@@ -1004,6 +1134,10 @@ global with sharing class TriggerOrchestrator {
             if (related != null) {
                 this.relatedByProviderName.put(providerName, related);
             }
+        }
+
+        protected List<SObject> mockedRowsOf(String providerName) {
+            return TriggerOrchestrator.triggerMock.runningContext?.relatedRecordByProviderName.get(providerName);
         }
 
         protected abstract TriggerTypes.RelatedRecords queryRelated(String providerName);
@@ -1105,11 +1239,13 @@ global with sharing class TriggerOrchestrator {
         }
 
         public Boolean isSkippedByRecursionGuard(TriggerTypes.TriggerRecord record) {
-            return this.hasRecursionGuard() && this.isDepthReached(record);
+            return this.isDepthReached(record) && this.hasRecursionGuard();
         }
 
         public void countRun(TriggerTypes.TriggerRecord record) {
-            this.runCountByRecordId.put(record.getId(), (this.runCountByRecordId.get(record.getId()) ?? 0) + 1);
+            Id recordId = record.getId();
+
+            this.runCountByRecordId.put(recordId, (this.runCountByRecordId.get(recordId) ?? 0) + 1);
         }
 
         public abstract Boolean hasRecursionGuard();
@@ -1131,6 +1267,7 @@ global with sharing class TriggerOrchestrator {
 
     private class TriggerMock implements Mockable {
         private Map<String, List<MockedContext>> mockedContextsByClassName = new Map<String, List<MockedContext>>();
+        private MockedContext runningContext;
 
         public BeforeInsertMockable beforeInsertFor(System.Type handlerOrOrchestratorType) {
             BeforeInsert.MockedContext mockedContext = new BeforeInsert.MockedContext();
@@ -1179,12 +1316,24 @@ global with sharing class TriggerOrchestrator {
             return this;
         }
 
-        public MockedContext nextContextFor(Object handlerOrOrchestrator) {
-            String className = String.valueOf(handlerOrOrchestrator).substringBefore(':');
+        public Results retrieveResultsFor(System.Type handlerOrOrchestratorType) {
+            String className = ('.' + handlerOrOrchestratorType.getName()).substringAfterLast('.');
+
+            if (!this.mockedContextsByClassName.containsKey(className)) {
+                throw new TriggerTypes.TriggerLibException('No trigger context is mocked for ' + className + '.');
+            }
+
+            return new MockedResults();
+        }
+
+        public MockedContext nextContextFor(Object handler) {
+            String className = String.valueOf(handler).substringBefore(':');
             List<MockedContext> mockedContexts = this.mockedContextsByClassName.get(className);
 
             if (mockedContexts == null) {
-                throw new TriggerTypes.TriggerLibException('No trigger context is mocked for ' + className + '.');
+                throw new TriggerTypes.TriggerLibException(
+                    'No trigger context is mocked for ' + className + '. Call TriggerOrchestrator.mock() for this handler before running the test.'
+                );
             }
 
             return mockedContexts.size() > 1 ? mockedContexts.remove(0) : mockedContexts[0];
@@ -1199,6 +1348,36 @@ global with sharing class TriggerOrchestrator {
         }
     }
 
+    private class MockedResults implements Results {
+        public DML.OperationResult insertsOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').insertsOf(objectType);
+        }
+
+        public DML.OperationResult updatesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').updatesOf(objectType);
+        }
+
+        public DML.OperationResult upsertsOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').upsertsOf(objectType);
+        }
+
+        public DML.OperationResult deletesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').deletesOf(objectType);
+        }
+
+        public DML.OperationResult undeletesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').undeletesOf(objectType);
+        }
+
+        public DML.OperationResult mergesOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').mergesOf(objectType);
+        }
+
+        public DML.OperationResult eventsOf(SObjectType objectType) {
+            return DML.retrieveResultFor('triggerUow').eventsOf(objectType);
+        }
+    }
+
     public abstract class MockedContext {
         protected System.TriggerOperation triggerOperation;
 
@@ -1206,21 +1385,21 @@ global with sharing class TriggerOrchestrator {
         protected List<SObject> oldRecords = new List<SObject>();
 
         protected Map<SObjectType, List<SObject>> parentsByType = new Map<SObjectType, List<SObject>>();
+        protected Map<String, List<SObject>> relatedRecordByProviderName = new Map<String, List<SObject>>();
 
-        protected Object handlerOrOrchestrator;
+        protected Object handler;
 
         public MockedContext(System.TriggerOperation triggerOperation) {
             this.triggerOperation = triggerOperation;
         }
 
-        public void run(Object handlerOrOrchestrator) {
-            this.handlerOrOrchestrator = handlerOrOrchestrator;
+        public void run(Object handler) {
+            this.handler = handler;
 
-            for (SObjectType parentType : this.parentsByType.keySet()) {
-                SOQL.mock(parentType).thenReturn(this.typed(this.parentsByType.get(parentType)));
-            }
+            this.mockParentQueries();
 
-            SOQL.mock('SavedTriggerRecords').thenReturn(new List<SObject>());
+            SOQL.mock('savedTriggerRecords').thenReturn(new List<SObject>());
+            DML.mock('triggerUow').allDmls();
 
             TriggerOrchestrator orchestrator = new TriggerOrchestrator(this);
 
@@ -1228,15 +1407,40 @@ global with sharing class TriggerOrchestrator {
             orchestrator.context.newRecords = this.typed(this.newRecords);
             orchestrator.context.oldRecords = this.typed(this.oldRecords);
 
-            orchestrator.run();
+            TriggerOrchestrator.triggerMock.runningContext = this;
+
+            try {
+                orchestrator.run();
+            } finally {
+                TriggerOrchestrator.triggerMock.runningContext = null;
+            }
+        }
+
+        private void mockParentQueries() {
+            for (SObjectType parentType : this.parentsByType.keySet()) {
+                SOQL.mock(parentType).thenReturn(this.typed(this.parentsByType.get(parentType)));
+            }
         }
 
         protected void addParents(SObjectField lookupField, List<SObject> parents) {
-            SObjectType parentType = lookupField.getDescribe().getReferenceTo()[0];
-            List<SObject> parentsOfType = this.parentsByType.get(parentType) ?? new List<SObject>();
+            // A polymorphic lookup, such as Task.WhatId, can mix parent types in one call, so each parent is filed under its own type.
+            for (SObject parent : parents) {
+                SObjectType parentType = parent.getSObjectType();
 
-            parentsOfType.addAll(parents);
-            this.parentsByType.put(parentType, parentsOfType);
+                if (!this.parentsByType.containsKey(parentType)) {
+                    this.parentsByType.put(parentType, new List<SObject>());
+                }
+
+                this.parentsByType.get(parentType).add(parent);
+            }
+        }
+
+        protected void addRelated(String providerName, List<SObject> rows) {
+            if (!this.relatedRecordByProviderName.containsKey(providerName)) {
+                this.relatedRecordByProviderName.put(providerName, new List<SObject>());
+            }
+
+            this.relatedRecordByProviderName.get(providerName).addAll(rows);
         }
 
         protected List<SObject> assignIds(List<SObject> records) {
@@ -1245,7 +1449,7 @@ global with sharing class TriggerOrchestrator {
             }
 
             for (SObject record : records) {
-                record.put('Id', record.Id ?? new TriggerTypes.RandomIdGenerator().get(record.getSObjectType()));
+                record.put('Id', record.Id ?? TriggerTypes.RandomIdGenerator.get(record.getSObjectType()));
             }
 
             return records;
@@ -1253,7 +1457,7 @@ global with sharing class TriggerOrchestrator {
 
         protected void shareIds(List<SObject> newRecords, List<SObject> oldRecords) {
             for (Integer i = 0; i < newRecords.size(); i++) {
-                Id recordId = newRecords[i].Id ?? oldRecords[i].Id ?? new TriggerTypes.RandomIdGenerator().get(newRecords[i].getSObjectType());
+                Id recordId = newRecords[i].Id ?? oldRecords[i].Id ?? TriggerTypes.RandomIdGenerator.get(newRecords[i].getSObjectType());
 
                 newRecords[i].put('Id', recordId);
                 oldRecords[i].put('Id', recordId);

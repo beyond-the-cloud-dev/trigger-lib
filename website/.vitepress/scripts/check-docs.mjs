@@ -121,6 +121,12 @@ export const STALE_FENCE_PATTERNS = [
     testingOnly: true,
     message:
       'triggerLogger is a @TestVisible seam, documented on /guide/testing only'
+  },
+  {
+    pattern:
+      /DML\.mock\('triggerUow'\)\.allDmls\(\)|DML\.retrieveResultFor\('triggerUow'\)/g,
+    message:
+      'runTestFor mocks the shared unit of work; read what it registered with TriggerOrchestrator.mock().retrieveResultsFor(X.class)'
   }
 ];
 
@@ -195,7 +201,7 @@ export const STALE_NAME_PATTERNS = [
   {
     pattern: /\bIdGenerator\.get\b/g,
     message:
-      'there is no IdGenerator.get; build a fake Id with new TriggerTypes.RandomIdGenerator().get(…)'
+      'there is no IdGenerator.get; build a fake Id with TriggerTypes.RandomIdGenerator.get(…)'
   }
 ];
 

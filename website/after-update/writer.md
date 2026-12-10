@@ -44,14 +44,12 @@ static void writeOnAfterUpdateWithWonOpportunity() {
     // Setup
     Opportunity renewal = new Opportunity(Name = 'Acme Renewal', StageName = 'Closed Won');
 
-    DML.mock('triggerUow').allDmls();
-
     TriggerOrchestrator.mock().afterUpdateFor(OpportunityWinTaskWriter.class).with(renewal, new Opportunity(StageName = 'Negotiation/Review'));
 
     // Test
     TriggerOrchestrator.runTestFor(new OpportunityWinTaskWriter());
 
     // Verify
-    Assert.areEqual(1, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'One task should be registered.');
+    Assert.areEqual(1, TriggerOrchestrator.mock().retrieveResultsFor(OpportunityWinTaskWriter.class).insertsOf(Task.SObjectType).records().size(), 'One task should be registered.');
 }
 ```

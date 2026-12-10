@@ -155,7 +155,6 @@ private class BeforeDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().beforeDeleteFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -163,7 +162,11 @@ private class BeforeDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -187,7 +190,6 @@ private class BeforeDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().beforeDeleteFor(FailingAccountWriterWithContinueOnError.class).with(new Contact(LastName = 'Doe'));
 
@@ -195,7 +197,11 @@ private class BeforeDeleteTest {
         TriggerOrchestrator.runTestFor(new FailingAccountWriterWithContinueOnError());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The automatic unit of work should not commit.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(FailingAccountWriterWithContinueOnError.class).insertsOf(Account.SObjectType).records().size(),
+            'The automatic unit of work should not commit.'
+        );
     }
 
     @IsTest
@@ -304,7 +310,6 @@ private class BeforeDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().beforeDeleteFor(DmlAccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -330,7 +335,6 @@ private class BeforeDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().beforeDeleteFor(AccountWriterWithDmlFinalizer.class).with(new Contact(LastName = 'Doe'));
 
@@ -338,7 +342,11 @@ private class BeforeDeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithDmlFinalizer());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The Finalizer should be allowed to run DML.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithDmlFinalizer.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The Finalizer should be allowed to run DML.'
+        );
     }
 
     @IsTest
@@ -371,7 +379,6 @@ private class BeforeDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().beforeDeleteFor(SoqlAccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -414,7 +421,6 @@ private class BeforeDeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         AccountWriterWithSoqlFinalizer writer = new AccountWriterWithSoqlFinalizer();
 
@@ -433,7 +439,7 @@ private class BeforeDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeDeleteFor(PriorAccountDeletionBlocker.class).with(doe).withParent(Contact.AccountId, acme);
@@ -451,7 +457,7 @@ private class BeforeDeleteTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeDeleteFor(RelatedAccountDeletionBlocker.class).with(doe).withParent(Contact.AccountId, acme);
@@ -480,7 +486,7 @@ private class BeforeDeleteTest {
     @IsTest
     static void mockWithParent() {
         // Setup
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeDeleteFor(PriorAccountDeletionBlocker.class).with(doe).withParent(Contact.AccountId, acme);
@@ -490,6 +496,21 @@ private class BeforeDeleteTest {
 
         // Verify
         Assert.areEqual('Contacts of Acme cannot be deleted.', doe.getErrors()[0].getMessage(), 'The mocked parent should be served.');
+    }
+
+    @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
+
+        TriggerOrchestrator.mock().beforeDeleteFor(RelatedAccountDeletionBlocker.class).with(doe).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountDeletionBlocker());
+
+        // Verify
+        Assert.areEqual('Contacts of Acme cannot be deleted.', doe.getErrors()[0].getMessage(), 'The mocked related account should be served.');
     }
 
     @IsTest

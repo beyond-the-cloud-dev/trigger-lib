@@ -20,7 +20,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -30,7 +29,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -57,7 +60,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -67,7 +69,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithBypassable());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The handler should not run.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithBypassable.class).insertsOf(Account.SObjectType).records().size(),
+            'The handler should not run.'
+        );
     }
 
     @IsTest
@@ -94,7 +100,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -104,7 +109,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -112,7 +121,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact roe = new Contact(LastName = 'Roe');
 
@@ -122,7 +130,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The writer should not register an account.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records().size(),
+            'The writer should not register an account.'
+        );
     }
 
     @IsTest
@@ -208,7 +220,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
         Contact roe = new Contact(LastName = 'Roe');
@@ -365,7 +376,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterUndeleteFor(DmlAccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -416,7 +426,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterUndeleteFor(AccountWriterWithDmlFinalizer.class).with(new Contact(LastName = 'Doe'));
 
@@ -424,7 +433,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithDmlFinalizer());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The Finalizer should be allowed to run DML.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithDmlFinalizer.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The Finalizer should be allowed to run DML.'
+        );
     }
 
     @IsTest
@@ -449,7 +462,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterUndeleteFor(SoqlAccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -500,7 +512,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         AccountWriterWithSoqlFinalizer writer = new AccountWriterWithSoqlFinalizer();
 
@@ -535,19 +546,21 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
-        SOQL.mock('SavedTriggerRecords').thenReturn(new Contact(Id = doe.Id, Account = acme));
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
-        TriggerOrchestrator.mock().afterUndeleteFor(AccountNameWriter.class).with(doe);
+        TriggerOrchestrator.mock().afterUndeleteFor(AccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
 
         // Test
         TriggerOrchestrator.runTestFor(new AccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The writer should copy the account name.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the account name.'
+        );
     }
 
     @IsTest
@@ -555,9 +568,8 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
@@ -568,7 +580,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The writer should copy the related account name.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the related account name.'
+        );
     }
 
     @IsTest
@@ -576,7 +592,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -618,7 +633,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -642,7 +656,6 @@ private class AfterUndeleteTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -652,7 +665,11 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new FailingAccountWriterWithContinueOnError());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The automatic unit of work should not commit.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(FailingAccountWriterWithContinueOnError.class).insertsOf(Account.SObjectType).records().size(),
+            'The automatic unit of work should not commit.'
+        );
     }
 
     @IsTest
@@ -672,9 +689,7 @@ private class AfterUndeleteTest {
     @IsTest
     static void mockWithParent() {
         // Setup
-        DML.mock('triggerUow').allDmls();
-
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().afterUndeleteFor(AccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
@@ -683,7 +698,29 @@ private class AfterUndeleteTest {
         TriggerOrchestrator.runTestFor(new AccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The mocked parent should be served.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked parent should be served.'
+        );
+    }
+
+    @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+
+        TriggerOrchestrator.mock().afterUndeleteFor(RelatedAccountNameWriter.class).with(new Contact(LastName = 'Doe', AccountId = acme.Id)).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked related account should be served.'
+        );
     }
 
     private class OperationStamper implements AfterUndelete.Writer {
@@ -897,7 +934,7 @@ private class AfterUndeleteTest {
         }
 
         public void dispatchOnAfterUndelete(TriggerTypes.UndeleteRecords records) {
-            this.committedAccounts = DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size();
+            this.committedAccounts = TriggerOrchestrator.mock().retrieveResultsFor(TestOrchestrator.class).insertsOf(Account.SObjectType).records().size();
         }
     }
 

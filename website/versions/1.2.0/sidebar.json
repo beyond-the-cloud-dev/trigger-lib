@@ -1,0 +1,529 @@
+[
+  {
+    "text": "Docs",
+    "items": [
+      {
+        "text": "Introduction",
+        "link": "/1.2.0/introduction"
+      },
+      {
+        "text": "Installation",
+        "link": "/1.2.0/installation"
+      },
+      {
+        "text": "Your First Handler",
+        "link": "/1.2.0/guide/first-handler"
+      },
+      {
+        "text": "Trigger & Registration",
+        "link": "/1.2.0/guide/orchestrator"
+      },
+      {
+        "text": "Contexts at a Glance",
+        "link": "/1.2.0/contexts"
+      },
+      {
+        "text": "Design Principles",
+        "link": "/1.2.0/introduction/design-principles"
+      }
+    ]
+  },
+  {
+    "text": "BeforeInsert",
+    "link": "/1.2.0/before-insert/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Populator",
+        "link": "/1.2.0/before-insert/populator",
+        "docFooterText": "BeforeInsert.Populator"
+      },
+      {
+        "text": "Validator",
+        "link": "/1.2.0/before-insert/validator",
+        "docFooterText": "BeforeInsert.Validator"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/before-insert/add-ons/",
+        "docFooterText": "Add-ons in BeforeInsert",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "ParentQuery",
+            "link": "/1.2.0/before-insert/add-ons/parent-query",
+            "docFooterText": "BeforeInsert.ParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/before-insert/add-ons/related-query",
+            "docFooterText": "BeforeInsert.RelatedQuery"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/before-insert/add-ons/bypassable",
+            "docFooterText": "BeforeInsert.Bypassable"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/before-insert/add-ons/finalizer",
+            "docFooterText": "BeforeInsert.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/before-insert/add-ons/continue-on-error",
+            "docFooterText": "BeforeInsert.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/before-insert/record-api",
+        "docFooterText": "Record API in BeforeInsert"
+      }
+    ]
+  },
+  {
+    "text": "AfterInsert",
+    "link": "/1.2.0/after-insert/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Writer",
+        "link": "/1.2.0/after-insert/writer",
+        "docFooterText": "AfterInsert.Writer"
+      },
+      {
+        "text": "Dispatcher",
+        "link": "/1.2.0/after-insert/dispatcher",
+        "docFooterText": "AfterInsert.Dispatcher"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/after-insert/add-ons/",
+        "docFooterText": "Add-ons in AfterInsert",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "ParentQuery",
+            "link": "/1.2.0/after-insert/add-ons/parent-query",
+            "docFooterText": "AfterInsert.ParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/after-insert/add-ons/related-query",
+            "docFooterText": "AfterInsert.RelatedQuery"
+          },
+          {
+            "text": "OwnUnitOfWork",
+            "link": "/1.2.0/after-insert/add-ons/own-unit-of-work",
+            "docFooterText": "AfterInsert.OwnUnitOfWork"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/after-insert/add-ons/bypassable",
+            "docFooterText": "AfterInsert.Bypassable"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/after-insert/add-ons/finalizer",
+            "docFooterText": "AfterInsert.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/after-insert/add-ons/continue-on-error",
+            "docFooterText": "AfterInsert.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/after-insert/record-api",
+        "docFooterText": "Record API in AfterInsert"
+      }
+    ]
+  },
+  {
+    "text": "BeforeUpdate",
+    "link": "/1.2.0/before-update/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Populator",
+        "link": "/1.2.0/before-update/populator",
+        "docFooterText": "BeforeUpdate.Populator"
+      },
+      {
+        "text": "Validator",
+        "link": "/1.2.0/before-update/validator",
+        "docFooterText": "BeforeUpdate.Validator"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/before-update/add-ons/",
+        "docFooterText": "Add-ons in BeforeUpdate",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "ParentQuery",
+            "link": "/1.2.0/before-update/add-ons/parent-query",
+            "docFooterText": "BeforeUpdate.ParentQuery"
+          },
+          {
+            "text": "PriorParentQuery",
+            "link": "/1.2.0/before-update/add-ons/prior-parent-query",
+            "docFooterText": "BeforeUpdate.PriorParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/before-update/add-ons/related-query",
+            "docFooterText": "BeforeUpdate.RelatedQuery"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/before-update/add-ons/bypassable",
+            "docFooterText": "BeforeUpdate.Bypassable"
+          },
+          {
+            "text": "RecursionGuard",
+            "link": "/1.2.0/before-update/add-ons/recursion-guard",
+            "docFooterText": "BeforeUpdate.RecursionGuard"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/before-update/add-ons/finalizer",
+            "docFooterText": "BeforeUpdate.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/before-update/add-ons/continue-on-error",
+            "docFooterText": "BeforeUpdate.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/before-update/record-api",
+        "docFooterText": "Record API in BeforeUpdate"
+      }
+    ]
+  },
+  {
+    "text": "AfterUpdate",
+    "link": "/1.2.0/after-update/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Writer",
+        "link": "/1.2.0/after-update/writer",
+        "docFooterText": "AfterUpdate.Writer"
+      },
+      {
+        "text": "Dispatcher",
+        "link": "/1.2.0/after-update/dispatcher",
+        "docFooterText": "AfterUpdate.Dispatcher"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/after-update/add-ons/",
+        "docFooterText": "Add-ons in AfterUpdate",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "ParentQuery",
+            "link": "/1.2.0/after-update/add-ons/parent-query",
+            "docFooterText": "AfterUpdate.ParentQuery"
+          },
+          {
+            "text": "PriorParentQuery",
+            "link": "/1.2.0/after-update/add-ons/prior-parent-query",
+            "docFooterText": "AfterUpdate.PriorParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/after-update/add-ons/related-query",
+            "docFooterText": "AfterUpdate.RelatedQuery"
+          },
+          {
+            "text": "OwnUnitOfWork",
+            "link": "/1.2.0/after-update/add-ons/own-unit-of-work",
+            "docFooterText": "AfterUpdate.OwnUnitOfWork"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/after-update/add-ons/bypassable",
+            "docFooterText": "AfterUpdate.Bypassable"
+          },
+          {
+            "text": "RecursionGuard",
+            "link": "/1.2.0/after-update/add-ons/recursion-guard",
+            "docFooterText": "AfterUpdate.RecursionGuard"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/after-update/add-ons/finalizer",
+            "docFooterText": "AfterUpdate.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/after-update/add-ons/continue-on-error",
+            "docFooterText": "AfterUpdate.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/after-update/record-api",
+        "docFooterText": "Record API in AfterUpdate"
+      }
+    ]
+  },
+  {
+    "text": "BeforeDelete",
+    "link": "/1.2.0/before-delete/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Validator",
+        "link": "/1.2.0/before-delete/validator",
+        "docFooterText": "BeforeDelete.Validator"
+      },
+      {
+        "text": "Writer",
+        "link": "/1.2.0/before-delete/writer",
+        "docFooterText": "BeforeDelete.Writer"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/before-delete/add-ons/",
+        "docFooterText": "Add-ons in BeforeDelete",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "PriorParentQuery",
+            "link": "/1.2.0/before-delete/add-ons/prior-parent-query",
+            "docFooterText": "BeforeDelete.PriorParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/before-delete/add-ons/related-query",
+            "docFooterText": "BeforeDelete.RelatedQuery"
+          },
+          {
+            "text": "OwnUnitOfWork",
+            "link": "/1.2.0/before-delete/add-ons/own-unit-of-work",
+            "docFooterText": "BeforeDelete.OwnUnitOfWork"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/before-delete/add-ons/bypassable",
+            "docFooterText": "BeforeDelete.Bypassable"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/before-delete/add-ons/finalizer",
+            "docFooterText": "BeforeDelete.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/before-delete/add-ons/continue-on-error",
+            "docFooterText": "BeforeDelete.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/before-delete/record-api",
+        "docFooterText": "Record API in BeforeDelete"
+      }
+    ]
+  },
+  {
+    "text": "AfterDelete",
+    "link": "/1.2.0/after-delete/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Writer",
+        "link": "/1.2.0/after-delete/writer",
+        "docFooterText": "AfterDelete.Writer"
+      },
+      {
+        "text": "Dispatcher",
+        "link": "/1.2.0/after-delete/dispatcher",
+        "docFooterText": "AfterDelete.Dispatcher"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/after-delete/add-ons/",
+        "docFooterText": "Add-ons in AfterDelete",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "PriorParentQuery",
+            "link": "/1.2.0/after-delete/add-ons/prior-parent-query",
+            "docFooterText": "AfterDelete.PriorParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/after-delete/add-ons/related-query",
+            "docFooterText": "AfterDelete.RelatedQuery"
+          },
+          {
+            "text": "OwnUnitOfWork",
+            "link": "/1.2.0/after-delete/add-ons/own-unit-of-work",
+            "docFooterText": "AfterDelete.OwnUnitOfWork"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/after-delete/add-ons/bypassable",
+            "docFooterText": "AfterDelete.Bypassable"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/after-delete/add-ons/finalizer",
+            "docFooterText": "AfterDelete.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/after-delete/add-ons/continue-on-error",
+            "docFooterText": "AfterDelete.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/after-delete/record-api",
+        "docFooterText": "Record API in AfterDelete"
+      }
+    ]
+  },
+  {
+    "text": "AfterUndelete",
+    "link": "/1.2.0/after-undelete/",
+    "collapsed": false,
+    "items": [
+      {
+        "text": "Writer",
+        "link": "/1.2.0/after-undelete/writer",
+        "docFooterText": "AfterUndelete.Writer"
+      },
+      {
+        "text": "Dispatcher",
+        "link": "/1.2.0/after-undelete/dispatcher",
+        "docFooterText": "AfterUndelete.Dispatcher"
+      },
+      {
+        "text": "Add-ons",
+        "link": "/1.2.0/after-undelete/add-ons/",
+        "docFooterText": "Add-ons in AfterUndelete",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "ParentQuery",
+            "link": "/1.2.0/after-undelete/add-ons/parent-query",
+            "docFooterText": "AfterUndelete.ParentQuery"
+          },
+          {
+            "text": "RelatedQuery",
+            "link": "/1.2.0/after-undelete/add-ons/related-query",
+            "docFooterText": "AfterUndelete.RelatedQuery"
+          },
+          {
+            "text": "OwnUnitOfWork",
+            "link": "/1.2.0/after-undelete/add-ons/own-unit-of-work",
+            "docFooterText": "AfterUndelete.OwnUnitOfWork"
+          },
+          {
+            "text": "Bypassable",
+            "link": "/1.2.0/after-undelete/add-ons/bypassable",
+            "docFooterText": "AfterUndelete.Bypassable"
+          },
+          {
+            "text": "Finalizer",
+            "link": "/1.2.0/after-undelete/add-ons/finalizer",
+            "docFooterText": "AfterUndelete.Finalizer"
+          },
+          {
+            "text": "ContinueOnError",
+            "link": "/1.2.0/after-undelete/add-ons/continue-on-error",
+            "docFooterText": "AfterUndelete.ContinueOnError"
+          }
+        ]
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/after-undelete/record-api",
+        "docFooterText": "Record API in AfterUndelete"
+      }
+    ]
+  },
+  {
+    "text": "Advanced",
+    "collapsed": true,
+    "items": [
+      {
+        "text": "Execution Order & Cost",
+        "link": "/1.2.0/guide/execution-order"
+      },
+      {
+        "text": "Bypassing",
+        "link": "/1.2.0/guide/bypasses"
+      },
+      {
+        "text": "Queries",
+        "link": "/1.2.0/guide/queries"
+      },
+      {
+        "text": "Unit of Work",
+        "link": "/1.2.0/guide/unit-of-work"
+      },
+      {
+        "text": "Errors & Logging",
+        "link": "/1.2.0/guide/error-handling"
+      },
+      {
+        "text": "RelatedQuery Recipes",
+        "link": "/1.2.0/guide/related-query"
+      },
+      {
+        "text": "Testing",
+        "link": "/1.2.0/guide/testing"
+      }
+    ]
+  },
+  {
+    "text": "API",
+    "collapsed": true,
+    "items": [
+      {
+        "text": "TriggerOrchestrator",
+        "link": "/1.2.0/api/trigger-orchestrator"
+      },
+      {
+        "text": "Record API",
+        "link": "/1.2.0/api/record"
+      },
+      {
+        "text": "Record Collections",
+        "link": "/1.2.0/api/record-collections"
+      },
+      {
+        "text": "TriggerTypes.ParentFields",
+        "link": "/1.2.0/api/parent-fields"
+      },
+      {
+        "text": "RelatedRecords & RecordsProvider",
+        "link": "/1.2.0/api/related-records"
+      },
+      {
+        "text": "TriggerTypes.UnitOfWork",
+        "link": "/1.2.0/api/unit-of-work"
+      },
+      {
+        "text": "Custom Metadata",
+        "link": "/1.2.0/api/custom-metadata"
+      }
+    ]
+  }
+]

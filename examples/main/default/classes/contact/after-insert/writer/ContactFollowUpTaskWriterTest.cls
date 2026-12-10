@@ -3,33 +3,26 @@ private class ContactFollowUpTaskWriterTest {
     @IsTest
     static void writeOnAfterInsertWithWebLeadSource() {
         // Setup
-        Id janeId = new TriggerTypes.RandomIdGenerator().get(User.SObjectType);
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Id janeId = TriggerTypes.RandomIdGenerator.get(User.SObjectType);
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', Email = 'jane.doe@acme.com', LeadSource = 'Web', AccountId = acme.Id, OwnerId = janeId);
-
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(ContactFollowUpTaskWriter.class).with(doe).withParent(Contact.AccountId, acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactFollowUpTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Task followUp = (Task) DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0];
-        Assert.areEqual(
-            new Task(
-                Id = followUp.Id,
-                WhoId = doe.Id,
-                WhatId = acme.Id,
-                OwnerId = janeId,
-                Subject = 'Follow up with new web contact from Acme',
-                ActivityDate = Date.today().addDays(2),
-                Priority = 'High',
-                Status = 'Not Started'
-            ),
-            followUp,
-            'The follow-up task should be inserted.'
-        );
+        Task followUp = (Task) TriggerOrchestrator.mock().retrieveResultsFor(ContactFollowUpTaskWriter.class).insertsOf(Task.SObjectType).records()[0];
+        Assert.areEqual(doe.Id, followUp.WhoId, 'The task should be linked to the contact.');
+        Assert.areEqual(acme.Id, followUp.WhatId, 'The task should be linked to the account.');
+        Assert.areEqual(janeId, followUp.OwnerId, 'The task should be owned by the contact owner.');
+        Assert.areEqual('Follow up with new web contact from Acme', followUp.Subject, 'The subject should name the account.');
+        Assert.areEqual(Date.today().addDays(2), followUp.ActivityDate, 'The task should be due in two days.');
+        Assert.areEqual('High', followUp.Priority, 'The priority should be High.');
+        Assert.areEqual('Not Started', followUp.Status, 'The status should be Not Started.');
     }
 
     @IsTest
@@ -37,15 +30,15 @@ private class ContactFollowUpTaskWriterTest {
         // Setup
         Contact doe = new Contact(LastName = 'Doe', Email = 'jane.doe@acme.com', LeadSource = 'Web');
 
-        DML.mock('triggerUow').allDmls();
-
         TriggerOrchestrator.mock().afterInsertFor(ContactFollowUpTaskWriter.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactFollowUpTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Task followUp = (Task) DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0];
+        Task followUp = (Task) TriggerOrchestrator.mock().retrieveResultsFor(ContactFollowUpTaskWriter.class).insertsOf(Task.SObjectType).records()[0];
         Assert.areEqual('Follow up with new web contact', followUp.Subject, 'The subject should not name an account.');
     }
 
@@ -54,15 +47,19 @@ private class ContactFollowUpTaskWriterTest {
         // Setup
         Contact doe = new Contact(LastName = 'Doe', Email = 'jane.doe@acme.com', LeadSource = 'Phone Inquiry');
 
-        DML.mock('triggerUow').allDmls();
-
         TriggerOrchestrator.mock().afterInsertFor(ContactFollowUpTaskWriter.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactFollowUpTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'No task should be inserted.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(ContactFollowUpTaskWriter.class).insertsOf(Task.SObjectType).records().size(),
+            'No task should be inserted.'
+        );
     }
 
     @IsTest
@@ -70,15 +67,19 @@ private class ContactFollowUpTaskWriterTest {
         // Setup
         Contact doe = new Contact(LastName = 'Doe', LeadSource = 'Web');
 
-        DML.mock('triggerUow').allDmls();
-
         TriggerOrchestrator.mock().afterInsertFor(ContactFollowUpTaskWriter.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactFollowUpTaskWriter());
+        Test.stopTest();
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'No task should be inserted.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(ContactFollowUpTaskWriter.class).insertsOf(Task.SObjectType).records().size(),
+            'No task should be inserted.'
+        );
     }
 
     @IsTest
@@ -93,11 +94,13 @@ private class ContactFollowUpTaskWriterTest {
         Exception expectedException = null;
 
         // Test
+        Test.startTest();
         try {
             TriggerOrchestrator.runTestFor(new ContactFollowUpTaskWriter());
         } catch (Exception e) {
             expectedException = e;
         }
+        Test.stopTest();
 
         // Verify
         Assert.isNull(expectedException, 'The failed task insert should not block the contact.');

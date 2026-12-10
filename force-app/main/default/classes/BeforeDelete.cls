@@ -236,7 +236,7 @@ public class BeforeDelete {
             }
 
             TriggerTypes.DeleteRecords deleteRecords = new TriggerTypes.DeleteTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(deleteRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(deleteRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -301,6 +301,7 @@ public class BeforeDelete {
 
         public TriggerOrchestrator.BeforeDeleteMockable with(List<SObject> rows) {
             this.oldRecords.addAll(this.assignIds(rows));
+
             return this;
         }
 
@@ -313,12 +314,21 @@ public class BeforeDelete {
             return this;
         }
 
+        public TriggerOrchestrator.BeforeDeleteMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.BeforeDeleteMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
+            return this;
+        }
+
         public List<BeforeDelete.Handler> beforeDeleteHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.BeforeDelete) {
-                return ((TriggerOrchestrator.BeforeDelete) this.handlerOrOrchestrator).beforeDeleteHandlers();
+            if (this.handler instanceof TriggerOrchestrator.BeforeDelete) {
+                return ((TriggerOrchestrator.BeforeDelete) this.handler).beforeDeleteHandlers();
             }
 
-            return new List<BeforeDelete.Handler>{ (BeforeDelete.Handler) this.handlerOrOrchestrator };
+            return new List<BeforeDelete.Handler>{ (BeforeDelete.Handler) this.handler };
         }
     }
 }

@@ -21,7 +21,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -38,7 +38,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoeValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -55,7 +55,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulatorWithBypassable.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -72,7 +72,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoeValidatorWithBypassable.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -89,7 +89,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -106,7 +106,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulator.class).with(roe, new Contact(Id = roe.Id, LastName = 'Roe'));
 
@@ -123,7 +123,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoeValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -140,7 +140,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoeValidator.class).with(roe, new Contact(Id = roe.Id, LastName = 'Roe'));
 
@@ -157,7 +157,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoeFieldValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -174,7 +174,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoeValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -191,7 +191,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DoubleDoeValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -208,7 +208,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Id doeId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id doeId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
 
         TriggerOrchestrator.mock().beforeUpdateFor(SilentValidator.class).with(new Contact(Id = doeId, LastName = 'Doe'), new Contact(Id = doeId, LastName = 'Doe'));
 
@@ -235,7 +235,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TestOrchestrator handlers = new TestOrchestrator();
         handlers.beforeUpdate.add(new DoeValidator());
@@ -256,7 +256,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TestOrchestrator handlers = new TestOrchestrator();
         handlers.beforeUpdate.add(new DoeFieldValidator());
@@ -277,8 +277,8 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         TitlePopulatorWithFinalizer populator = new TitlePopulatorWithFinalizer();
 
@@ -299,8 +299,8 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         DoeValidatorWithFinalizer validator = new DoeValidatorWithFinalizer();
 
@@ -321,7 +321,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         TitlePopulatorWithFinalizer populator = new TitlePopulatorWithFinalizer();
 
@@ -340,7 +340,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         DoeValidatorWithFinalizer validator = new DoeValidatorWithFinalizer();
 
@@ -359,7 +359,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(FailingPopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -382,7 +382,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(FailingValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -408,7 +408,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(FailingPopulatorWithContinueOnError.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -428,7 +428,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(FailingValidatorWithContinueOnError.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -445,7 +445,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DmlPopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -472,7 +472,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DmlValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -502,7 +502,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DmlPopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -528,7 +528,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(DmlValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -551,7 +551,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         for (Integer run = 0; run < 3; run++) {
             TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulator.class).with(new Contact(Id = doe.Id, LastName = 'Doe'), new Contact(Id = doe.Id, LastName = 'Doe'));
@@ -579,7 +579,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -607,8 +607,8 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
-        Contact roe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Roe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+        Contact roe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Roe');
 
         TriggerOrchestrator.mock()
             .beforeUpdateFor(TitlePopulator.class)
@@ -631,7 +631,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock()
             .beforeUpdateFor(TitlePopulatorWithRecursionGuard.class)
@@ -656,7 +656,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulatorWithRecursionGuard.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -679,7 +679,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         QualificationCountingPopulatorWithRecursionGuard populator = new QualificationCountingPopulatorWithRecursionGuard();
 
@@ -700,7 +700,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock()
             .beforeUpdateFor(TitlePopulatorWithRecursionGuard.class)
@@ -725,7 +725,7 @@ private class BeforeUpdateTest {
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         for (Integer run = 0; run < 3; run++) {
             TriggerOrchestrator.mock().beforeUpdateFor(DoeValidator.class).with(new Contact(Id = doe.Id, LastName = 'Doe'), new Contact(Id = doe.Id, LastName = 'Doe'));
@@ -750,7 +750,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(FailingDmlPopulatorWithContinueOnError.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -777,7 +777,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(FailingDmlValidatorWithContinueOnError.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -804,7 +804,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(SoqlPopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -831,7 +831,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(SoqlValidator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
 
@@ -858,7 +858,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TitlePopulatorWithSoqlFinalizer populator = new TitlePopulatorWithSoqlFinalizer();
 
@@ -877,7 +877,7 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         DoeValidatorWithSoqlFinalizer validator = new DoeValidatorWithSoqlFinalizer();
 
@@ -896,8 +896,8 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeUpdateFor(AccountNamePopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe')).withParent(Contact.AccountId, acme);
 
@@ -914,8 +914,8 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         TriggerOrchestrator.mock()
             .beforeUpdateFor(PriorAccountNamePopulator.class)
@@ -935,9 +935,9 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Account globex = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Globex');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Account globex = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Globex');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock()
             .beforeUpdateFor(PriorAccountNamePopulatorWithParentQuery.class)
@@ -961,9 +961,9 @@ private class BeforeUpdateTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Account globex = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Globex');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Account globex = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Globex');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
         TestOrchestrator handlers = new TestOrchestrator();
         handlers.beforeUpdate.add(new AccountRepointingPopulator(globex.Id));
@@ -982,15 +982,180 @@ private class BeforeUpdateTest {
     }
 
     @IsTest
+    static void parentQueryOfNonPolymorphicLookupWithWhenType() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
+
+        TriggerOrchestrator.mock().beforeUpdateFor(TypedAccountNamePopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe'));
+
+        Exception expectedException = null;
+
+        // Test
+        try {
+            TriggerOrchestrator.runTestFor(new TypedAccountNamePopulator());
+        } catch (Exception e) {
+            expectedException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'Contact.AccountId is not a polymorphic lookup. Declare its fields without ParentFields.whenType(SObjectType).',
+            expectedException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookup() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        User owner = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Department = 'Support');
+        Case login = new Case(Id = TriggerTypes.RandomIdGenerator.get(Case.SObjectType), Subject = 'Login', OwnerId = owner.Id);
+
+        TriggerOrchestrator.mock().beforeUpdateFor(OwnerDepartmentPopulator.class).with(login, new Case(Id = login.Id, Subject = 'Login')).withParent(Case.OwnerId, owner);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new OwnerDepartmentPopulator());
+
+        // Verify
+        Assert.areEqual('Support', login.Description, 'The populator should copy the owner department.');
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookupWhenParentIsOfUndeclaredObject() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Group queue = new Group(Id = TriggerTypes.RandomIdGenerator.get(Group.SObjectType), Name = 'Support');
+        Case login = new Case(Id = TriggerTypes.RandomIdGenerator.get(Case.SObjectType), Subject = 'Login', OwnerId = queue.Id, Description = 'Queued');
+
+        TriggerOrchestrator.mock().beforeUpdateFor(OwnerDepartmentPopulator.class).with(login, new Case(Id = login.Id, Subject = 'Login')).withParent(Case.OwnerId, queue);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new OwnerDepartmentPopulator());
+
+        // Verify
+        Assert.isNull(login.Description, 'A queue owner should not be served as the parent.');
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookupWithTwoObjects() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Opportunity renewal = new Opportunity(Id = TriggerTypes.RandomIdGenerator.get(Opportunity.SObjectType), StageName = 'Prospecting');
+        Task acmeCall = new Task(Id = TriggerTypes.RandomIdGenerator.get(Task.SObjectType), Subject = 'Call', WhatId = acme.Id);
+        Task renewalCall = new Task(Id = TriggerTypes.RandomIdGenerator.get(Task.SObjectType), Subject = 'Call', WhatId = renewal.Id);
+
+        TriggerOrchestrator.mock()
+            .beforeUpdateFor(WhatPopulator.class)
+            .with(new List<Task>{ acmeCall, renewalCall }, new List<Task>{ new Task(Id = acmeCall.Id, Subject = 'Call'), new Task(Id = renewalCall.Id, Subject = 'Call') })
+            .withParent(Task.WhatId, new List<SObject>{ acme, renewal });
+
+        // Test
+        TriggerOrchestrator.runTestFor(new WhatPopulator());
+
+        // Verify
+        Assert.areEqual(
+            new List<String>{ 'Acme', 'Prospecting' },
+            new List<String>{ acmeCall.Description, renewalCall.Description },
+            'Each task should get the parent of its own object.'
+        );
+    }
+
+    @IsTest
+    static void priorParentQueryOfPolymorphicLookup() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        User formerOwner = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Department = 'Billing');
+        Case login = new Case(Id = TriggerTypes.RandomIdGenerator.get(Case.SObjectType), Subject = 'Login');
+
+        TriggerOrchestrator.mock()
+            .beforeUpdateFor(PriorOwnerDepartmentPopulator.class)
+            .with(login, new Case(Id = login.Id, Subject = 'Login', OwnerId = formerOwner.Id))
+            .withParent(Case.OwnerId, formerOwner);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new PriorOwnerDepartmentPopulator());
+
+        // Verify
+        Assert.areEqual('Billing', login.Description, 'The populator should copy the prior owner department.');
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookupWithoutWhenType() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Case login = new Case(Id = TriggerTypes.RandomIdGenerator.get(Case.SObjectType), Subject = 'Login');
+
+        TriggerOrchestrator.mock().beforeUpdateFor(OwnerNamePopulator.class).with(login, new Case(Id = login.Id, Subject = 'Login'));
+
+        Exception expectedException = null;
+
+        // Test
+        try {
+            TriggerOrchestrator.runTestFor(new OwnerNamePopulator());
+        } catch (Exception e) {
+            expectedException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'Case.OwnerId is a polymorphic lookup. Name the parent object before its fields with ParentFields.whenType(SObjectType).',
+            expectedException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookupWithoutFields() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Case login = new Case(Id = TriggerTypes.RandomIdGenerator.get(Case.SObjectType), Subject = 'Login');
+
+        TriggerOrchestrator.mock().beforeUpdateFor(OwnerIdPopulator.class).with(login, new Case(Id = login.Id, Subject = 'Login'));
+
+        Exception expectedException = null;
+
+        // Test
+        try {
+            TriggerOrchestrator.runTestFor(new OwnerIdPopulator());
+        } catch (Exception e) {
+            expectedException = e;
+        }
+
+        // Verify
+        Assert.areEqual(
+            'Case.OwnerId is a polymorphic lookup. Name the parent object before its fields with ParentFields.whenType(SObjectType).',
+            expectedException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
+    }
+
+    @IsTest
     static void relatedQuery() {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeUpdateFor(RelatedAccountNamePopulator.class).with(doe, new Contact(Id = doe.Id, LastName = 'Doe', AccountId = acme.Id));
 
@@ -1049,7 +1214,7 @@ private class BeforeUpdateTest {
     @IsTest
     static void mockWithParent() {
         // Setup
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeUpdateFor(AccountNamePopulator.class).with(doe, new Contact(LastName = 'Doe')).withParent(Contact.AccountId, acme);
@@ -1062,9 +1227,24 @@ private class BeforeUpdateTest {
     }
 
     @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
+
+        TriggerOrchestrator.mock().beforeUpdateFor(RelatedAccountNamePopulator.class).with(doe, new Contact(LastName = 'Doe', AccountId = acme.Id)).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountNamePopulator());
+
+        // Verify
+        Assert.areEqual('Acme', doe.Department, 'The mocked related account should be served.');
+    }
+
+    @IsTest
     static void mockWithPairSharingOldId() {
         // Setup
-        Id doeId = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType);
+        Id doeId = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType);
         Contact doe = new Contact(LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(OperationStamper.class).with(doe, new Contact(Id = doeId, LastName = 'Doe'));
@@ -1376,6 +1556,99 @@ private class BeforeUpdateTest {
 
         public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
             record.put(Contact.Department, record.getNewParent(Contact.AccountId)?.get(Account.Name));
+        }
+    }
+
+    private class TypedAccountNamePopulator implements BeforeUpdate.Populator, BeforeUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnBeforeUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Contact.AccountId => TriggerTypes.ParentFields.whenType(Account.SObjectType).with(Account.Name) };
+        }
+
+        public Boolean populateOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Contact.LastName, 'Doe');
+        }
+
+        public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
+            record.put(Contact.Department, record.getNewParent(Contact.AccountId)?.get(Account.Name));
+        }
+    }
+
+    private class OwnerDepartmentPopulator implements BeforeUpdate.Populator, BeforeUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnBeforeUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Case.OwnerId => TriggerTypes.ParentFields.whenType(User.SObjectType).with(User.Department) };
+        }
+
+        public Boolean populateOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Case.Subject, 'Login');
+        }
+
+        public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
+            record.put(Case.Description, ((User) record.getNewParent(Case.OwnerId))?.Department);
+        }
+    }
+
+    private class PriorOwnerDepartmentPopulator implements BeforeUpdate.Populator, BeforeUpdate.PriorParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryPriorParentsOnBeforeUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Case.OwnerId => TriggerTypes.ParentFields.whenType(User.SObjectType).with(User.Department) };
+        }
+
+        public Boolean populateOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Case.Subject, 'Login');
+        }
+
+        public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
+            record.put(Case.Description, ((User) record.getOldParent(Case.OwnerId))?.Department);
+        }
+    }
+
+    private class OwnerNamePopulator implements BeforeUpdate.Populator, BeforeUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnBeforeUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Case.OwnerId => TriggerTypes.ParentFields.with(User.Name) };
+        }
+
+        public Boolean populateOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Case.Subject, 'Login');
+        }
+
+        public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
+            record.put(Case.Description, ((User) record.getNewParent(Case.OwnerId))?.Name);
+        }
+    }
+
+    private class OwnerIdPopulator implements BeforeUpdate.Populator, BeforeUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnBeforeUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Case.OwnerId => TriggerTypes.ParentFields };
+        }
+
+        public Boolean populateOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Case.Subject, 'Login');
+        }
+
+        public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
+            record.put(Case.Description, String.valueOf(record.getNewParent(Case.OwnerId)?.Id));
+        }
+    }
+
+    private class WhatPopulator implements BeforeUpdate.Populator, BeforeUpdate.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnBeforeUpdate() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{
+                Task.WhatId => TriggerTypes.ParentFields.whenType(Account.SObjectType).with(Account.Name).whenType(Opportunity.SObjectType).with(Opportunity.StageName)
+            };
+        }
+
+        public Boolean populateOnBeforeUpdateWhen(TriggerTypes.UpdateRecord record) {
+            return record.equals(Task.Subject, 'Call');
+        }
+
+        public void populateOnBeforeUpdate(TriggerTypes.UpdateRecord record) {
+            SObject what = record.getNewParent(Task.WhatId);
+
+            if (what instanceof Account) {
+                record.put(Task.Description, ((Account) what).Name);
+            }
+            if (what instanceof Opportunity) {
+                record.put(Task.Description, ((Opportunity) what).StageName);
+            }
         }
     }
 

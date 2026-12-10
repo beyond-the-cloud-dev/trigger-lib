@@ -20,7 +20,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -28,7 +27,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -55,7 +58,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(AccountWriterWithBypassable.class).with(new Contact(LastName = 'Doe'));
 
@@ -63,7 +65,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithBypassable());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The handler should not run.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithBypassable.class).insertsOf(Account.SObjectType).records().size(),
+            'The handler should not run.'
+        );
     }
 
     @IsTest
@@ -88,7 +94,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -96,7 +101,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -104,7 +113,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Roe'));
 
@@ -112,7 +120,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The writer should not register an account.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records().size(),
+            'The writer should not register an account.'
+        );
     }
 
     @IsTest
@@ -196,7 +208,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
         Contact roe = new Contact(LastName = 'Roe');
@@ -370,7 +381,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(DmlAccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -421,7 +431,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(AccountWriterWithDmlFinalizer.class).with(new Contact(LastName = 'Doe'));
 
@@ -429,7 +438,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountWriterWithDmlFinalizer());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The Finalizer should be allowed to run DML.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriterWithDmlFinalizer.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The Finalizer should be allowed to run DML.'
+        );
     }
 
     @IsTest
@@ -454,7 +467,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TestLogger logger = new TestLogger();
         TriggerOrchestrator.triggerLogger.logger = logger;
@@ -479,7 +491,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Database.setSavepoint();
 
@@ -489,7 +500,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountWriter());
 
         // Verify
-        Assert.areEqual('Doe', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The writer should register the account.');
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The writer should register the account.'
+        );
     }
 
     @IsTest
@@ -497,7 +512,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(SoqlAccountWriter.class).with(new Contact(LastName = 'Doe'));
 
@@ -548,7 +562,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         AccountWriterWithSoqlFinalizer writer = new AccountWriterWithSoqlFinalizer();
 
@@ -583,17 +596,20 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock()
             .afterInsertFor(RelatedAccountNameWriter.class)
-            .with(new Contact(LastName = 'Doe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType)));
+            .with(new Contact(LastName = 'Doe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType)));
 
         // Test
         TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
 
         // Verify
-        Assert.areEqual(1, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'The writer should read what its provider queried.');
+        Assert.areEqual(
+            1,
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records().size(),
+            'The writer should read what its provider queried.'
+        );
     }
 
     @IsTest
@@ -601,17 +617,36 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        TriggerOrchestrator.mock()
-            .afterInsertFor(AccountNameWriter.class)
-            .with(new Contact(LastName = 'Doe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType)));
+        TriggerOrchestrator.mock().afterInsertFor(AccountNameWriter.class).with(new Contact(LastName = 'Doe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType)));
 
         // Test
         TriggerOrchestrator.runTestFor(new AccountNameWriter());
 
         // Verify
-        Assert.areEqual(1, DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records().size(), 'The writer should read the parent the library queried.');
+        Assert.areEqual(
+            1,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountNameWriter.class).insertsOf(Task.SObjectType).records().size(),
+            'The writer should read the parent the library queried.'
+        );
+    }
+
+    @IsTest
+    static void writerGetsReadOnlyRecord() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(RecordCapturingWriter.class).with(new Contact(LastName = 'Doe'));
+
+        RecordCapturingWriter writer = new RecordCapturingWriter();
+
+        // Test
+        TriggerOrchestrator.runTestFor(writer);
+
+        // Verify
+        // ReadOnlyTriggerRecord.put throws FinalException, which cannot be caught, so the test checks the record type instead.
+        Assert.isInstanceOfType(writer.capturedRecord, TriggerTypes.ReadOnlyTriggerRecord.class, 'The writer should get a read-only record in after insert.');
     }
 
     @IsTest
@@ -619,19 +654,63 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
-        SOQL.mock('SavedTriggerRecords').thenReturn(new Contact(Id = doe.Id, Account = acme));
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe', AccountId = acme.Id);
 
-        TriggerOrchestrator.mock().afterInsertFor(AccountNameWriter.class).with(doe);
+        TriggerOrchestrator.mock().afterInsertFor(AccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
 
         // Test
         TriggerOrchestrator.runTestFor(new AccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The writer should copy the account name.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the account name.'
+        );
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookup() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        User owner = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Department = 'Support');
+
+        TriggerOrchestrator.mock().afterInsertFor(OwnerDepartmentWriter.class).with(new Case(Subject = 'Login', OwnerId = owner.Id)).withParent(Case.OwnerId, owner);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new OwnerDepartmentWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Support',
+            TriggerOrchestrator.mock().retrieveResultsFor(OwnerDepartmentWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the owner department.'
+        );
+    }
+
+    @IsTest
+    static void parentQueryOfPolymorphicLookupWithoutSavedRecordsQuery() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        User owner = new User(Id = TriggerTypes.RandomIdGenerator.get(User.SObjectType), Department = 'Support');
+
+        TriggerOrchestrator.mock().afterInsertFor(OwnerDepartmentWriter.class).with(new Case(Subject = 'Login', OwnerId = owner.Id)).withParent(Case.OwnerId, owner);
+
+        // Test
+        Test.startTest();
+        Integer queriesBefore = SOQL.getQueries();
+        TriggerOrchestrator.runTestFor(new OwnerDepartmentWriter());
+        Integer queriesAfter = SOQL.getQueries();
+        Test.stopTest();
+
+        // Verify
+        Assert.areEqual(1, queriesAfter - queriesBefore, 'The owner should be queried by Id only.');
     }
 
     @IsTest
@@ -639,9 +718,8 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         TriggerOrchestrator.mock().afterInsertFor(RelatedAccountNameWriter.class).with(new Contact(LastName = 'Doe', AccountId = acme.Id));
@@ -650,7 +728,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The writer should copy the related account name.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The writer should copy the related account name.'
+        );
     }
 
     @IsTest
@@ -658,7 +740,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         CommitCountingDispatcher dispatcher = new CommitCountingDispatcher();
 
@@ -696,7 +777,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         CommitCountingDispatcher dispatcher = new CommitCountingDispatcher();
 
@@ -718,7 +798,6 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         TriggerOrchestrator.mock().afterInsertFor(FailingAccountWriterWithContinueOnError.class).with(new Contact(LastName = 'Doe'));
 
@@ -726,7 +805,11 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new FailingAccountWriterWithContinueOnError());
 
         // Verify
-        Assert.areEqual(0, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The automatic unit of work should not commit.');
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(FailingAccountWriterWithContinueOnError.class).insertsOf(Account.SObjectType).records().size(),
+            'The automatic unit of work should not commit.'
+        );
     }
 
     @IsTest
@@ -833,9 +916,7 @@ private class AfterInsertTest {
     @IsTest
     static void mockWithParent() {
         // Setup
-        DML.mock('triggerUow').allDmls();
-
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().afterInsertFor(AccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
@@ -844,7 +925,29 @@ private class AfterInsertTest {
         TriggerOrchestrator.runTestFor(new AccountNameWriter());
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Task.SObjectType).records()[0].get(Task.Subject), 'The mocked parent should be served.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked parent should be served.'
+        );
+    }
+
+    @IsTest
+    static void mockWithRelated() {
+        // Setup
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+
+        TriggerOrchestrator.mock().afterInsertFor(RelatedAccountNameWriter.class).with(new Contact(LastName = 'Doe', AccountId = acme.Id)).withRelated('accounts', acme);
+
+        // Test
+        TriggerOrchestrator.runTestFor(new RelatedAccountNameWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(RelatedAccountNameWriter.class).insertsOf(Task.SObjectType).records()[0].get(Task.Subject),
+            'The mocked related account should be served.'
+        );
     }
 
     @IsTest
@@ -852,9 +955,8 @@ private class AfterInsertTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().afterInsertFor(AccountNameWriter.class).with(doe).withParent(Contact.AccountId, acme);
@@ -1065,6 +1167,18 @@ private class AfterInsertTest {
         }
     }
 
+    private class RecordCapturingWriter implements AfterInsert.Writer {
+        public TriggerTypes.InsertRecord capturedRecord;
+
+        public Boolean writeOnAfterInsertWhen(TriggerTypes.InsertRecord record) {
+            return true;
+        }
+
+        public void writeOnAfterInsert(TriggerTypes.InsertRecord record, TriggerTypes.UnitOfWork unitOfWork) {
+            this.capturedRecord = record;
+        }
+    }
+
     private virtual class AccountNameWriter implements AfterInsert.Writer, AfterInsert.ParentQuery {
         public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnAfterInsert() {
             return new Map<SObjectField, TriggerTypes.ParentFields>{ Contact.AccountId => TriggerTypes.ParentFields.with(Account.Name) };
@@ -1076,6 +1190,20 @@ private class AfterInsertTest {
 
         public void writeOnAfterInsert(TriggerTypes.InsertRecord record, TriggerTypes.UnitOfWork unitOfWork) {
             unitOfWork.toInsert(new Task(Subject = (String) record.getNewParent(Contact.AccountId)?.get(Account.Name)));
+        }
+    }
+
+    private class OwnerDepartmentWriter implements AfterInsert.Writer, AfterInsert.ParentQuery {
+        public Map<SObjectField, TriggerTypes.ParentFields> queryParentsOnAfterInsert() {
+            return new Map<SObjectField, TriggerTypes.ParentFields>{ Case.OwnerId => TriggerTypes.ParentFields.whenType(User.SObjectType).with(User.Department) };
+        }
+
+        public Boolean writeOnAfterInsertWhen(TriggerTypes.InsertRecord record) {
+            return record.equals(Case.Subject, 'Login');
+        }
+
+        public void writeOnAfterInsert(TriggerTypes.InsertRecord record, TriggerTypes.UnitOfWork unitOfWork) {
+            unitOfWork.toInsert(new Task(Subject = ((User) record.getNewParent(Case.OwnerId))?.Department));
         }
     }
 
@@ -1113,7 +1241,7 @@ private class AfterInsertTest {
         }
 
         public void dispatchOnAfterInsert(TriggerTypes.InsertRecords records) {
-            this.committedAccounts = DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size();
+            this.committedAccounts = TriggerOrchestrator.mock().retrieveResultsFor(TestOrchestrator.class).insertsOf(Account.SObjectType).records().size();
         }
     }
 

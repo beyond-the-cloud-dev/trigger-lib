@@ -235,7 +235,7 @@ public class BeforeInsert {
             }
 
             TriggerTypes.InsertRecords insertRecords = new TriggerTypes.InsertTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(insertRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(insertRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -280,6 +280,7 @@ public class BeforeInsert {
 
         public TriggerOrchestrator.BeforeInsertMockable with(List<SObject> rows) {
             this.newRecords.addAll(rows);
+
             return this;
         }
 
@@ -292,12 +293,21 @@ public class BeforeInsert {
             return this;
         }
 
+        public TriggerOrchestrator.BeforeInsertMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.BeforeInsertMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
+            return this;
+        }
+
         public List<BeforeInsert.Handler> beforeInsertHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.BeforeInsert) {
-                return ((TriggerOrchestrator.BeforeInsert) this.handlerOrOrchestrator).beforeInsertHandlers();
+            if (this.handler instanceof TriggerOrchestrator.BeforeInsert) {
+                return ((TriggerOrchestrator.BeforeInsert) this.handler).beforeInsertHandlers();
             }
 
-            return new List<BeforeInsert.Handler>{ (BeforeInsert.Handler) this.handlerOrOrchestrator };
+            return new List<BeforeInsert.Handler>{ (BeforeInsert.Handler) this.handler };
         }
     }
 }

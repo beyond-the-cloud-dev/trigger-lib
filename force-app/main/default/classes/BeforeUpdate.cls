@@ -270,7 +270,7 @@ public class BeforeUpdate {
             }
 
             TriggerTypes.UpdateRecords updateRecords = new TriggerTypes.UpdateTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(updateRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(updateRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -333,8 +333,10 @@ public class BeforeUpdate {
 
         public TriggerOrchestrator.BeforeUpdateMockable with(List<SObject> newRows, List<SObject> oldRows) {
             this.shareIds(newRows, oldRows);
+
             this.newRecords.addAll(newRows);
             this.oldRecords.addAll(oldRows);
+
             return this;
         }
 
@@ -347,12 +349,21 @@ public class BeforeUpdate {
             return this;
         }
 
+        public TriggerOrchestrator.BeforeUpdateMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.BeforeUpdateMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
+            return this;
+        }
+
         public List<BeforeUpdate.Handler> beforeUpdateHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.BeforeUpdate) {
-                return ((TriggerOrchestrator.BeforeUpdate) this.handlerOrOrchestrator).beforeUpdateHandlers();
+            if (this.handler instanceof TriggerOrchestrator.BeforeUpdate) {
+                return ((TriggerOrchestrator.BeforeUpdate) this.handler).beforeUpdateHandlers();
             }
 
-            return new List<BeforeUpdate.Handler>{ (BeforeUpdate.Handler) this.handlerOrOrchestrator };
+            return new List<BeforeUpdate.Handler>{ (BeforeUpdate.Handler) this.handler };
         }
     }
 }

@@ -286,7 +286,7 @@ global class AfterUpdate {
             }
 
             TriggerTypes.UpdateRecords updateRecords = new TriggerTypes.UpdateTriggerRecords(this.records);
-            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(provider.query(updateRecords));
+            TriggerTypes.ProvidedRecords related = new TriggerTypes.ProvidedRecords(this.mockedRowsOf(providerName) ?? provider.query(updateRecords));
 
             for (SObject row : related.getRecords()) {
                 related.groupUnderKey(provider.keyOf(row), row);
@@ -369,8 +369,10 @@ global class AfterUpdate {
 
         public TriggerOrchestrator.AfterUpdateMockable with(List<SObject> newRows, List<SObject> oldRows) {
             this.shareIds(newRows, oldRows);
+
             this.newRecords.addAll(newRows);
             this.oldRecords.addAll(oldRows);
+
             return this;
         }
 
@@ -383,12 +385,21 @@ global class AfterUpdate {
             return this;
         }
 
+        public TriggerOrchestrator.AfterUpdateMockable withRelated(String providerName, SObject row) {
+            return this.withRelated(providerName, new List<SObject>{ row });
+        }
+
+        public TriggerOrchestrator.AfterUpdateMockable withRelated(String providerName, List<SObject> rows) {
+            this.addRelated(providerName, rows);
+            return this;
+        }
+
         public List<AfterUpdate.Handler> afterUpdateHandlers() {
-            if (this.handlerOrOrchestrator instanceof TriggerOrchestrator.AfterUpdate) {
-                return ((TriggerOrchestrator.AfterUpdate) this.handlerOrOrchestrator).afterUpdateHandlers();
+            if (this.handler instanceof TriggerOrchestrator.AfterUpdate) {
+                return ((TriggerOrchestrator.AfterUpdate) this.handler).afterUpdateHandlers();
             }
 
-            return new List<AfterUpdate.Handler>{ (AfterUpdate.Handler) this.handlerOrOrchestrator };
+            return new List<AfterUpdate.Handler>{ (AfterUpdate.Handler) this.handler };
         }
     }
 }

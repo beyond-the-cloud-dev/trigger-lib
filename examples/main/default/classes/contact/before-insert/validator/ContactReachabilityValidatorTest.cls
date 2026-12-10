@@ -8,7 +8,9 @@ private class ContactReachabilityValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactReachabilityValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactReachabilityValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(
@@ -26,7 +28,9 @@ private class ContactReachabilityValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactReachabilityValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactReachabilityValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(doe.hasErrors(), 'The contact with an email should be accepted.');
@@ -40,7 +44,9 @@ private class ContactReachabilityValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactReachabilityValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactReachabilityValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(doe.hasErrors(), 'The contact with a phone should be accepted.');
@@ -54,7 +60,9 @@ private class ContactReachabilityValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactReachabilityValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactReachabilityValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(doe.hasErrors(), 'The contact with a mobile phone should be accepted.');
@@ -70,7 +78,9 @@ private class ContactReachabilityValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(ContactReachabilityValidator.class).with(doe);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new ContactReachabilityValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(doe.hasErrors(), 'The bypassed validator should not reject the contact.');

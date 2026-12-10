@@ -628,9 +628,12 @@ public with sharing class TriggerTypes {
         ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4);
         ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5);
         ParentFields with(String relationshipName, Iterable<SObjectField> fields);
+        // Polymorphic
+        ParentFields whenType(SObjectType sObjectType);
 
         // for private use only
         List<String> getFields();
+        Map<SObjectType, List<String>> getPolymorphicFields();
     }
 
     public interface RelatedRecords {
@@ -654,53 +657,64 @@ public with sharing class TriggerTypes {
 
     private static RecordTypesInfo RecordTypesInfo = new RecordTypesInfo();
     private static RecordsAggregator RecordsAggregator = new RecordsAggregator();
+    public static RandomIdGenerator RandomIdGenerator = new RandomIdGenerator();
 
-    public static List<TriggerRecord> toTriggerRecords(List<SObject> newRecords, List<SObject> oldRecords) {
+    public static List<TriggerRecord> toTriggerRecords(System.TriggerOperation triggerOperation, List<SObject> newRecords, List<SObject> oldRecords) {
         List<TriggerRecord> triggerRecords = new List<TriggerRecord>();
 
         Integer recordCount = (newRecords ?? oldRecords)?.size() ?? 0;
 
         for (Integer i = 0; i < recordCount; i++) {
-            triggerRecords.add(new TriggerRecord(newRecords?.get(i), oldRecords?.get(i)));
+            switch on triggerOperation {
+                when AFTER_INSERT, AFTER_UPDATE {
+                    triggerRecords.add(new ReadOnlyTriggerRecord(newRecords?.get(i), oldRecords?.get(i)));
+                }
+                when else {
+                    triggerRecords.add(new TriggerRecord(newRecords?.get(i), oldRecords?.get(i)));
+                }
+            }
         }
 
         return triggerRecords;
     }
 
-    public class TriggerRecord implements TriggerTypes.InsertRecord, TriggerTypes.RejectableInsertRecord, TriggerTypes.UpdateRecord, TriggerTypes.RejectableUpdateRecord, TriggerTypes.DeleteRecord, TriggerTypes.RejectableDeleteRecord, TriggerTypes.UndeleteRecord {
+    public virtual class TriggerRecord implements TriggerTypes.InsertRecord, TriggerTypes.RejectableInsertRecord, TriggerTypes.UpdateRecord, TriggerTypes.RejectableUpdateRecord, TriggerTypes.DeleteRecord, TriggerTypes.RejectableDeleteRecord, TriggerTypes.UndeleteRecord {
         private SObject newRecord;
         private SObject oldRecord;
 
-        private Map<String, SObject> newParents = new Map<String, SObject>();
-        private Map<String, SObject> oldParents = new Map<String, SObject>();
+        private Id recordId;
 
-        private Map<String, RelatedRecords> relatedByProviderName = new Map<String, RelatedRecords>();
+        private Map<String, SObject> newParents;
+        private Map<String, SObject> oldParents;
+
+        private Map<String, RelatedRecords> relatedByProviderName;
 
         private ParentLoader parentLoader;
         private RelatedLoader relatedLoader;
 
-        private SObjectType sObjectType;
-
         public TriggerRecord(SObject newRow, SObject oldRow) {
             this.newRecord = newRow;
             this.oldRecord = oldRow;
-            this.sObjectType = (newRow ?? oldRow).getSObjectType();
         }
 
         public Boolean isRecordType(String recordTypeDeveloperName) {
-            if (!RecordTypesInfo.hasRecordTypes(this.sObjectType)) {
-                throw new TriggerLibException(this.sObjectType.toString() + ' has no record types, so isRecordType cannot be used on it.');
+            SObjectType sObjectType = (this.newRecord ?? this.oldRecord).getSObjectType();
+
+            if (!RecordTypesInfo.hasRecordTypes(sObjectType)) {
+                throw new TriggerLibException(sObjectType.toString() + ' has no record types, so isRecordType cannot be used on it.');
             }
 
-            return RecordTypesInfo.getId(this.sObjectType, recordTypeDeveloperName) == (this.newRecord ?? this.oldRecord).get('RecordTypeId');
+            return RecordTypesInfo.getId(sObjectType, recordTypeDeveloperName) == (this.newRecord ?? this.oldRecord).get('RecordTypeId');
         }
 
         public Boolean isNotRecordType(String recordTypeDeveloperName) {
-            if (!RecordTypesInfo.hasRecordTypes(this.sObjectType)) {
-                throw new TriggerLibException(this.sObjectType.toString() + ' has no record types, so isNotRecordType cannot be used on it.');
+            SObjectType sObjectType = (this.newRecord ?? this.oldRecord).getSObjectType();
+
+            if (!RecordTypesInfo.hasRecordTypes(sObjectType)) {
+                throw new TriggerLibException(sObjectType.toString() + ' has no record types, so isNotRecordType cannot be used on it.');
             }
 
-            return RecordTypesInfo.getId(this.sObjectType, recordTypeDeveloperName) != (this.newRecord ?? this.oldRecord).get('RecordTypeId');
+            return RecordTypesInfo.getId(sObjectType, recordTypeDeveloperName) != (this.newRecord ?? this.oldRecord).get('RecordTypeId');
         }
 
         public Boolean equals(SObjectField field, Object value) {
@@ -984,6 +998,14 @@ public with sharing class TriggerTypes {
         }
 
         public Id getId() {
+            if (this.recordId == null) {
+                this.recordId = this.readId();
+            }
+
+            return this.recordId;
+        }
+
+        private Id readId() {
             try {
                 return (this.newRecord ?? this.oldRecord).Id;
             } catch (SObjectException e) {
@@ -1009,7 +1031,7 @@ public with sharing class TriggerTypes {
 
             this.parentLoader?.load(relationshipName);
 
-            return this.newParents.get(relationshipName);
+            return this.newParents?.get(relationshipName);
         }
 
         public SObject getOldParent(SObjectField lookupField) {
@@ -1019,14 +1041,16 @@ public with sharing class TriggerTypes {
         public RelatedRecords getRelated(String providerName) {
             this.relatedLoader?.load(providerName);
 
-            if (!this.relatedByProviderName.containsKey(providerName)) {
+            RelatedRecords related = this.relatedByProviderName?.get(providerName);
+
+            if (related == null) {
                 throw new TriggerLibException('No related records provider named ' + providerName + ' is declared. Return it from the queryRelatedOn method of the handler first.');
             }
 
-            return this.relatedByProviderName.get(providerName);
+            return related;
         }
 
-        public void put(SObjectField field, Object value) {
+        public virtual void put(SObjectField field, Object value) {
             this.newRecord.put(field, value);
         }
 
@@ -1047,13 +1071,13 @@ public with sharing class TriggerTypes {
         public SObject getParent(String relationshipName) {
             this.parentLoader?.load(relationshipName);
 
-            return this.newRecord == null ? this.oldParents.get(relationshipName) : this.newParents.get(relationshipName);
+            return this.newRecord == null ? this.oldParents?.get(relationshipName) : this.newParents?.get(relationshipName);
         }
 
         public SObject getOldParent(String relationshipName) {
             this.parentLoader?.load(relationshipName);
 
-            return this.oldParents.get(relationshipName);
+            return this.oldParents?.get(relationshipName);
         }
 
         public Id getNewParentId(SObjectField lookupField) {
@@ -1065,10 +1089,18 @@ public with sharing class TriggerTypes {
         }
 
         public void setNewParent(String relationshipName, SObject parent) {
+            if (this.newParents == null) {
+                this.newParents = new Map<String, SObject>();
+            }
+
             this.newParents.put(relationshipName, parent);
         }
 
         public void setOldParent(String relationshipName, SObject parent) {
+            if (this.oldParents == null) {
+                this.oldParents = new Map<String, SObject>();
+            }
+
             this.oldParents.put(relationshipName, parent);
         }
 
@@ -1082,6 +1114,18 @@ public with sharing class TriggerTypes {
 
         public void setRelatedLoader(RelatedLoader relatedLoader) {
             this.relatedLoader = relatedLoader;
+        }
+    }
+
+    public class ReadOnlyTriggerRecord extends TriggerRecord {
+        public ReadOnlyTriggerRecord(SObject newRow, SObject oldRow) {
+            super(newRow, oldRow);
+        }
+
+        // throws only in after context
+        // to fix issue that mocked record cannot be read-only
+        public override void put(SObjectField field, Object value) {
+            throw new FinalException('Record is read-only');
         }
     }
 
@@ -1400,94 +1444,111 @@ public with sharing class TriggerTypes {
     }
 
     private class TriggerParentFields implements ParentFields {
-        private List<String> fields = new List<String>();
+        private PlainParentFields plainParentFields = new PlainParentFields();
+        private List<PolymorphicParentFields> polymorphicParentFields = new List<PolymorphicParentFields>();
 
         public ParentFields with(SObjectField field) {
-            this.fields.add(field.toString());
+            if (this.polymorphicParentFields.isEmpty()) {
+                this.plainParentFields.fields.add(field.toString());
+                return this;
+            }
+
+            this.polymorphicParentFields.get(this.polymorphicParentFields.size() - 1).fields.add(field.toString());
+
             return this;
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            return this;
+            return this.with(field1).with(field2);
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2, SObjectField field3) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            this.fields.add(field3.toString());
-            return this;
+            return this.with(field1).with(field2).with(field3);
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            this.fields.add(field3.toString());
-            this.fields.add(field4.toString());
-            return this;
+            return this.with(field1).with(field2).with(field3).with(field4);
         }
 
         public ParentFields with(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
-            this.fields.add(field1.toString());
-            this.fields.add(field2.toString());
-            this.fields.add(field3.toString());
-            this.fields.add(field4.toString());
-            this.fields.add(field5.toString());
-            return this;
+            return this.with(field1).with(field2).with(field3).with(field4).with(field5);
         }
 
         public ParentFields with(Iterable<SObjectField> fields) {
             for (SObjectField field : fields) {
-                this.fields.add(field.toString());
+                this.with(field);
             }
             return this;
         }
 
         public ParentFields with(String relationshipName, SObjectField field) {
-            this.fields.add(relationshipName + '.' + field.toString());
+            if (this.polymorphicParentFields.isEmpty()) {
+                this.plainParentFields.fields.add(relationshipName + '.' + field.toString());
+                return this;
+            }
+
+            this.polymorphicParentFields.get(this.polymorphicParentFields.size() - 1).fields.add(relationshipName + '.' + field.toString());
+
             return this;
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2);
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            this.fields.add(relationshipName + '.' + field3.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2).with(relationshipName, field3);
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            this.fields.add(relationshipName + '.' + field3.toString());
-            this.fields.add(relationshipName + '.' + field4.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2).with(relationshipName, field3).with(relationshipName, field4);
         }
 
         public ParentFields with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
-            this.fields.add(relationshipName + '.' + field1.toString());
-            this.fields.add(relationshipName + '.' + field2.toString());
-            this.fields.add(relationshipName + '.' + field3.toString());
-            this.fields.add(relationshipName + '.' + field4.toString());
-            this.fields.add(relationshipName + '.' + field5.toString());
-            return this;
+            return this.with(relationshipName, field1).with(relationshipName, field2).with(relationshipName, field3).with(relationshipName, field4).with(relationshipName, field5);
         }
 
         public ParentFields with(String relationshipName, Iterable<SObjectField> fields) {
             for (SObjectField field : fields) {
-                this.fields.add(relationshipName + '.' + field.toString());
+                this.with(relationshipName, field);
             }
             return this;
         }
 
+        public ParentFields whenType(SObjectType sObjectType) {
+            this.polymorphicParentFields.add(new PolymorphicParentFields(sObjectType));
+            return this;
+        }
+
         public List<String> getFields() {
-            return this.fields;
+            return this.plainParentFields.fields;
+        }
+
+        public Map<SObjectType, List<String>> getPolymorphicFields() {
+            Map<SObjectType, List<String>> fieldsByType = new Map<SObjectType, List<String>>();
+
+            for (PolymorphicParentFields parentFields : this.polymorphicParentFields) {
+                if (!fieldsByType.containsKey(parentFields.sObjectType)) {
+                    fieldsByType.put(parentFields.sObjectType, new List<String>());
+                }
+
+                fieldsByType.get(parentFields.sObjectType).addAll(parentFields.fields);
+            }
+
+            return fieldsByType;
+        }
+    }
+
+    private class PlainParentFields {
+        private List<String> fields = new List<String>();
+    }
+
+    private class PolymorphicParentFields {
+        private SObjectType sObjectType;
+        private List<String> fields = new List<String>();
+
+        public PolymorphicParentFields(SObjectType sObjectType) {
+            this.sObjectType = sObjectType;
         }
     }
 

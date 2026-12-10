@@ -8,7 +8,9 @@ private class AccountCustomerDataValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountCustomerDataValidator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountCustomerDataValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('A customer account requires Industry.', acme.getErrors()[0].getMessage(), 'The error message should match the expected one.');
@@ -22,7 +24,9 @@ private class AccountCustomerDataValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountCustomerDataValidator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountCustomerDataValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual('A customer account requires Billing Country.', acme.getErrors()[0].getMessage(), 'The error message should match the expected one.');
@@ -36,7 +40,9 @@ private class AccountCustomerDataValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountCustomerDataValidator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountCustomerDataValidator());
+        Test.stopTest();
 
         // Verify
         Assert.areEqual(2, acme.getErrors().size(), 'Both missing fields should be rejected.');
@@ -50,7 +56,9 @@ private class AccountCustomerDataValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountCustomerDataValidator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountCustomerDataValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(acme.hasErrors(), 'The complete customer should be accepted.');
@@ -64,7 +72,9 @@ private class AccountCustomerDataValidatorTest {
         TriggerOrchestrator.mock().beforeInsertFor(AccountCustomerDataValidator.class).with(acme);
 
         // Test
+        Test.startTest();
         TriggerOrchestrator.runTestFor(new AccountCustomerDataValidator());
+        Test.stopTest();
 
         // Verify
         Assert.isFalse(acme.hasErrors(), 'The prospect should be accepted.');

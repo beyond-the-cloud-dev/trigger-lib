@@ -70,7 +70,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         OperationStamper stamper = new OperationStamper();
 
@@ -100,7 +100,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         OperationStamper stamper = new OperationStamper();
 
@@ -131,7 +131,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         OperationStamper stamper = new OperationStamper();
 
@@ -162,7 +162,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         OperationStamper stamper = new OperationStamper();
 
@@ -192,7 +192,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         OperationStamper stamper = new OperationStamper();
 
@@ -222,7 +222,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         OperationStamper stamper = new OperationStamper();
 
@@ -691,7 +691,7 @@ private class TriggerOrchestratorTest {
 
         TriggerOrchestrator orchestrator = new TriggerOrchestrator(new BeforeInsertOnlyOrchestrator());
         orchestrator.context.triggerOperation = System.TriggerOperation.AFTER_INSERT;
-        orchestrator.context.newRecords = new List<Contact>{ new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe') };
+        orchestrator.context.newRecords = new List<Contact>{ new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe') };
 
         Exception expectedException = null;
 
@@ -1225,7 +1225,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadata() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1249,7 +1249,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataInOtherContext() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1273,7 +1273,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataWithOtherHandlers() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1301,7 +1301,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataWithQualifiedName() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1329,7 +1329,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataWhenObjectDoesNotMatch() {
         // Setup
         TriggerObject__mdt accountSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Account',
             Bypass__c = false
         );
@@ -1353,7 +1353,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataWithBypassable() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1381,7 +1381,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataWithPaddedName() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1405,7 +1405,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataWithUpperCaseName() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1429,7 +1429,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataPermission() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1457,7 +1457,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataPermissionWhenPermissionDoesNotExist() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1488,7 +1488,7 @@ private class TriggerOrchestratorTest {
     static void bypassHandlerByMetadataPermissionWithOtherHandlers() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1539,7 +1539,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnBeforeInsert() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1567,7 +1567,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnAfterInsert() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1595,7 +1595,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnBeforeUpdate() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1623,7 +1623,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnAfterUpdate() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1651,7 +1651,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnBeforeDelete() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1679,7 +1679,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnAfterDelete() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1707,7 +1707,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataOnAfterUndelete() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1735,7 +1735,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataInQueryOrder() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1764,7 +1764,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithPaddedName() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1792,7 +1792,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithBypassedRow() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1820,7 +1820,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithBypassedUnknownClass() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1854,7 +1854,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithPermissionBypassedRow() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1887,7 +1887,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithPermissionBypassedUnknownClass() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1926,7 +1926,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithHandlerOfOtherContext() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1964,7 +1964,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithRowOfOtherContext() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -1992,7 +1992,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithRowsOfOtherObject() {
         // Setup
         TriggerObject__mdt accountSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Account',
             Bypass__c = false
         );
@@ -2020,7 +2020,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithUnknownClass() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -2058,7 +2058,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithoutNoArgConstructor() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -2096,7 +2096,7 @@ private class TriggerOrchestratorTest {
     static void runFromMetadataWithClassThatIsNotHandler() {
         // Setup
         TriggerObject__mdt contactSetting = new TriggerObject__mdt(
-            Id = new TriggerTypes.RandomIdGenerator().get(TriggerObject__mdt.SObjectType),
+            Id = TriggerTypes.RandomIdGenerator.get(TriggerObject__mdt.SObjectType),
             ObjectAPIName__c = 'Contact',
             Bypass__c = false
         );
@@ -2196,7 +2196,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
         Contact janeDoe = new Contact(FirstName = 'Jane', LastName = 'Doe');
 
         TriggerOrchestrator.mock().beforeUpdateFor(TitlePopulatorWithRecursionGuard.class).with(new Contact(Id = doe.Id, LastName = 'Doe'), new Contact(LastName = 'Doe'));
@@ -2218,9 +2218,8 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         IdDispatcherWithRecursionGuard dispatcher = new IdDispatcherWithRecursionGuard();
 
@@ -2241,7 +2240,6 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -2255,7 +2253,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(handlers);
 
         // Verify
-        Assert.areEqual(1, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The recursion depth should be shared by handler instances.');
+        Assert.areEqual(
+            1,
+            TriggerOrchestrator.mock().retrieveResultsFor(TestOrchestrator.class).insertsOf(Account.SObjectType).records().size(),
+            'The recursion depth should be shared by handler instances.'
+        );
     }
 
     @IsTest
@@ -2264,7 +2266,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Contact doe = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Doe');
+        Contact doe = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Doe');
 
         DepthOneUpdateHandler depthOneHandler = new DepthOneUpdateHandler();
 
@@ -2286,7 +2288,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme', Industry = 'Technology');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme', Industry = 'Technology');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         TestOrchestrator handlers = new TestOrchestrator();
@@ -2312,7 +2314,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme', Industry = 'Technology');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme', Industry = 'Technology');
 
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
@@ -2335,7 +2337,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
 
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
@@ -2379,7 +2381,7 @@ private class TriggerOrchestratorTest {
 
         TriggerOrchestrator.mock()
             .beforeInsertFor(AccountNamePopulator.class)
-            .with(new Contact(LastName = 'Roe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType)));
+            .with(new Contact(LastName = 'Roe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType)));
 
         // Test
         Test.startTest();
@@ -2398,8 +2400,8 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Contact manager = new Contact(Id = new TriggerTypes.RandomIdGenerator().get(Contact.SObjectType), LastName = 'Manager');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Contact manager = new Contact(Id = TriggerTypes.RandomIdGenerator.get(Contact.SObjectType), LastName = 'Manager');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         TriggerOrchestrator.mock().beforeInsertFor(AccountNamePopulatorWithManagerQuery.class).with(new Contact(LastName = 'Doe', AccountId = acme.Id, ReportsToId = manager.Id));
@@ -2421,9 +2423,9 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
 
-        Contact doe = new Contact(LastName = 'Doe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        Contact doe = new Contact(LastName = 'Doe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
 
         TriggerOrchestrator.mock().beforeInsertFor(AccountNamePopulator.class).with(doe).withParent(Contact.AccountId, acme);
 
@@ -2440,7 +2442,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
 
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
@@ -2463,8 +2465,8 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Account globex = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Globex');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Account globex = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Globex');
         SOQL.mock(Account.SObjectType).thenReturn(new List<Account>{ acme, globex });
 
         TestOrchestrator handlers = new TestOrchestrator();
@@ -2492,7 +2494,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
 
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
@@ -2515,8 +2517,8 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
-        Account globex = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Globex');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+        Account globex = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Globex');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
         SOQL.mock(Account.SObjectType).thenReturn(globex);
 
@@ -2647,7 +2649,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
 
         ParentReadingProvider provider = new ParentReadingProvider();
 
@@ -2687,7 +2689,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         TriggerOrchestrator.mock()
@@ -2711,7 +2713,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         TriggerOrchestrator.mock()
@@ -2735,7 +2737,7 @@ private class TriggerOrchestratorTest {
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         SOQL.mock(Account.SObjectType).thenReturn(acme);
 
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
@@ -2754,7 +2756,6 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Account acme = new Account(Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe');
@@ -2765,7 +2766,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(new DmlRecordInsertWriter(acme));
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The unit of work should insert the account.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(DmlRecordInsertWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The unit of work should insert the account.'
+        );
     }
 
     @IsTest
@@ -2773,9 +2778,8 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterInsertFor(AccountUpdateWriter.class).with(doe);
@@ -2784,7 +2788,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(new AccountUpdateWriter(acme));
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').updatesOf(Account.SObjectType).records()[0].get(Account.Name), 'The unit of work should update the account.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountUpdateWriter.class).updatesOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The unit of work should update the account.'
+        );
     }
 
     @IsTest
@@ -2792,9 +2800,8 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterInsertFor(DmlRecordUpdateWriter.class).with(doe);
@@ -2803,7 +2810,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(new DmlRecordUpdateWriter(acme));
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').updatesOf(Account.SObjectType).records()[0].get(Account.Name), 'The unit of work should update the account.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(DmlRecordUpdateWriter.class).updatesOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The unit of work should update the account.'
+        );
     }
 
     @IsTest
@@ -2811,7 +2822,6 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Account acme = new Account(Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe');
@@ -2822,7 +2832,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(new AccountUpsertWriter(acme));
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').upsertsOf(Account.SObjectType).records()[0].get(Account.Name), 'The unit of work should upsert the account.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountUpsertWriter.class).upsertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The unit of work should upsert the account.'
+        );
     }
 
     @IsTest
@@ -2830,9 +2844,8 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
         Contact doe = new Contact(LastName = 'Doe');
 
         TriggerOrchestrator.mock().afterInsertFor(AccountDeleteWriter.class).with(doe);
@@ -2841,7 +2854,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(new AccountDeleteWriter(acme));
 
         // Verify
-        Assert.areEqual('Acme', DML.retrieveResultFor('triggerUow').deletesOf(Account.SObjectType).records()[0].get(Account.Name), 'The unit of work should delete the account.');
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountDeleteWriter.class).deletesOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The unit of work should delete the account.'
+        );
     }
 
     @IsTest
@@ -2849,7 +2866,6 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -2859,7 +2875,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(new EventPublishWriter(new FlowOrchestrationEvent()));
 
         // Verify
-        Assert.areEqual(1, DML.retrieveResultFor('triggerUow').eventsOf(FlowOrchestrationEvent.SObjectType).records().size(), 'The unit of work should publish the event.');
+        Assert.areEqual(
+            1,
+            TriggerOrchestrator.mock().retrieveResultsFor(EventPublishWriter.class).eventsOf(FlowOrchestrationEvent.SObjectType).records().size(),
+            'The unit of work should publish the event.'
+        );
     }
 
     @IsTest
@@ -2867,7 +2887,6 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
         Contact doe = new Contact(LastName = 'Doe');
 
@@ -2881,7 +2900,11 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(handlers);
 
         // Verify
-        Assert.areEqual(2, DML.retrieveResultFor('triggerUow').insertsOf(Account.SObjectType).records().size(), 'The shared unit of work should commit both accounts.');
+        Assert.areEqual(
+            2,
+            TriggerOrchestrator.mock().retrieveResultsFor(TestOrchestrator.class).insertsOf(Account.SObjectType).records().size(),
+            'The shared unit of work should commit both accounts.'
+        );
     }
 
     @IsTest
@@ -2889,9 +2912,8 @@ private class TriggerOrchestratorTest {
         // Setup
         SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
         SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
-        DML.mock('triggerUow').allDmls();
 
-        Id acmeId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType);
+        Id acmeId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType);
         Contact doe = new Contact(LastName = 'Doe');
 
         TestOrchestrator handlers = new TestOrchestrator();
@@ -2904,11 +2926,12 @@ private class TriggerOrchestratorTest {
         TriggerOrchestrator.runTestFor(handlers);
 
         // Verify
-        Assert.areEqual(
-            new List<SObject>{ new Account(Id = acmeId, Name = 'Acme', Industry = 'Technology') },
-            DML.retrieveResultFor('triggerUow').updatesOf(Account.SObjectType).records(),
-            'The shared unit of work should merge both updates into one record.'
-        );
+        List<SObject> updatedAccounts = TriggerOrchestrator.mock().retrieveResultsFor(TestOrchestrator.class).updatesOf(Account.SObjectType).records();
+
+        Assert.areEqual(1, updatedAccounts.size(), 'The shared unit of work should merge both updates into one record.');
+        Assert.areEqual(acmeId, updatedAccounts[0].Id, 'The merged record should keep its Id.');
+        Assert.areEqual('Acme', updatedAccounts[0].get(Account.Name), 'The merged record should hold the name from the first writer.');
+        Assert.areEqual('Technology', updatedAccounts[0].get(Account.Industry), 'The merged record should hold the industry from the second writer.');
     }
 
     @IsTest
@@ -2972,13 +2995,17 @@ private class TriggerOrchestratorTest {
         }
 
         // Verify
-        Assert.areEqual('No trigger context is mocked for OperationStamper.', expectedException?.getMessage(), 'The exception message should match the expected one.');
+        Assert.areEqual(
+            'No trigger context is mocked for OperationStamper. Call TriggerOrchestrator.mock() for this handler before running the test.',
+            expectedException?.getMessage(),
+            'The exception message should match the expected one.'
+        );
     }
 
     @IsTest
     static void mockWithParentWithUndeclaredField() {
         // Setup
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme', Industry = 'Banking');
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme', Industry = 'Banking');
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeInsertFor(UndeclaredIndustryPopulator.class).with(doe).withParent(Contact.AccountId, acme);
@@ -2993,7 +3020,7 @@ private class TriggerOrchestratorTest {
     @IsTest
     static void mockWithParentWithNestedField() {
         // Setup
-        Account acme = new Account(Id = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType), Name = 'Acme', Owner = new User(LastName = 'Smith'));
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme', Owner = new User(LastName = 'Smith'));
         Contact doe = new Contact(LastName = 'Doe', AccountId = acme.Id);
 
         TriggerOrchestrator.mock().beforeInsertFor(AccountOwnerPopulator.class).with(doe).withParent(Contact.AccountId, acme);
@@ -3008,7 +3035,7 @@ private class TriggerOrchestratorTest {
     @IsTest
     static void mockWithoutParent() {
         // Setup
-        Contact doe = new Contact(LastName = 'Doe', AccountId = new TriggerTypes.RandomIdGenerator().get(Account.SObjectType));
+        Contact doe = new Contact(LastName = 'Doe', AccountId = TriggerTypes.RandomIdGenerator.get(Account.SObjectType));
 
         TriggerOrchestrator.mock().beforeInsertFor(AccountNamePopulator.class).with(doe);
 
@@ -3017,6 +3044,20 @@ private class TriggerOrchestratorTest {
 
         // Verify
         Assert.isNull(doe.Department, 'No parent should be served.');
+    }
+
+    @IsTest
+    static void mockWithRelatedWithoutQuery() {
+        // Setup
+        LastNameProvider provider = new LastNameProvider();
+
+        TriggerOrchestrator.mock().beforeInsertFor(TitlePopulatorWithRelatedQuery.class).with(new Contact(LastName = 'Doe')).withRelated('lastNames', new Account(Name = 'Acme'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new TitlePopulatorWithRelatedQuery(provider));
+
+        // Verify
+        Assert.isNull(provider.lastNames, 'The provider should not be queried.');
     }
 
     @IsTest
@@ -3066,6 +3107,179 @@ private class TriggerOrchestratorTest {
 
         // Verify
         Assert.isTrue(chained === TriggerOrchestrator.mock(), 'The mock methods should return the same instance.');
+    }
+
+    @IsTest
+    static void mockSharedUnitOfWork() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountWriter());
+
+        // Verify
+        Assert.areEqual(0, Limits.getDmlStatements(), 'The shared unit of work should commit without DML.');
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForInserts() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountWriter());
+
+        // Verify
+        Assert.areEqual(
+            'Doe',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).insertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The results should hold the inserted account.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForUpdates() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountUpdateWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountUpdateWriter(acme));
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountUpdateWriter.class).updatesOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The results should hold the updated account.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForUpserts() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Account acme = new Account(Name = 'Acme');
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountUpsertWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountUpsertWriter(acme));
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountUpsertWriter.class).upsertsOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The results should hold the upserted account.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForDeletes() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Account acme = new Account(Id = TriggerTypes.RandomIdGenerator.get(Account.SObjectType), Name = 'Acme');
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountDeleteWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountDeleteWriter(acme));
+
+        // Verify
+        Assert.areEqual(
+            'Acme',
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountDeleteWriter.class).deletesOf(Account.SObjectType).records()[0].get(Account.Name),
+            'The results should hold the deleted account.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForUndeletes() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountWriter());
+
+        // Verify
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).undeletesOf(Account.SObjectType).records().size(),
+            'The results should hold no undeleted accounts.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForMerges() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(AccountWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new AccountWriter());
+
+        // Verify
+        Assert.areEqual(
+            0,
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class).mergesOf(Account.SObjectType).records().size(),
+            'The results should hold no merged accounts.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForEvents() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        TriggerOrchestrator.mock().afterInsertFor(EventPublishWriter.class).with(new Contact(LastName = 'Doe'));
+
+        // Test
+        TriggerOrchestrator.runTestFor(new EventPublishWriter(new FlowOrchestrationEvent()));
+
+        // Verify
+        Assert.areEqual(
+            1,
+            TriggerOrchestrator.mock().retrieveResultsFor(EventPublishWriter.class).eventsOf(FlowOrchestrationEvent.SObjectType).records().size(),
+            'The results should hold the published event.'
+        );
+    }
+
+    @IsTest
+    static void mockRetrieveResultsForUnmockedClass() {
+        // Setup
+        SOQL.mock('TriggerObject__mdt').thenReturn(new List<TriggerObject__mdt>());
+        SOQL.mock('ApexTypeImplementor').thenReturn(new List<ApexTypeImplementor>());
+
+        Exception expectedException = null;
+
+        // Test
+        try {
+            TriggerOrchestrator.mock().retrieveResultsFor(AccountWriter.class);
+        } catch (Exception e) {
+            expectedException = e;
+        }
+
+        // Verify
+        Assert.areEqual('No trigger context is mocked for AccountWriter.', expectedException?.getMessage(), 'The exception message should match the expected one.');
     }
 
     public class OperationStamper implements BeforeInsert.Populator, AfterInsert.Writer, BeforeUpdate.Populator, AfterUpdate.Writer, BeforeDelete.Writer, AfterDelete.Writer, AfterUndelete.Writer {

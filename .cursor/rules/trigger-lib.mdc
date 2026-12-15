@@ -15,6 +15,6 @@ This project runs its Apex trigger logic through Trigger Lib (`TriggerOrchestrat
 - Test handlers with `TriggerOrchestrator.mock().<ctx>For(X.class).with(...)` and `TriggerOrchestrator.runTestFor(new X())`, and mock the unit of work with `DML.mock('triggerUow').allDmls()`, instead of inserting records to fire the trigger. Keep one test per trigger that saves a record with DML, because a trigger without coverage can't be deployed to production.
 - Switch handlers off with `TriggerOrchestrator.bypass()`, the `Bypass__c` and `BypassPermission__c` fields of `TriggerObject__mdt` and `TriggerHandler__mdt`, or a Bypassable add-on, never with flags in the trigger.
 - If Trigger Lib is installed as the `btcdev` package (existing code calls `btcdev.TriggerOrchestrator`, or the project lists the Trigger Lib package), prefix its types with `btcdev.` and its custom metadata with `btcdev__`.
-- Before writing code, load the matching skill (from `.claude/skills/`): `trigger-lib-handler` for handler classes, `trigger-lib-orchestrator` for triggers, orchestrators, bypasses and the Logger, `trigger-lib-testing` for test classes.
+- Before writing code, load the matching skill: `trigger-lib-handler` for handler classes, `trigger-lib-orchestrator` for triggers, orchestrators, bypasses and the Logger, `trigger-lib-testing` for test classes.
 
 These rules don't apply to Trigger Lib's own source: `TriggerOrchestrator.cls`, `TriggerTypes.cls`, the context classes `BeforeInsert.cls` to `AfterUndelete.cls`, and their test classes.

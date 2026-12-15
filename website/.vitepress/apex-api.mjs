@@ -638,6 +638,7 @@ const docs = {
   items: [
     { text: 'Introduction', link: '/introduction' },
     { text: 'Installation', link: '/installation' },
+    { text: 'AI Skills', link: '/ai-skills' },
     { text: 'Your First Handler', link: '/guide/first-handler' },
     { text: 'Trigger & Registration', link: '/guide/orchestrator' },
     { text: 'Contexts at a Glance', link: '/contexts' },

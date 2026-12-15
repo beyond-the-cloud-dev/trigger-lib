@@ -7,7 +7,10 @@ const examples = [
         library: 'Trigger Lib',
         repo: 'trigger-lib',
         prompt: 'Test that an account becomes Hot when its revenue reaches 1 million.',
-        before: `Account customer = new Account(
+        skill: 'trigger-lib-testing',
+        before: {
+            thought: 'The rule runs in a trigger. I insert an account, update it and read it back from the database.',
+            code: `Account customer = new Account(
     Name = 'Acme',
     AnnualRevenue = 500000
 );
@@ -22,8 +25,11 @@ customer = [
     WHERE Id = :customer.Id
 ];
 
-Assert.areEqual('Hot', customer.Rating);`,
-        after: `// No insert, no update, no query
+Assert.areEqual('Hot', customer.Rating);`
+        },
+        after: {
+            thought: 'The rule is in a handler. Trigger Lib can run it on records in memory, without the database.',
+            code: `// No insert, no update, no query
 Account old = new Account(AnnualRevenue = 500000);
 Account customer = new Account(AnnualRevenue = 1000000);
 
@@ -34,21 +40,27 @@ TriggerOrchestrator.mock()
 TriggerOrchestrator.runTestFor(new AccountRatingPopulator());
 
 Assert.areEqual('Hot', customer.Rating);`
+        }
     }
 ];
 
 export default {
     async load() {
         const md = await createMarkdownRenderer(process.cwd());
-        const highlight = code => md.render('```apex:no-line-numbers\n' + code + '\n```');
+        const render = ({ thought, code }) => ({
+            thought,
+            lines: code.split('\n').length,
+            html: md.render('```apex:no-line-numbers\n' + code + '\n```')
+        });
 
         return {
             title: 'Your AI agent can write Trigger Lib code',
             intro: 'Add the free skills, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.',
+            installLink: '/ai-skills#install',
             examples: examples.map(example => ({
                 ...example,
-                before: highlight(example.before),
-                after: highlight(example.after)
+                before: render(example.before),
+                after: render(example.after)
             }))
         };
     }

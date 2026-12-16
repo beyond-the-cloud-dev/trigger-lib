@@ -1,9 +1,16 @@
----
-name: trigger-lib-orchestrator
-description: Wiring Apex triggers to Trigger Lib, the one-line trigger per object and the <Object>TriggerOrchestrator that lists each context's handlers in run order. Also covers TriggerOrchestrator.runFromMetadata() with TriggerObject__mdt and TriggerHandler__mdt records, bypasses and the TriggerOrchestrator.Logger. Use when creating or changing an Apex trigger, registering, ordering or removing handlers, switching trigger logic off for a data load, a batch, a test or a user, letting admins disable a handler without a deployment, logging handler errors, or moving logic out of an existing trigger or another trigger framework, in a project that uses Trigger Lib (TriggerOrchestrator), from source or as the btcdev package. Not for the logic inside a handler (use trigger-lib-handler) or for test classes (use trigger-lib-testing).
----
-
 # Trigger Lib: Trigger, Orchestrator and Bypasses
+
+## Contents
+- Rules
+- Before writing
+- Trigger
+- Orchestrator
+- Handler order
+- Handlers in custom metadata
+- Bypasses
+- Logger
+- Moving an existing trigger
+- Common mistakes
 
 Each object has one trigger whose body is one line. The trigger passes an orchestrator to `TriggerOrchestrator.run(...)`, and the orchestrator returns each context's handlers in run order. Alternatively, the trigger calls `TriggerOrchestrator.runFromMetadata()` and takes its handlers from custom metadata records.
 
@@ -12,7 +19,7 @@ Each object has one trigger whose body is one line. The trigger passes an orches
 1. One trigger per object. It lists all seven events (a trigger on a platform event or change event takes only `after insert`), and its body is only the `run(...)` or `runFromMetadata()` call. Salesforce doesn't guarantee the order of several triggers on one object, and code next to `run(...)` ignores bypasses and never reaches the Logger.
 2. The orchestrator implements one registration interface per context it uses and returns `new` handler instances in run order. Return an empty list, never `null`, which fails the save.
 3. List only classes that implement a role (Populator, Validator, Writer or Dispatcher). List Populators before Validators, so that the Validators check the final values.
-4. `TriggerOrchestrator.run(...)` works only inside a trigger and throws anywhere else. Tests run handlers with `TriggerOrchestrator.runTestFor(...)` (see the `trigger-lib-testing` skill).
+4. `TriggerOrchestrator.run(...)` works only inside a trigger and throws anywhere else. Tests run handlers with `TriggerOrchestrator.runTestFor(...)` (see [testing.md](testing.md)).
 5. Switch logic off with a bypass, never by commenting out a handler or adding flags to the trigger.
 6. If Trigger Lib is installed as the `btcdev` package (existing code calls `btcdev.TriggerOrchestrator`, or `sfdx-project.json` or `sf package installed list` shows the Trigger Lib package), prefix the library types (`btcdev.TriggerOrchestrator`, `btcdev.BeforeInsert.Handler`) and the custom metadata: `btcdev__TriggerObject__mdt`, `btcdev__TriggerHandler__mdt`, and fields such as `btcdev__Bypass__c`.
 
@@ -31,7 +38,7 @@ trigger OpportunityTrigger on Opportunity(before insert, after insert, before up
 
 List all seven events even when the orchestrator uses fewer; a trigger on a platform event or change event takes only `after insert`. A context the orchestrator doesn't implement does nothing, so handlers can be added later without touching the trigger. Create the `.trigger-meta.xml` next to it with the project's API version and `<status>Active</status>`.
 
-A production deployment fails while a trigger has no test coverage, and the mocked handler tests never fire it. Give every new trigger at least one test that saves a record of its object with DML (see `trigger-lib-testing`).
+A production deployment fails while a trigger has no test coverage, and the mocked handler tests never fire it. Give every new trigger at least one test that saves a record of its object with DML (see [testing.md](testing.md)).
 
 ## Orchestrator
 
@@ -140,7 +147,7 @@ The same class in before update is a second record, `TriggerHandler.AccountRatin
 - `Description__c` is free text for admins, such as what the handler does. The library never reads it.
 - A record's DeveloperName, the part of the file name after the type, is `<ClassName>_<Context>`, such as `AccountRatingPopulator_BeforeUpdate`, and holds at most 40 characters: letters, digits and single underscores, starting with a letter. Shorten the class part when the name is longer, and keep the full name in `ApexClassName__c`. The label is free text.
 - The class needs a public no-argument constructor. The library creates it on every run of each context its records name, so keep the constructor cheap.
-- A record fails every save on the object in its context, with a `TriggerTypes.TriggerLibException`, when its class can't be found or created, or doesn't implement that context's `Handler`, such as `BeforeInsert.Handler` for `BeforeInsert__c`. Add a registration test with the `trigger-lib-testing` skill.
+- A record fails every save on the object in its context, with a `TriggerTypes.TriggerLibException`, when its class can't be found or created, or doesn't implement that context's `Handler`, such as `BeforeInsert.Handler` for `BeforeInsert__c`. Add a registration test, as [testing.md](testing.md) shows.
 - With the `btcdev` package, the type and field names carry the prefix and the values don't: the files are `btcdev__TriggerObject.Account.md-meta.xml` and `btcdev__TriggerHandler.AccountRatingPopulator_BeforeInsert.md-meta.xml`, each field is written like `<field>btcdev__Bypass__c</field>`, and `btcdev__BeforeInsert__c` and `btcdev__ApexClassName__c` hold `Account` and `AccountRatingPopulator` as above.
 
 ## Bypasses
@@ -149,7 +156,7 @@ The same class in before update is a second record, `TriggerHandler.AccountRatin
 |---|---|
 | Skip handlers in one transaction from Apex, such as a data fix, a batch or test setup | `TriggerOrchestrator.bypass()` with `sObject(...)`, `handler(...)`, `orchestrator(...)` or `all()`, and `clearFor(...)` or `clear()` in `finally` |
 | Let admins switch an object or one handler off for the whole org without a deployment | `Bypass__c` on the object's `TriggerObject__mdt` record, which switches off every handler on the object, or on a `TriggerHandler__mdt` record, which switches off one class in the one context the record names |
-| Skip one handler in one context on a condition that doesn't depend on the records, such as a feature flag, `System.isBatch()` or a custom permission | The context's Bypassable add-on, `bypassOn<Ctx>When()` (see `trigger-lib-handler`) |
+| Skip one handler in one context on a condition that doesn't depend on the records, such as a feature flag, `System.isBatch()` or a custom permission | The context's Bypassable add-on, `bypassOn<Ctx>When()` (see "Add-ons" in [SKILL.md](../SKILL.md)) |
 | Skip some records | Return false from the handler's predicate |
 | Skip handlers for some users without a deployment, such as an integration user or the user who runs a data load | `BypassPermission__c` on the object's `TriggerObject__mdt` record or on a `TriggerHandler__mdt` record, with the API name of a custom permission. For a user who has the permission, the record acts as if `Bypass__c` were checked |
 
@@ -236,7 +243,7 @@ Move one concern at a time into its own handler and keep the old execution order
 | A handler class from another framework (`TriggerHandler`, `fflib_SObjectDomain`, Trigger Actions) | One handler per concern, registered in the orchestrator |
 | A framework's bypass call or a "disable triggers" custom setting | `TriggerOrchestrator.bypass()`, `Bypass__c`, or a Bypassable that reads the setting |
 
-Then replace the trigger's body with the `run(...)` line, remove or deactivate the object's other triggers in the same deployment, and test each handler with the `trigger-lib-testing` skill. Keep one test that saves records with DML, to compare the behaviour with the old trigger's.
+Then replace the trigger's body with the `run(...)` line, remove or deactivate the object's other triggers in the same deployment, and test each handler as [testing.md](testing.md) describes. Keep one test that saves records with DML, to compare the behaviour with the old trigger's.
 
 ## Common mistakes
 

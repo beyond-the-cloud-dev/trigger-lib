@@ -7,7 +7,7 @@ const examples = [
         library: 'Trigger Lib',
         repo: 'trigger-lib',
         prompt: 'Test that an account becomes Hot when its revenue reaches 1 million.',
-        skill: 'trigger-lib-testing',
+        skill: 'trigger-lib',
         before: {
             thought: 'The rule runs in a trigger. I insert an account, update it and read it back from the database.',
             code: `Account customer = new Account(
@@ -55,7 +55,7 @@ export default {
 
         return {
             title: 'Your AI agent can write Trigger Lib code',
-            intro: 'Add the free skills, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.',
+            intro: 'Add the free skill, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.',
             installLink: '/ai-skills#install',
             examples: examples.map(example => ({
                 ...example,

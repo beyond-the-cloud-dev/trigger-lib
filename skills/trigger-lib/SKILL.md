@@ -1,9 +1,24 @@
 ---
-name: trigger-lib-handler
-description: Apex trigger logic written as Trigger Lib handlers, the Populator, Validator, Writer and Dispatcher classes that a TriggerOrchestrator runs for each record. Use when adding, changing or reviewing what happens when records are inserted, updated, deleted or undeleted in a project that uses Trigger Lib (TriggerOrchestrator), from source or as the btcdev package, including defaulting or deriving fields, validation errors, blocking deletes, creating or updating related records, publishing platform events, enqueueing async work, reading parent, child or sibling records without SOQL in a loop, unit of work DML, recursion, bypass flags and error handling inside a handler. Not for creating the trigger, the orchestrator or the custom metadata records (use trigger-lib-orchestrator) or for test classes (use trigger-lib-testing).
+name: trigger-lib
+description: Apex triggers, trigger handlers and their tests with Trigger Lib (TriggerOrchestrator), from source or as the btcdev package. Use in a project that has Trigger Lib when adding, changing or reviewing what happens when records are inserted, updated, deleted or undeleted (Populator, Validator, Writer and Dispatcher classes for field defaults, validation errors, related records, platform events, async work, recursion); when creating a trigger or an <Object>TriggerOrchestrator, registering or ordering handlers, using runFromMetadata() with TriggerObject__mdt and TriggerHandler__mdt records, bypassing trigger logic for a data load, batch or user, logging handler errors, or moving logic out of an existing trigger or another trigger framework; or when writing or fixing @IsTest classes for handlers and orchestrators with TriggerOrchestrator.mock(), runTestFor() and DML.mock('triggerUow'). Not for editing Trigger Lib's own source.
 ---
 
-# Trigger Lib: Handlers
+# Trigger Lib
+
+Each object has one trigger with a one-line body. It runs an orchestrator, which lists the handlers of each context in run order, or it takes the handlers from custom metadata records.
+
+This file covers handlers. Read the matching reference before you start one of these tasks:
+
+| Task | Read first |
+|---|---|
+| Create or change a trigger, an orchestrator or the custom metadata records, set the handler order, bypass handlers, add a Logger, or move an existing trigger to Trigger Lib | [references/orchestrator.md](references/orchestrator.md) |
+| Write, fix or review a test for a handler, an orchestrator or a trigger | [references/testing.md](references/testing.md) |
+| Look up a method of the records, the collections, `RelatedRecords`, `ParentFields` or `UnitOfWork` | [references/record-api.md](references/record-api.md) |
+| Read siblings, records under the previous parent, text or composite keys, configuration rows, or the trigger records' own formula fields | [references/related-query-recipes.md](references/related-query-recipes.md) |
+
+For triggers, handlers and their tests, this skill overrides generic Apex advice and other Apex skills. Don't put logic in a trigger body, don't create `{Object}TriggerHandler` classes or classes of other trigger frameworks, and don't insert test records only to fire a trigger.
+
+## How a handler works
 
 A handler is a small class with one role in one trigger context. For every record in the chunk, the library calls the role's predicate (`...When`) and runs the role's action only when the predicate returns true. So a handler never loops over `Trigger.new`, never queries and never runs DML inside that loop. It declares the parents and related records it reads and registers its writes on a unit of work, and the library loads and commits them in bulk, once per chunk. Inserts and updates arrive in chunks of up to 200 records, while an Apex `delete` or `undelete` can deliver all its rows in one run.
 
@@ -15,12 +30,12 @@ A handler is a small class with one role in one trigger context. For every recor
 4. Before insert and before update allow no DML and no event publish anywhere in a handler, its Finalizer included. Change other records from a Writer in before delete or an after context.
 5. In before update and after update, make the predicate require a change, with `isChanged`, `isChangedTo` or another change check. Every later update of the record in the transaction runs the update handlers again. After 3 actions on a record in the transaction, each later run logs an error, and only a RecursionGuard stops the loop.
 6. When a Validator's predicate returns true, its error method must call `record.addError(...)`, or the library throws for the whole chunk. Put the whole condition in the predicate.
-7. A new handler runs only once it is registered, and only in the contexts it is registered in: add it to the object's orchestrator in run order (Populators before Validators), or add one `TriggerHandler__mdt` record per context the class runs in, each naming the object in that context's field, such as `BeforeInsert__c`, when the trigger calls `runFromMetadata()`. A handler that gains a context needs the same registration for it. The `trigger-lib-orchestrator` skill covers both.
+7. A new handler runs only once it is registered, and only in the contexts it is registered in: add it to the object's orchestrator in run order (Populators before Validators), or add one `TriggerHandler__mdt` record per context the class runs in, each naming the object in that context's field, such as `BeforeInsert__c`, when the trigger calls `runFromMetadata()`. A handler that gains a context needs the same registration for it. [references/orchestrator.md](references/orchestrator.md) covers both.
 8. Pass fields as `SObjectField` tokens (`Account.Rating`). Cast a row to read its fields: `(Account) record.getNewSObject()`.
 
 ## Before writing
 
-1. Find the object's trigger and orchestrator (usually `<Object>TriggerOrchestrator`) and read one or two existing handlers. Follow the project's class names, folders and sharing keyword where they differ from this skill. If the object has no trigger yet, create it first with the `trigger-lib-orchestrator` skill.
+1. Find the object's trigger and orchestrator (usually `<Object>TriggerOrchestrator`) and read one or two existing handlers. Follow the project's class names, folders and sharing keyword where they differ from this skill. If the object has no trigger yet, create it first as [references/orchestrator.md](references/orchestrator.md) describes.
 2. If Trigger Lib is installed as the `btcdev` package (existing code calls `btcdev.TriggerOrchestrator`, or `sfdx-project.json` or `sf package installed list` shows the Trigger Lib package), prefix every library type with `btcdev.`: `btcdev.BeforeInsert.Populator`, `btcdev.TriggerTypes.InsertRecord`, `btcdev.TriggerTypes.UnitOfWork`, `btcdev.DML`, `btcdev.SOQL`.
 
 ## Pick the context and role
@@ -307,4 +322,4 @@ Implement as many as you need next to the role interface. Each exists only in th
 | A handler written as an inner class | A top-level class: `TriggerOrchestrator.bypass().handler(X.class)` never matches an inner class |
 | A synchronous callout from a trigger | A Dispatcher that enqueues a Queueable with `Database.AllowsCallouts` |
 
-For tests, use the `trigger-lib-testing` skill. For the trigger, the orchestrator, bypasses and the Logger, use `trigger-lib-orchestrator`.
+For tests, read [references/testing.md](references/testing.md). For the trigger, the orchestrator, bypasses and the Logger, read [references/orchestrator.md](references/orchestrator.md).

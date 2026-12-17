@@ -1,20 +1,24 @@
 ---
-description: Free skills that teach AI coding agents how to connect triggers, write handlers and test them without DML with Trigger Lib.
+description: A free skill that teaches AI coding agents how to connect triggers, write handlers and test them without DML with Trigger Lib.
+aside: false
+pageClass: ai-skills-page
 ---
 
 # AI Skills
 
-Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex and GitHub Copilot. These skills tell your agent how to connect triggers, write handlers and test them without DML.
+Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex and GitHub Copilot. This skill tells your agent how to connect triggers, write handlers and test them without DML.
 
-They are free and open source (MIT), like the library.
+It is free and open source (MIT), like the library.
 
-| Skill                      | What it helps with                                  |
-| -------------------------- | --------------------------------------------------- |
-| `trigger-lib-orchestrator` | Triggers, orchestrators, handler order and bypasses |
-| `trigger-lib-handler`      | The logic that runs for each record                 |
-| `trigger-lib-testing`      | Testing handlers without DML                        |
+| Skill         | What it helps with                                                                           | Source                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `trigger-lib` | Connecting triggers, writing handlers, setting their order, bypasses and testing without DML | [GitHub](https://github.com/beyond-the-cloud-dev/trigger-lib/tree/main/skills/trigger-lib) |
 
-[See the files on GitHub](https://github.com/beyond-the-cloud-dev/trigger-lib/tree/main/skills)
+<llm-exclude>
+
+<AiSkillExample />
+
+</llm-exclude>
 
 ## Install {#install}
 
@@ -26,9 +30,9 @@ npx skills add beyond-the-cloud-dev/trigger-lib
 
 The installer asks which agent you use and copies the files to the right folder.
 
-You can also copy the folders from `skills` by hand: to `.claude/skills` for Claude Code, or to `.agents/skills` for Cursor, Codex and GitHub Copilot.
+You can also copy the `skills/trigger-lib` folder by hand: to `.claude/skills` for Claude Code, or to `.agents/skills` for Cursor, Codex and GitHub Copilot.
 
-The skills do not install Trigger Lib itself. For that, see [Installation](/installation).
+The skill does not install Trigger Lib itself. For that, see [Installation](/installation).
 
 ## Try it {#try-it}
 
@@ -36,7 +40,7 @@ Ask your agent for something like this:
 
 > When an Opportunity is won, create a follow-up task for its owner. Add tests.
 
-The agent picks the right skill on its own. You don't need to name it.
+The agent loads the skill on its own. You don't need to name it.
 
 ## Update {#update}
 
@@ -44,12 +48,13 @@ The agent picks the right skill on its own. You don't need to name it.
 npx skills update
 ```
 
-## Rules (optional) {#rules-optional}
+## If your agent forgets the skill {#if-your-agent-forgets-the-skill}
 
-A skill is loaded when the agent needs it. A rule is short and applies to every Apex file. If your agent forgets about Trigger Lib, copy the rule as well:
+Add this line to your `CLAUDE.md` or `AGENTS.md`:
 
-- Claude Code: [`.claude/rules/trigger-lib.md`](https://github.com/beyond-the-cloud-dev/trigger-lib/blob/main/.claude/rules/trigger-lib.md)
-- Cursor: [`.cursor/rules/trigger-lib.mdc`](https://github.com/beyond-the-cloud-dev/trigger-lib/blob/main/.cursor/rules/trigger-lib.mdc)
+```text
+Use the trigger-lib skill for every Apex trigger, trigger handler and trigger test.
+```
 
 ## Something wrong or missing? {#something-wrong-or-missing}
 

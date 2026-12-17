@@ -97,13 +97,13 @@ public with sharing class AccountWelcomeTaskWriter implements AfterInsert.Writer
 
 ## AI Skills
 
-Skills that teach AI coding agents (Claude Code, Cursor, Codex, GitHub Copilot) how to connect triggers, write handlers and test them without DML:
+A skill that teaches AI coding agents (Claude Code, Cursor, Codex, GitHub Copilot) how to connect triggers, write handlers and test them without DML:
 
 ```bash
 npx skills add beyond-the-cloud-dev/trigger-lib
 ```
 
-The files are in [`skills`](./skills). Read more in the [documentation](https://trigger.beyondthecloud.dev/ai-skills).
+The files are in [`skills/trigger-lib`](./skills/trigger-lib). Read more in the [documentation](https://trigger.beyondthecloud.dev/ai-skills).
 
 ## Documentation
 

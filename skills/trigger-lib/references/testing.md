@@ -1,9 +1,17 @@
----
-name: trigger-lib-testing
-description: Apex unit tests for Trigger Lib handlers and orchestrators that run the real handler pipeline with TriggerOrchestrator.mock() and TriggerOrchestrator.runTestFor(), with no trigger and no DML. Use when writing, fixing or reviewing @IsTest classes for Populator, Validator, Writer or Dispatcher classes or an <Object>TriggerOrchestrator, when mocking new and old trigger rows, parent records, RecordsProvider queries, the unit of work with DML.mock('triggerUow'), bypass metadata or the Logger, or when a trigger test inserts records only to fire the trigger, in a project that uses Trigger Lib (TriggerOrchestrator), from source or as the btcdev package. Not for production handler code (use trigger-lib-handler).
----
-
 # Trigger Lib: Testing
+
+## Contents
+- Rules
+- Test API
+- Templates
+- Parents
+- Related records
+- Units of work
+- Orchestrators and registration
+- Bypasses, metadata and the Logger
+- What a mocked run doesn't catch
+- Integration tests
+- Common mistakes
 
 Queue a mocked trigger context for a handler class with `TriggerOrchestrator.mock()`, then run an instance in it with `TriggerOrchestrator.runTestFor(...)`. The whole pipeline runs, with no trigger and no DML: bypasses, parent loading, providers, the predicate, the action, the Finalizer and the commit. Then assert on the rows you passed in, or on what the unit of work registered.
 
@@ -36,7 +44,7 @@ Queue a mocked trigger context for a handler class with `TriggerOrchestrator.moc
 
 ## Templates
 
-These test the handlers from the `trigger-lib-handler` skill's examples.
+These test the example handlers from [SKILL.md](../SKILL.md).
 
 **Populator in an update context**, with the old row second:
 

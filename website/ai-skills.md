@@ -1,5 +1,7 @@
 ---
 description: A free skill that teaches AI coding agents how to connect triggers, write handlers and test them without DML with Trigger Lib.
+aside: false
+pageClass: ai-skills-page
 ---
 
 # AI Skills
@@ -8,11 +10,15 @@ Skills are short guides for AI coding agents, such as Claude Code, Cursor, Codex
 
 It is free and open source (MIT), like the library.
 
-| Skill         | What it helps with                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------- |
-| `trigger-lib` | Connecting triggers, writing handlers, setting their order, bypasses and testing without DML |
+| Skill         | What it helps with                                                                           | Source                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `trigger-lib` | Connecting triggers, writing handlers, setting their order, bypasses and testing without DML | [GitHub](https://github.com/beyond-the-cloud-dev/trigger-lib/tree/main/skills/trigger-lib) |
 
-[See the files on GitHub](https://github.com/beyond-the-cloud-dev/trigger-lib/tree/main/skills/trigger-lib)
+<llm-exclude>
+
+<AiSkillExample />
+
+</llm-exclude>
 
 ## Install {#install}
 

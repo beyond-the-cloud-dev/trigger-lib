@@ -56,7 +56,6 @@ export default {
         return {
             title: 'Your AI agent can write Trigger Lib code',
             intro: 'Add the free skill, and Claude Code, Cursor, Codex or GitHub Copilot knows the library.',
-            installLink: '/ai-skills#install',
             examples: examples.map(example => ({
                 ...example,
                 before: render(example.before),

@@ -1,8 +1,8 @@
 {
   "packageDirectories": [
     {
-      "versionName": "ver 1.3",
-      "versionNumber": "1.3.0.NEXT",
+      "versionName": "ver 1.4",
+      "versionNumber": "1.4.0.NEXT",
       "path": "package",
       "default": true,
       "package": "Trigger Lib",
@@ -23,6 +23,10 @@
     },
     {
       "path": "force-app",
+      "default": false
+    },
+    {
+      "path": "apex-fluently-connector",
       "default": false
     }
   ],

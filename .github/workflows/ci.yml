@@ -12,7 +12,7 @@ jobs:
     uses: beyond-the-cloud-dev/cicd-template/.github/workflows/salesforce-ci.yml@main
     with:
       # package/ needs SOQL Lib and DML Lib installed; force-app/ vendors both
-      source-dirs: 'force-app examples'
+      source-dirs: 'force-app examples apex-fluently-connector'
       node-version: '22'
       sf-cli-version: 'latest'
       scratch-org-duration: 1

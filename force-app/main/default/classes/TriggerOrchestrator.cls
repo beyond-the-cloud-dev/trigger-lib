@@ -59,6 +59,9 @@ public with sharing class TriggerOrchestrator {
         Set<Id> getRecordIds();
     }
 
+    public interface Connector {
+    }
+
     // Deprecated: use runFromMetadata() instead.
     public static void run(Object orchestrator) {
         new TriggerOrchestrator(orchestrator).run();

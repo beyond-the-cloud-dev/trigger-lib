@@ -12,15 +12,7 @@ global inherited sharing class TriggerConnector implements Callable, TriggerOrch
     private static final Map<String, Action> ACTIONS = new Map<String, Action>{ 'describe' => new Describe(), 'describeHandlers' => new DescribeHandlers() };
     private static final String NAMESPACE = TriggerOrchestrator.class.getName().removeEnd('TriggerOrchestrator').removeEnd('.');
     private static final String ORG_NAMESPACE_PREFIX = TriggerConnector.class.getName().removeEnd('TriggerConnector');
-    private static final Map<String, SObjectField> CONTEXT_NAME_TO_FIELD = new Map<String, SObjectField>{
-        'BeforeInsert' => TriggerHandler__mdt.BeforeInsert__c,
-        'AfterInsert' => TriggerHandler__mdt.AfterInsert__c,
-        'BeforeUpdate' => TriggerHandler__mdt.BeforeUpdate__c,
-        'AfterUpdate' => TriggerHandler__mdt.AfterUpdate__c,
-        'BeforeDelete' => TriggerHandler__mdt.BeforeDelete__c,
-        'AfterDelete' => TriggerHandler__mdt.AfterDelete__c,
-        'AfterUndelete' => TriggerHandler__mdt.AfterUndelete__c
-    };
+    private static final List<String> CONTEXTS = new List<String>{ 'BeforeInsert', 'AfterInsert', 'BeforeUpdate', 'AfterUpdate', 'BeforeDelete', 'AfterDelete', 'AfterUndelete' };
     private static final List<String> ROLES = new List<String>{ 'Populator', 'Validator', 'Writer', 'Dispatcher' };
     private static final List<String> ADD_ONS = new List<String>{
         'ParentQuery',
@@ -67,9 +59,9 @@ global inherited sharing class TriggerConnector implements Callable, TriggerOrch
             Map<String, Set<String>> classNameToInterfaceNames = classNameToInterfaceNames();
             List<TriggerHandler__mdt> triggerHandlers = triggerHandlers();
 
-            for (String contextName : CONTEXT_NAME_TO_FIELD.keySet()) {
+            for (String contextName : CONTEXTS) {
                 for (TriggerHandler__mdt triggerHandler : triggerHandlers) {
-                    TriggerObject__mdt triggerObject = (TriggerObject__mdt) triggerHandler.getSObject(CONTEXT_NAME_TO_FIELD.get(contextName));
+                    TriggerObject__mdt triggerObject = (TriggerObject__mdt) triggerHandler.getSObject(contextName + '__r');
 
                     if (triggerObject == null) {
                         continue;
@@ -77,9 +69,11 @@ global inherited sharing class TriggerConnector implements Callable, TriggerOrch
 
                     String sObjectType = triggerObject.ObjectAPIName__c.trim();
                     SObjectInfo info = sObjectTypeToInfo.get(sObjectType) ?? new SObjectInfo(triggerObject);
+                    List<Object> handlers = info.contextNameToHandlers.get(contextName) ?? new List<Object>();
 
-                    info.addHandler(contextName, handlerInfoOf(triggerHandler, contextName, classNameToInterfaceNames));
+                    handlers.add(handlerInfoOf(triggerHandler, contextName, classNameToInterfaceNames));
 
+                    info.contextNameToHandlers.put(contextName, handlers);
                     sObjectTypeToInfo.put(sObjectType, info);
                 }
             }
@@ -97,23 +91,16 @@ global inherited sharing class TriggerConnector implements Callable, TriggerOrch
             this.bypass = triggerObject.Bypass__c;
             this.bypassPermission = triggerObject.BypassPermission__c;
         }
-
-        public void addHandler(String contextName, Map<String, Object> handlerInfo) {
-            List<Object> handlers = this.contextNameToHandlers.get(contextName) ?? new List<Object>();
-
-            handlers.add(handlerInfo);
-
-            this.contextNameToHandlers.put(contextName, handlers);
-        }
     }
 
     private static Map<String, Object> handlerInfoOf(TriggerHandler__mdt triggerHandler, String contextName, Map<String, Set<String>> classNameToInterfaceNames) {
         Set<String> interfaceNames = classNameToInterfaceNames.get(keyOf(triggerHandler.ApexClassName__c)) ?? new Set<String>();
+        List<String> implementedRoles = implementedOf(ROLES, interfaceNames, contextName);
 
         return new Map<String, Object>{
             'apexClassName' => triggerHandler.ApexClassName__c.trim(),
-            'role' => roleOf(interfaceNames, contextName),
-            'addOns' => addOnsOf(interfaceNames, contextName),
+            'role' => implementedRoles.isEmpty() ? null : implementedRoles[0],
+            'addOns' => implementedOf(ADD_ONS, interfaceNames, contextName),
             'order' => triggerHandler.Order__c,
             'bypass' => triggerHandler.Bypass__c,
             'bypassPermission' => triggerHandler.BypassPermission__c,
@@ -122,26 +109,16 @@ global inherited sharing class TriggerConnector implements Callable, TriggerOrch
         };
     }
 
-    private static String roleOf(Set<String> interfaceNames, String contextName) {
-        for (String role : ROLES) {
-            if (interfaceNames.contains(contextName + '.' + role)) {
-                return role;
+    private static List<String> implementedOf(List<String> candidates, Set<String> interfaceNames, String contextName) {
+        List<String> implemented = new List<String>();
+
+        for (String candidate : candidates) {
+            if (interfaceNames.contains(contextName + '.' + candidate)) {
+                implemented.add(candidate);
             }
         }
 
-        return null;
-    }
-
-    private static List<String> addOnsOf(Set<String> interfaceNames, String contextName) {
-        List<String> addOns = new List<String>();
-
-        for (String addOn : ADD_ONS) {
-            if (interfaceNames.contains(contextName + '.' + addOn)) {
-                addOns.add(addOn);
-            }
-        }
-
-        return addOns;
+        return implemented;
     }
 
     private static Map<String, Set<String>> classNameToInterfaceNames() {
@@ -169,10 +146,10 @@ global inherited sharing class TriggerConnector implements Callable, TriggerOrch
             .toList();
     }
 
-    private List<String> getTriggerLibInterfaces() {
+    private static List<String> getTriggerLibInterfaces() {
         List<String> interfaceNames = new List<String>();
 
-        for (String contextName : CONTEXT_NAME_TO_FIELD.keySet()) {
+        for (String contextName : CONTEXTS) {
             for (String role : ROLES) {
                 interfaceNames.add(contextName + '.' + role);
             }
